@@ -1,5 +1,7 @@
 """Main dialog: file loading, the 3D structure view, atom picking and analysis launchers."""
 
+import json
+import math
 import os
 from datetime import datetime
 from PySide6.QtWidgets import (
@@ -22,6 +24,7 @@ from PySide6.QtGui import QAction, QIcon, QDesktopServices
 from PySide6.QtCore import QSize, Qt, QObject, QEvent, QTimer, QUrl
 from .loading import load_gaussian_parser
 from .parser import IMAGINARY_FREQ_THRESHOLD
+from .settings import load_section, save_section
 from .utils import (
     normalize_atom_symbol,
     determine_bonds_without_dummies,
@@ -30,6 +33,34 @@ from .utils import (
     sync_main_window_file,
     notify,
 )
+
+
+def cell_property_json(lattice):
+    """The suite-wide ``moleditpy_cell`` record for a 3x3 lattice (Angstrom).
+
+    The MD System Builder writes this molecule property and the MD input
+    generators read it. The record is produced here rather than imported
+    so the plugins stay independent of each other. None when the lattice
+    cannot form a cell (non-finite or degenerate), matching what the
+    readers would reject.
+    """
+    rows = [[float(v) for v in row] for row in lattice]
+    if any(not math.isfinite(v) for row in rows for v in row):
+        return None
+    (ax, ay, az), (bx, by, bz), (cx, cy, cz) = rows
+    volume = (
+        ax * (by * cz - bz * cy)
+        - ay * (bx * cz - bz * cx)
+        + az * (bx * cy - by * cx)
+    )
+    if abs(volume) < 1e-6:
+        return None
+    record = {
+        "lattice": [[round(v, 8) for v in row] for row in rows],
+        "origin": [0.0, 0.0, 0.0],
+        "pbc": [True, True, True],
+    }
+    return json.dumps(record, separators=(",", ":"))
 
 
 def accept_drop_as_copy(event) -> bool:
@@ -221,6 +252,12 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.parser = parser
         self.file_path = file_path
         self.context = context
+        self.settings_file = os.path.join(os.path.dirname(__file__), "settings.json")
+        self.attach_cell = bool(
+            load_section(self.settings_file, "structure_settings").get(
+                "attach_cell", False
+            )
+        )
 
         self.setWindowTitle(f"Gaussian Result Analyzer (v{PLUGIN_VERSION})")
         self.resize(450, 600)
@@ -355,6 +392,12 @@ class GaussianResultAnalyzerDialog(QDialog):
         view_output_action.setIcon(self.get_icon("menu_output.svg"))
         view_output_action.triggered.connect(self.open_output_file)
         file_menu.addAction(view_output_action)
+
+        self.attach_cell_action = QAction("Attach &Unit Cell (PBC)", self)
+        self.attach_cell_action.setCheckable(True)
+        self.attach_cell_action.setChecked(self.attach_cell)
+        self.attach_cell_action.toggled.connect(self._toggle_attach_cell)
+        file_menu.addAction(self.attach_cell_action)
 
         file_menu.addSeparator()
 
@@ -1105,6 +1148,14 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.btn_scf.setEnabled(has_scf)
         self.btn_scf.setToolTip("" if has_scf else "No SCF iteration data found")
 
+    def _toggle_attach_cell(self, checked):
+        """Persist the unit-cell option and redraw the structure with it applied."""
+        self.attach_cell = bool(checked)
+        save_section(
+            self.settings_file, "structure_settings", {"attach_cell": self.attach_cell}
+        )
+        self.load_structure_3d()
+
     def load_structure_3d(self, fit_camera=False):
         """Build an RDKit mol from the parsed geometry and draw it in the host's 3D view."""
         # Helper to ensure the 3D structure is (re)drawn.
@@ -1153,6 +1204,12 @@ class GaussianResultAnalyzerDialog(QDialog):
                 determine_bonds_without_dummies(mol, charge=charge, bond_orders=True)
 
             final_mol = mol.GetMol()
+
+            lattice = self.parser.data.get("lattice") or []
+            if getattr(self, "attach_cell", False) and len(lattice) == 3:
+                record = cell_property_json(lattice)
+                if record is not None:
+                    final_mol.SetProp("moleditpy_cell", record)
 
             # Set as current molecule for export functionality
             if hasattr(self.mw, "current_mol"):

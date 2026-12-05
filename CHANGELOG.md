@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.5.2 — 2026-12-05
+## 1.6.0 — 2026-12-05
 
 - TD-DFT: every excited state carries `mult`, read from its label (Singlet-A2 -> 1, Triplet-A2 -> 3; `None` for checkpoint states, which have no label). A closed-shell run with triplets (TD=50-50) passes only its singlets to the spectrum window; open-shell runs keep every state, since their labels follow a possibly contaminated <S**2>.
 - Ghost centres (Bq, e.g. NICS points): `atom_ghost` flags them beside `atoms`, every NMR shielding entry has `ghost`, and `nics` lists the ghost points with NICS = -sigma. The summary formula and atom count leave them out (no more X in the formula), and the NMR window shows real nuclei only.

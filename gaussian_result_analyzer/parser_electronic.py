@@ -244,8 +244,7 @@ class _ElectronicParsingMixin:
                 ]
                 exps = [row[0] * scale * scale for row in rows]
                 columns = [
-                    [row[column + 1] for row in rows]
-                    for column in range(len(parts[0]))
+                    [row[column + 1] for row in rows] for column in range(len(parts[0]))
                 ]
             except (IndexError, ValueError) as exc:
                 logging.warning("Basis set: bad shell at line %d: %s", i, exc)

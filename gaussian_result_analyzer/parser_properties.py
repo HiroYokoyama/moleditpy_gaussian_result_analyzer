@@ -134,7 +134,9 @@ class _PropertyParsingMixin:
             ),
             (
                 "CCSD Total",
-                re.compile(r"Wavefunction amplitudes converged\. E\(Corr\)=\s*" + _D_FLOAT),
+                re.compile(
+                    r"Wavefunction amplitudes converged\. E\(Corr\)=\s*" + _D_FLOAT
+                ),
                 False,
             ),
             ("CCSD(T) Total", re.compile(r"CCSD\(T\)=\s*" + _D_FLOAT), False),
@@ -322,9 +324,7 @@ class _PropertyParsingMixin:
                 match = _E2_ROW.match(row)
                 if match is None:
                     match = _E2_ROW_NBO7.match(row)
-                    if match and (
-                        "/" in match.group(2) or "/" in match.group(4)
-                    ):
+                    if match and ("/" in match.group(2) or "/" in match.group(4)):
                         # A "/" means this is an NBO 3.1 row the strict
                         # pattern rejected; do not guess at its fields.
                         match = None
@@ -632,7 +632,10 @@ class _PropertyParsingMixin:
                 self._read_hirshfeld(i + 2)
             elif text.startswith("SCF Done:"):
                 npa_read = False
-            elif text.startswith("Summary of Natural Population Analysis") and not npa_read:
+            elif (
+                text.startswith("Summary of Natural Population Analysis")
+                and not npa_read
+            ):
                 # An open-shell job repeats this table per spin afterwards, with
                 # spin populations rather than charges: only the first is charges.
                 npa_read = self._read_natural_population(i)
@@ -646,7 +649,9 @@ class _PropertyParsingMixin:
                 break
             try:
                 base = {"atom_idx": int(parts[0]) - 1, "atom_sym": parts[1]}
-                hirshfeld.append(dict(base, charge=float(parts[2]), spin=float(parts[3])))
+                hirshfeld.append(
+                    dict(base, charge=float(parts[2]), spin=float(parts[3]))
+                )
                 cm5.append(dict(base, charge=float(parts[7])))
             except ValueError as exc:
                 logging.warning("Hirshfeld: bad row %r: %s", line, exc)

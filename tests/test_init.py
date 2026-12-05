@@ -63,7 +63,9 @@ def _load_init_module():
     init_src = os.path.normpath(
         os.path.join(_SRC_DIR, "gaussian_result_analyzer", "__init__.py")
     )
-    spec = importlib.util.spec_from_file_location("gaussian_result_analyzer_init", init_src)
+    spec = importlib.util.spec_from_file_location(
+        "gaussian_result_analyzer_init", init_src
+    )
     mod = importlib.util.module_from_spec(spec)
     mod.__package__ = "gaussian_result_analyzer"
     sys.modules["gaussian_result_analyzer_init"] = mod
@@ -234,9 +236,7 @@ class TestInitializeIdempotent(unittest.TestCase):
         ctx = StubContext()
         _init_mod.initialize(ctx)
         self.assertEqual(len(ctx.drop_handlers), 1)
-        self.assertEqual(
-            sorted(ctx.file_openers), [".fch", ".fchk", ".log", ".out"]
-        )
+        self.assertEqual(sorted(ctx.file_openers), [".fch", ".fchk", ".log", ".out"])
 
 
 # ---------------------------------------------------------------------------
@@ -405,8 +405,12 @@ def _real_utils_module():
     of the real implementation. Tests that need the real dict-clearing
     behavior swap this module in for the duration of the test.
     """
-    path = os.path.normpath(os.path.join(_SRC_DIR, "gaussian_result_analyzer", "utils.py"))
-    spec = importlib.util.spec_from_file_location("gaussian_result_analyzer.utils", path)
+    path = os.path.normpath(
+        os.path.join(_SRC_DIR, "gaussian_result_analyzer", "utils.py")
+    )
+    spec = importlib.util.spec_from_file_location(
+        "gaussian_result_analyzer.utils", path
+    )
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -499,7 +503,9 @@ class TestReadGaussianFile(unittest.TestCase):
         self.assertIn("TERMINATED", _init_mod._read_gaussian_file(path, self.parent))
 
     def test_a_utf16_file_is_read(self):
-        path = self._write("utf16.out", "Gaussian TERMINATED NORMALLY\n", encoding="utf-16")
+        path = self._write(
+            "utf16.out", "Gaussian TERMINATED NORMALLY\n", encoding="utf-16"
+        )
         self.assertIn("TERMINATED", _init_mod._read_gaussian_file(path, self.parent))
 
     def test_a_latin1_file_is_read(self):
@@ -578,7 +584,9 @@ class TestOpenGaussianFileExistingWindow(unittest.TestCase):
         self.previous.close.assert_called_once()
         window = self.gui.GaussianResultAnalyzerDialog.return_value
         self.assertIs(self.ctx.get_window("analyzer"), window)
-        self.assertIs(self.gui.GaussianResultAnalyzerDialog.call_args.args[1], self.parser)
+        self.assertIs(
+            self.gui.GaussianResultAnalyzerDialog.call_args.args[1], self.parser
+        )
         self.utils.clear_atom_color_overrides.assert_called_once()
         self.assertEqual(self.utils.sync_main_window_file.call_args.args[1], "new.out")
         window.show.assert_called_once()

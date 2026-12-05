@@ -10,7 +10,9 @@ _FORBIDDEN = {
     "Windows path": re.compile(r"[A-Za-z]:\\[A-Za-z0-9_.]"),
     "Unix home": re.compile(r"/(?:home|Users|scratch)/"),
     "scratch file": re.compile(r"Gau-[1-9]"),
-    "job path echo": re.compile(r"^\s*(?:Input=|Output=|Initial command)", re.M),
+    "job path echo": re.compile(
+        r"^\s*(?:Input=|Output=|Initial command)", re.MULTILINE
+    ),
     "timing": re.compile(r"Job cpu time|Elapsed time"),
     "UUID": re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}"),
     "private address": re.compile(r"\b(?:192\.168|10\.\d+\.\d+)\.\d+\b"),
@@ -22,7 +24,18 @@ def _samples():
     return sorted(f for f in os.listdir(SAMPLES) if f.endswith((".log", ".out")))
 
 
-_SAFE_MOLECULES = {"benzene", "ethane", "h2co", "hcn", "heptadecane", "methyl", "n2", "o2", "tetratriacontane", "water"}
+_SAFE_MOLECULES = {
+    "benzene",
+    "ethane",
+    "h2co",
+    "hcn",
+    "heptadecane",
+    "methyl",
+    "n2",
+    "o2",
+    "tetratriacontane",
+    "water",
+}
 
 
 def _checkpoints():

@@ -711,7 +711,9 @@ class TDDFTDialog(QDialog):
             with open(path, "w", encoding="utf-8") as f:
                 # --- Header ---
                 f.write("=" * 80 + "\n")
-                f.write("             Gaussian TD-DFT / TDA EXCITATION SPECTRUM ANALYSIS\n")
+                f.write(
+                    "             Gaussian TD-DFT / TDA EXCITATION SPECTRUM ANALYSIS\n"
+                )
                 f.write("=" * 80 + "\n")
                 f.write(
                     f"Generated on: {datetime.datetime.now().strftime('%Y-%m-%d %H:%M:%S')}\n"
@@ -767,8 +769,7 @@ class TDDFTDialog(QDialog):
                     if isinstance(transitions, list):
                         if not transitions:
                             f.write("    (No transition details available)\n")
-                        for trans in transitions:
-                            f.write(f"    {trans}\n")
+                        f.writelines(f"    {trans}\n" for trans in transitions)
                     else:
                         f.write(f"    {transitions}\n")
 

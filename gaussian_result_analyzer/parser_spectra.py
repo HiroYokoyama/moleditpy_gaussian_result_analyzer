@@ -24,6 +24,8 @@ def _zero_based_orbital(label):
     """
     match = re.match(r"(\d+)([AB]?)", label)
     return f"{int(match.group(1)) - 1}{match.group(2)}"
+
+
 _SHIELDING = re.compile(
     r"^\s*(\d+)\s+([A-Za-z]{1,3})\s+Isotropic\s*=\s*(-?\d+\.\d+)"
     r"\s+Anisotropy\s*=\s*(-?\d+\.\d+)"

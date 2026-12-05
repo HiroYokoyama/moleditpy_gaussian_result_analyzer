@@ -10,9 +10,9 @@ PLUGIN_SUPPORTED_PYTHON_VERSION = ">=3.9, <3.15"
 PLUGIN_DEPENDENCIES = ["rdkit", "PySide6-Essentials", "matplotlib", "Pillow"]
 PLUGIN_OPTIONAL_DEPENDENCIES = ["nmrsim"]
 
-from PySide6.QtWidgets import QApplication, QMessageBox  # noqa: E402
-import logging  # noqa: E402
-import re  # noqa: E402
+from PySide6.QtWidgets import QApplication, QMessageBox
+import logging
+import re
 
 _context = None  # Stored from initialize() so run() can use the registry API
 
@@ -138,8 +138,10 @@ def is_gaussian_output(path):
     """Whether the start of *path* identifies it as Gaussian output."""
     with open(path, "r", encoding="utf-8", errors="ignore") as f:
         header = f.read(4096)
-    return "Entering Gaussian System" in header or "Gaussian, Inc." in header or (
-        re.search(r"^ Gaussian \d+:", header, re.MULTILINE) is not None
+    return (
+        "Entering Gaussian System" in header
+        or "Gaussian, Inc." in header
+        or (re.search(r"^ Gaussian \d+:", header, re.MULTILINE) is not None)
     )
 
 

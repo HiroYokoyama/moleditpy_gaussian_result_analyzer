@@ -12,13 +12,127 @@ except ImportError:  # the pytest-only CI job has no numpy
     np = None
 
 #: Atomic symbols indexed by atomic number; 0 is a ghost/dummy centre.
-ELEMENTS = (
-    "X H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni "
-    "Cu Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe "
-    "Cs Ba La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au "
-    "Hg Tl Pb Bi Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr Rf "
-    "Db Sg Bh Hs Mt Ds Rg Cn Nh Fl Mc Lv Ts Og"
-).split()
+ELEMENTS = [
+    "X",
+    "H",
+    "He",
+    "Li",
+    "Be",
+    "B",
+    "C",
+    "N",
+    "O",
+    "F",
+    "Ne",
+    "Na",
+    "Mg",
+    "Al",
+    "Si",
+    "P",
+    "S",
+    "Cl",
+    "Ar",
+    "K",
+    "Ca",
+    "Sc",
+    "Ti",
+    "V",
+    "Cr",
+    "Mn",
+    "Fe",
+    "Co",
+    "Ni",
+    "Cu",
+    "Zn",
+    "Ga",
+    "Ge",
+    "As",
+    "Se",
+    "Br",
+    "Kr",
+    "Rb",
+    "Sr",
+    "Y",
+    "Zr",
+    "Nb",
+    "Mo",
+    "Tc",
+    "Ru",
+    "Rh",
+    "Pd",
+    "Ag",
+    "Cd",
+    "In",
+    "Sn",
+    "Sb",
+    "Te",
+    "I",
+    "Xe",
+    "Cs",
+    "Ba",
+    "La",
+    "Ce",
+    "Pr",
+    "Nd",
+    "Pm",
+    "Sm",
+    "Eu",
+    "Gd",
+    "Tb",
+    "Dy",
+    "Ho",
+    "Er",
+    "Tm",
+    "Yb",
+    "Lu",
+    "Hf",
+    "Ta",
+    "W",
+    "Re",
+    "Os",
+    "Ir",
+    "Pt",
+    "Au",
+    "Hg",
+    "Tl",
+    "Pb",
+    "Bi",
+    "Po",
+    "At",
+    "Rn",
+    "Fr",
+    "Ra",
+    "Ac",
+    "Th",
+    "Pa",
+    "U",
+    "Np",
+    "Pu",
+    "Am",
+    "Cm",
+    "Bk",
+    "Cf",
+    "Es",
+    "Fm",
+    "Md",
+    "No",
+    "Lr",
+    "Rf",
+    "Db",
+    "Sg",
+    "Bh",
+    "Hs",
+    "Mt",
+    "Ds",
+    "Rg",
+    "Cn",
+    "Nh",
+    "Fl",
+    "Mc",
+    "Lv",
+    "Ts",
+    "Og",
+]
 
 _GEOMETRY_HEADER = re.compile(r"^\s*(Input|Standard|Z-Matrix) orientation:\s*$")
 _STEP = re.compile(
@@ -36,7 +150,7 @@ _CONVERGED_ROW = re.compile(
 )
 _JOB_STEP = "Proceeding to internal job step"
 _VERSION = re.compile(r"^ (Gaussian \d+):\s+(\S+)")
-_OPT_KEYWORD = re.compile(r"\b[fp]?opt\b", re.I)
+_OPT_KEYWORD = re.compile(r"\b[fp]?opt\b", re.IGNORECASE)
 
 
 def _ends_job(line):
@@ -372,7 +486,9 @@ class _StructureParsingMixin:
         """
         self.data["scan_steps"] = []
         ranges = self._job_ranges()
-        irc = [r for r in ranges if any(_IRC_BANNER in l for l in self.lines[r[0] : r[1]])]
+        irc = [
+            r for r in ranges if any(_IRC_BANNER in l for l in self.lines[r[0] : r[1]])
+        ]
         if irc:
             # The reaction path is the result; the TS search before it is not.
             for start, end in irc:
@@ -474,7 +590,10 @@ class _StructureParsingMixin:
         """(atoms, coords) of the "Sym,0,x,y,z" rows read from the checkpoint."""
         for i in range(start, end):
             line = self.lines[i]
-            if "found in file" not in line and "Structure from the checkpoint" not in line:
+            if (
+                "found in file" not in line
+                and "Structure from the checkpoint" not in line
+            ):
                 continue
             atoms, coords = [], []
             for row in self.lines[i + 1 : end]:
@@ -567,7 +686,9 @@ class _StructureParsingMixin:
             if scf:
                 energy = float(scf.group(1))
                 break
-        if chk_energy is not None and (energy is None or abs(energy - chk_energy) > 1e-6):
+        if chk_energy is not None and (
+            energy is None or abs(energy - chk_energy) > 1e-6
+        ):
             energy = chk_energy
         if geometry is None:
             geometry = self._checkpoint_structure(start, point_line)

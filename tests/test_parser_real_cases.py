@@ -109,7 +109,9 @@ class TestDoubleHybrid(unittest.TestCase):
     """The total is on the E2(B2PLYP) line; SCF Done lacks the PT2 part."""
 
     def test_total_energy(self):
-        rows = {r["label"]: r["value"] for r in _parse("water_b2plyp")["energy_components"]}
+        rows = {
+            r["label"]: r["value"] for r in _parse("water_b2plyp")["energy_components"]
+        }
         self.assertAlmostEqual(rows["Double-Hybrid Total"], -76.334890892898)
         self.assertAlmostEqual(rows["Double-Hybrid Correlation"], -0.05997931296)
 
@@ -120,7 +122,12 @@ class TestDoubleHybrid(unittest.TestCase):
 
 #: Rows of the job's formatted checkpoint, which stores the gradient in the
 #: standard orientation.
-EXPECTED_GRADIENT = {0: [0.02431704, -9.739e-05, 0.00226528], 16: [0.01510906, -0.01795279, 0.01063452], 17: [-0.00271396, -0.0052722, 0.0043508], 52: [0.00214419, 0.00014741, -0.00765234]}
+EXPECTED_GRADIENT = {
+    0: [0.02431704, -9.739e-05, 0.00226528],
+    16: [0.01510906, -0.01795279, 0.01063452],
+    17: [-0.00271396, -0.0052722, 0.0043508],
+    52: [0.00214419, 0.00014741, -0.00765234],
+}
 
 
 @unittest.skipIf(np is None, "numpy is required to rotate the forces")
@@ -131,7 +138,9 @@ class TestForcesAboveFiftyAtoms(unittest.TestCase):
         self.data = _parse("heptadecane_force")
 
     def test_the_fixture_prints_only_the_standard_orientation(self):
-        with open(os.path.join(_SAMPLES, "heptadecane_force.out"), encoding="utf-8") as f:
+        with open(
+            os.path.join(_SAMPLES, "heptadecane_force.out"), encoding="utf-8"
+        ) as f:
             self.assertNotIn("Input orientation:", f.read())
         self.assertEqual(len(self.data["atoms"]), 53)
 

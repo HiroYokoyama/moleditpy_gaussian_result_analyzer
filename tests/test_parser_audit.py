@@ -95,7 +95,9 @@ class TestWrappedRoute(unittest.TestCase):
         self.assertGreater(steps, 1)
         route = next(l for l in text.splitlines() if l.startswith(" #"))
         self.assertRegex(route, r"(?i)\bopt\b")
-        edited = text.replace(route, route.replace("Opt", "FOpt").replace("opt", "fopt"), 1)
+        edited = text.replace(
+            route, route.replace("Opt", "FOpt").replace("opt", "fopt"), 1
+        )
         self.assertEqual(len(_parse_text(edited)["scan_steps"]), steps)
 
 
@@ -104,7 +106,9 @@ class TestUnfinishedLaterStep(unittest.TestCase):
 
     def test_an_internal_step_that_has_not_ended(self):
         lines = _text("water_raman").splitlines()
-        step = next(i for i, l in enumerate(lines) if "Proceeding to internal job step" in l)
+        step = next(
+            i for i, l in enumerate(lines) if "Proceeding to internal job step" in l
+        )
         data = _parse_text("\n".join(lines[: step + 40]))
         self.assertEqual(data["termination_status"], "Running")
 

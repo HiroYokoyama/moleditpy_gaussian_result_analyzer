@@ -43,7 +43,12 @@ CLAIMS += [
 
 # (fixture, slot, controls that must be there, controls that must not).
 CONTROLS = [
-    ("ethane_scan", "show_trajectory", {"Scan Points", "All Trajectory", "Coordinate"}, {"Load MEP TRJ"}),
+    (
+        "ethane_scan",
+        "show_trajectory",
+        {"Scan Points", "All Trajectory", "Coordinate"},
+        {"Load MEP TRJ"},
+    ),
     ("h2co_tddft", "show_tddft", {"Absorption", "CD"}, set()),
     ("methanol_nmr", "show_nmr", {"Simulate Coupling"}, set()),
     ("water_raman", "show_freq", {"Open IR/Raman Spectrum..."}, {"Show Dipole Change"}),

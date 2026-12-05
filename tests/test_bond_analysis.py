@@ -173,7 +173,6 @@ class TestHighlight(unittest.TestCase):
         else:
             sys.modules.pop("pyvista", None)
 
-
     def test_atom_highlight_one_sphere_per_atom(self):
         self.dlg._highlight_atoms([0, 1])
         self.assertEqual(len(self.dlg._actors), 2)
@@ -185,7 +184,6 @@ class TestHighlight(unittest.TestCase):
     def test_bond_highlight_out_of_range_noop(self):
         self.dlg._highlight_bond(0, 99)
         self.assertEqual(len(self.dlg._actors), 0)
-
 
     def test_reselect_replaces_previous_highlight(self):
         self.dlg._highlight_bond(0, 1)

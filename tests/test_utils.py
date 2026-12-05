@@ -13,7 +13,9 @@ import unittest
 from unittest.mock import patch
 
 _SRC = os.path.normpath(
-    os.path.join(os.path.dirname(__file__), "..", "gaussian_result_analyzer", "utils.py")
+    os.path.join(
+        os.path.dirname(__file__), "..", "gaussian_result_analyzer", "utils.py"
+    )
 )
 
 
@@ -203,7 +205,7 @@ class TestDetermineBondsWithoutDummies(unittest.TestCase):
         self.assertEqual(mol.GetNumBonds(), 2)
 
 
-import tempfile  # noqa: E402
+import tempfile
 
 
 class TestListGaussianOutputFiles(unittest.TestCase):

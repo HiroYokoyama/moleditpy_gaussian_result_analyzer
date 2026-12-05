@@ -11,7 +11,7 @@ import unittest
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
+import gui_harness
 
 G = gui_harness.load_isolated("gui")
 
@@ -92,7 +92,9 @@ class TestLoadFile(_LoadCase):
     def test_the_output_is_parsed(self):
         path = self._write("second.out", OUT_TEXT)
         self.dlg.load_file(path)
-        self.assertEqual(self.dlg.parser.data.get("version"), "Gaussian 16 EM64W-G16RevB.01")
+        self.assertEqual(
+            self.dlg.parser.data.get("version"), "Gaussian 16 EM64W-G16RevB.01"
+        )
 
     def test_the_geometry_is_parsed(self):
         path = self._write("second.out", OUT_TEXT)
@@ -153,7 +155,9 @@ class TestLoadFile(_LoadCase):
     def test_a_utf16_output_is_read(self):
         path = self._write("utf16.out", OUT_TEXT, encoding="utf-16")
         self.dlg.load_file(path)
-        self.assertEqual(self.dlg.parser.data.get("version"), "Gaussian 16 EM64W-G16RevB.01")
+        self.assertEqual(
+            self.dlg.parser.data.get("version"), "Gaussian 16 EM64W-G16RevB.01"
+        )
 
     def test_undecodable_bytes_do_not_stop_the_load(self):
         path = os.path.join(self.tmp, "binary.out")

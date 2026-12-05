@@ -18,7 +18,7 @@ except ImportError:
     np = None
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gui_harness  # noqa: E402
+import gui_harness
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_outputs")
@@ -200,9 +200,7 @@ class TestNbo7Block(unittest.TestCase):
 
     def test_hybrids_are_populated(self):
         data = _parse("water_nbo7_block")
-        bd = next(
-            o for o in data["nbo_orbitals"] if o["type"].startswith("BD (")
-        )
+        bd = next(o for o in data["nbo_orbitals"] if o["type"].startswith("BD ("))
         self.assertEqual(bd["index"], 4)
         self.assertAlmostEqual(bd["occupancy"], 1.99864, places=4)
         self.assertEqual(len(bd["hybrids"]), 2)
@@ -251,9 +249,7 @@ class TestNbo7Block(unittest.TestCase):
     def test_nao(self):
         rows = _parse("water_nbo7_block")["nbo_nao"]
         self.assertEqual(len(rows), 24)
-        self.assertAlmostEqual(
-            sum(r["occupancy"] for r in rows), 10.0, places=2
-        )
+        self.assertAlmostEqual(sum(r["occupancy"] for r in rows), 10.0, places=2)
         self.assertEqual(rows[0]["kind"], "Cor")
         self.assertEqual(rows[0]["ao"], "1s")
         self.assertAlmostEqual(rows[0]["energy"], -18.75648, places=3)

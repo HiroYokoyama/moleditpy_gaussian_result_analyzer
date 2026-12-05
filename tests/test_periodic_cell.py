@@ -17,8 +17,8 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
-import gui_harness  # noqa: E402
-from _parser_loader import load_standalone_parser  # noqa: E402
+import gui_harness
+from _parser_loader import load_standalone_parser
 
 G = gui_harness.load_isolated("gui")
 
@@ -100,8 +100,7 @@ _ECHO_OUTPUT = (
     " TV 5.000000 0.000000 0.000000\n"
     " TV 0.000000 5.000000 0.000000\n"
     " TV 0.000000 0.000000 5.000000\n"
-    "\n"
-    + _JOB_PBC
+    "\n" + _JOB_PBC
 )
 
 
@@ -206,9 +205,7 @@ class TestCellPropertyJson(unittest.TestCase):
         )
         # Volume 0.01 * 0.01 * 0.02 = 2e-6, above the threshold: a record.
         record = json.loads(
-            G.cell_property_json(
-                [[0.01, 0.0, 0.0], [0.0, 0.01, 0.0], [0.0, 0.0, 0.02]]
-            )
+            G.cell_property_json([[0.01, 0.0, 0.0], [0.0, 0.01, 0.0], [0.0, 0.0, 0.02]])
         )
         self.assertEqual(
             record["lattice"],
@@ -217,14 +214,16 @@ class TestCellPropertyJson(unittest.TestCase):
 
     def test_schema_and_rounding(self):
         record = json.loads(
-            G.cell_property_json(
-                [[10.123456789, 0, 0], [0, 11, 0], [0, 0, 12]]
-            )
+            G.cell_property_json([[10.123456789, 0, 0], [0, 11, 0], [0, 0, 12]])
         )
         self.assertEqual(
             record,
             {
-                "lattice": [[10.12345679, 0.0, 0.0], [0.0, 11.0, 0.0], [0.0, 0.0, 12.0]],
+                "lattice": [
+                    [10.12345679, 0.0, 0.0],
+                    [0.0, 11.0, 0.0],
+                    [0.0, 0.0, 12.0],
+                ],
                 "origin": [0.0, 0.0, 0.0],
                 "pbc": [True, True, True],
             },

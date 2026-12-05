@@ -18,7 +18,7 @@ except ImportError:
     np = None
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import gui_harness  # noqa: E402
+import gui_harness
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_outputs")
@@ -78,7 +78,9 @@ class TestAgainstTheLog(unittest.TestCase):
                 self.assertEqual(set(fchk["mo_coeffs"]), set(log["mo_coeffs"]))
                 for key, orbital in log["mo_coeffs"].items():
                     other = fchk["mo_coeffs"][key]
-                    self.assertAlmostEqual(other["energy"], orbital["energy"], delta=6e-6)
+                    self.assertAlmostEqual(
+                        other["energy"], orbital["energy"], delta=6e-6
+                    )
                     self.assertEqual(other["occ"], orbital["occ"])
                     self.assertEqual(len(other["coeffs"]), len(orbital["coeffs"]))
                     for a, b in zip(orbital["coeffs"], other["coeffs"]):
@@ -114,7 +116,13 @@ class TestAgainstTheLog(unittest.TestCase):
                 log, fchk = _log(name).data, _fchk(name).data
                 self.assertEqual(len(fchk["frequencies"]), len(log["frequencies"]))
                 for a, b in zip(log["frequencies"], fchk["frequencies"]):
-                    for key in ("freq", "ir", "raman", "reduced_mass", "force_constant"):
+                    for key in (
+                        "freq",
+                        "ir",
+                        "raman",
+                        "reduced_mass",
+                        "force_constant",
+                    ):
                         self.assertAlmostEqual(a[key], b[key], delta=1.1e-3)
                     for p, q in zip(a["vector"], b["vector"]):
                         for x, y in zip(p, q):
@@ -184,12 +192,16 @@ class TestAgainstTheLog(unittest.TestCase):
 
     def test_spin_and_post_hf_energy(self):
         s2 = _fchk("o2_fk_uhf").data["spin_s2"]
-        self.assertAlmostEqual(s2["actual"], _log("o2_fk_uhf").data["spin_s2"]["actual"], 3)
+        self.assertAlmostEqual(
+            s2["actual"], _log("o2_fk_uhf").data["spin_s2"]["actual"], 3
+        )
         total = {
-            row["label"]: row["value"] for row in _fchk("water_fk_mp2").data["energy_components"]
+            row["label"]: row["value"]
+            for row in _fchk("water_fk_mp2").data["energy_components"]
         }
         logged = {
-            row["label"]: row["value"] for row in _log("water_fk_mp2").data["energy_components"]
+            row["label"]: row["value"]
+            for row in _log("water_fk_mp2").data["energy_components"]
         }
         self.assertAlmostEqual(total["MP2 Total"], logged["MP2 Total"], places=8)
 
@@ -236,7 +248,10 @@ class TestOrbitalsFromACheckpointAreOrthonormal(unittest.TestCase):
                     index,
                     points,
                     np.array(
-                        [c["coeff"] for c in data["mo_coeffs"][f"{index}_{spin}"]["coeffs"]]
+                        [
+                            c["coeff"]
+                            for c in data["mo_coeffs"][f"{index}_{spin}"]["coeffs"]
+                        ]
                     ),
                 )
                 for index in range(count)
@@ -300,13 +315,21 @@ class TestALogWithACheckpoint(unittest.TestCase):
                 parser = _log("water_fk_mo")
                 original = parser.data["mo_coeffs"]
                 sections = _module("fchk").read_sections(_text("water_fk_mo.fchk"))
-                if name in ("Shell to atom map", "Number of primitives per shell", "Shell types"):
+                if name in (
+                    "Shell to atom map",
+                    "Number of primitives per shell",
+                    "Shell types",
+                ):
                     sections[name][0] = value[0]
                 else:
                     sections[name] = value
-                with patch.object(_module("fchk"), "read_sections", return_value=sections):
-                    with self.assertRaises(ValueError):
-                        parser.merge_fchk("checkpoint")
+                with (
+                    patch.object(
+                        _module("fchk"), "read_sections", return_value=sections
+                    ),
+                    self.assertRaises(ValueError),
+                ):
+                    parser.merge_fchk("checkpoint")
                 self.assertIs(parser.data["mo_coeffs"], original)
 
     def test_the_orbitals_join_the_logs_results(self):
@@ -384,7 +407,9 @@ class TestDamagedAndForeignFiles(unittest.TestCase):
         fchk = _module("fchk")
         self.assertEqual(fchk._esp_label("#P HF/6-31G(d) Pop=ChelpG"), "CHELPG")
         self.assertEqual(fchk._esp_label("#P HF/6-31G(d) Pop=MK"), "Merz-Kollman")
-        self.assertEqual(fchk._esp_label("#P HF/6-31G(d) Pop=(Full,MK)"), "Merz-Kollman")
+        self.assertEqual(
+            fchk._esp_label("#P HF/6-31G(d) Pop=(Full,MK)"), "Merz-Kollman"
+        )
         self.assertEqual(fchk._esp_label("#P HF/6-31G(d)"), "ESP")
 
 

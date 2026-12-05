@@ -65,12 +65,112 @@ _WANTED = {
 }
 _OPT_POINT = re.compile(r"^Opt point\s+(\d+) (Results|Geometries|Gradient)")
 
-_SYMBOLS = (
-    "X H He Li Be B C N O F Ne Na Mg Al Si P S Cl Ar K Ca Sc Ti V Cr Mn Fe Co Ni Cu "
-    "Zn Ga Ge As Se Br Kr Rb Sr Y Zr Nb Mo Tc Ru Rh Pd Ag Cd In Sn Sb Te I Xe Cs Ba "
-    "La Ce Pr Nd Pm Sm Eu Gd Tb Dy Ho Er Tm Yb Lu Hf Ta W Re Os Ir Pt Au Hg Tl Pb Bi "
-    "Po At Rn Fr Ra Ac Th Pa U Np Pu Am Cm Bk Cf Es Fm Md No Lr"
-).split()
+_SYMBOLS = [
+    "X",
+    "H",
+    "He",
+    "Li",
+    "Be",
+    "B",
+    "C",
+    "N",
+    "O",
+    "F",
+    "Ne",
+    "Na",
+    "Mg",
+    "Al",
+    "Si",
+    "P",
+    "S",
+    "Cl",
+    "Ar",
+    "K",
+    "Ca",
+    "Sc",
+    "Ti",
+    "V",
+    "Cr",
+    "Mn",
+    "Fe",
+    "Co",
+    "Ni",
+    "Cu",
+    "Zn",
+    "Ga",
+    "Ge",
+    "As",
+    "Se",
+    "Br",
+    "Kr",
+    "Rb",
+    "Sr",
+    "Y",
+    "Zr",
+    "Nb",
+    "Mo",
+    "Tc",
+    "Ru",
+    "Rh",
+    "Pd",
+    "Ag",
+    "Cd",
+    "In",
+    "Sn",
+    "Sb",
+    "Te",
+    "I",
+    "Xe",
+    "Cs",
+    "Ba",
+    "La",
+    "Ce",
+    "Pr",
+    "Nd",
+    "Pm",
+    "Sm",
+    "Eu",
+    "Gd",
+    "Tb",
+    "Dy",
+    "Ho",
+    "Er",
+    "Tm",
+    "Yb",
+    "Lu",
+    "Hf",
+    "Ta",
+    "W",
+    "Re",
+    "Os",
+    "Ir",
+    "Pt",
+    "Au",
+    "Hg",
+    "Tl",
+    "Pb",
+    "Bi",
+    "Po",
+    "At",
+    "Rn",
+    "Fr",
+    "Ra",
+    "Ac",
+    "Th",
+    "Pa",
+    "U",
+    "Np",
+    "Pu",
+    "Am",
+    "Cm",
+    "Bk",
+    "Cf",
+    "Es",
+    "Fm",
+    "Md",
+    "No",
+    "Lr",
+]
 
 _CARTESIAN_LABELS = {
     2: ("XX", "YY", "ZZ", "XY", "XZ", "YZ"),
@@ -148,9 +248,7 @@ def structure(sections):
         sections["Current cartesian coordinates"]
     ) != 3 * len(atoms):
         raise ValueError("The checkpoint coordinates do not match the number of atoms.")
-    return atoms, _triples(
-        sections["Current cartesian coordinates"], BOHR_TO_ANGSTROM
-    )
+    return atoms, _triples(sections["Current cartesian coordinates"], BOHR_TO_ANGSTROM)
 
 
 def translation_vectors(sections):
@@ -235,9 +333,7 @@ def function_labels(sections, atoms):
         elif shell_type < 0:
             letter = _SHELL_LETTER[-shell_type]
             names = [f"{letter} 0"] + [
-                f"{letter}{sign}{m}"
-                for m in range(1, -shell_type + 1)
-                for sign in "+-"
+                f"{letter}{sign}{m}" for m in range(1, -shell_type + 1) for sign in "+-"
             ]
         else:
             count = (shell_type + 1) * (shell_type + 2) // 2
@@ -455,11 +551,7 @@ def why_it_differs(log_data, sections):
     if len(coords) != len(log_coords) or any(len(row) != 3 for row in log_coords):
         return "its geometry or orientation differs from the output file's"
     largest = max(
-        (
-            abs(a - b)
-            for pair in zip(coords, log_coords)
-            for a, b in zip(*pair)
-        ),
+        (abs(a - b) for pair in zip(coords, log_coords) for a, b in zip(*pair)),
         default=float("inf"),
     )
     if largest > MAX_COORD_DIFFERENCE_ANGSTROM:

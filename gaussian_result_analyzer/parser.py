@@ -7,10 +7,10 @@ from .parser_properties import _PropertyParsingMixin, AU_TO_DEBYE
 from .parser_spectra import _SpectraParsingMixin, IMAGINARY_FREQ_THRESHOLD
 
 __all__ = [
-    "ParseCancelled",
-    "GaussianParser",
     "AU_TO_DEBYE",
     "IMAGINARY_FREQ_THRESHOLD",
+    "GaussianParser",
+    "ParseCancelled",
 ]
 
 
@@ -107,7 +107,10 @@ class GaussianParser(
         drop = []
         for i, line in enumerate(lines):
             if "Counterpoise: doing calculation for fragment" in line:
-                closing = ("Counterpoise: doing full-system", "Counterpoise corrected energy")
+                closing = (
+                    "Counterpoise: doing full-system",
+                    "Counterpoise corrected energy",
+                )
             elif "Anharmonic Data: Displacement Vectors Definition" in line:
                 closing = ("Harmonic frequencies (cm**-1)",)
             else:
@@ -115,7 +118,11 @@ class GaussianParser(
             if drop and i < drop[-1][1]:
                 continue
             end = next(
-                (j for j in range(i + 1, len(lines)) if any(c in lines[j] for c in closing)),
+                (
+                    j
+                    for j in range(i + 1, len(lines))
+                    if any(c in lines[j] for c in closing)
+                ),
                 len(lines),
             )
             drop.append((i, end))

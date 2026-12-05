@@ -12,7 +12,7 @@ import sys
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from claimed_features import CLAIMS, CONTROLS, TABS  # noqa: E402
+from claimed_features import CLAIMS, CONTROLS, TABS
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 #: Refusals a press is meant to get; anything else in a message box is a failure.
@@ -51,7 +51,9 @@ class TestRealWindows(unittest.TestCase):
             check=False,
         )
         if result.returncode == 77 and os.environ.get("REQUIRE_REAL_QT") != "1":
-            raise unittest.SkipTest("real Qt and the scientific packages are not installed")
+            raise unittest.SkipTest(
+                "real Qt and the scientific packages are not installed"
+            )
         if result.returncode != 0 or "REPORT:" not in result.stdout:
             raise AssertionError(result.stdout[-2000:] + result.stderr[-4000:])
         cls.report = json.loads(result.stdout.split("REPORT:", 1)[1])
@@ -69,7 +71,9 @@ class TestRealWindows(unittest.TestCase):
             with self.subTest(fixture=name):
                 window = self._windows(name, "show_trajectory")[0]
                 self.assertGreater(window["all_trajectory_steps"], 1)
-                self.assertEqual(window["trajectory_steps"], window["all_trajectory_steps"])
+                self.assertEqual(
+                    window["trajectory_steps"], window["all_trajectory_steps"]
+                )
                 self.assertFalse(window["showing_scan_points"])
 
     def test_relaxed_scans_still_default_to_scan_points(self):
@@ -77,7 +81,9 @@ class TestRealWindows(unittest.TestCase):
             with self.subTest(fixture=name):
                 window = self._windows(name, "show_trajectory")[0]
                 self.assertGreater(window["trajectory_steps"], 1)
-                self.assertLess(window["trajectory_steps"], window["all_trajectory_steps"])
+                self.assertLess(
+                    window["trajectory_steps"], window["all_trajectory_steps"]
+                )
                 self.assertTrue(window["showing_scan_points"])
 
     def test_no_button_raises_or_reports_an_error(self):

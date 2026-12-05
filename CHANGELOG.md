@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.1 — 2026-12-05
+
+- Dipole moment: the 3D arrow is no longer reversed by default, so it points the same way as the printed vector (a reverse already saved in settings is kept). New Anchor choice (geometric centroid, center of mass, center of nuclear charge, coordinate origin) and Position choice (arrow centered on the anchor, tail at it, or head at it); the arrow is centered on the centroid by default. The shaft width is now a fixed size in Angstrom, so a large dipole no longer draws a thick arrow over the structure.
+- Code formatted with ruff; no behaviour change.
+
 ## 1.5.0 — 2026-11-30
 
 - Tests pin the `moleditpy_cell` writer to the suite-wide validation semantics: a lattice is recorded only when every entry is finite and its volume is at least 1e-6, the degenerate threshold the suite's readers use. No behaviour change.

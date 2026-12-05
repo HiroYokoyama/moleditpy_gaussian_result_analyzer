@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.5.2 — 2026-12-05
+
+- TD-DFT: every excited state carries `mult`, read from its label (Singlet-A2 -> 1, Triplet-A2 -> 3; `None` for checkpoint states, which have no label). A closed-shell run with triplets (TD=50-50) passes only its singlets to the spectrum window; open-shell runs keep every state, since their labels follow a possibly contaminated <S**2>.
+- Ghost centres (Bq, e.g. NICS points): `atom_ghost` flags them beside `atoms`, every NMR shielding entry has `ghost`, and `nics` lists the ghost points with NICS = -sigma. The summary formula and atom count leave them out (no more X in the formula), and the NMR window shows real nuclei only.
+- Link1 job steps: `jobs` lists each step with its route and its own energy, <S**2>, optimisation, thermochemistry and counts. Top-level values keep their meaning. When the steps end on different energies (different methods or geometries), the summary marks each value with the step it came from and lists every step. `parse FILE --job N` reports one step on its own.
+
 ## 1.5.1 — 2026-12-05
 
 - Dipole moment: the 3D arrow is no longer reversed by default, so it points the same way as the printed vector (a reverse already saved in settings is kept). New Anchor choice (geometric centroid, center of mass, center of nuclear charge, coordinate origin) and Position choice (arrow centered on the anchor, tail at it, or head at it); the arrow is centered on the centroid by default. The shaft width is now a fixed size in Angstrom, so a large dipole no longer draws a thick arrow over the structure.

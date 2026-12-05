@@ -269,6 +269,8 @@ class _StructureParsingMixin:
                 if len(lattice) == 3:
                     self.data["lattice"] = lattice
 
+        self.data["atom_ghost"] = [sym == "X" for sym in self.data["atoms"]]
+
         self.data["termination_status"] = "Running"
         for line in reversed(self.lines[-400:]):
             if "Normal termination of Gaussian" in line:

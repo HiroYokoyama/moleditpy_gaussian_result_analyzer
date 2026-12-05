@@ -524,6 +524,7 @@ def excited_states(sections):
             {
                 "state": k + 1,
                 "label": "",
+                "mult": None,
                 "energy_ev": ev,
                 "energy_nm": EV_NM / ev if ev > 0 else 0.0,
                 "energy_cm": excitation * HARTREE_TO_CM,

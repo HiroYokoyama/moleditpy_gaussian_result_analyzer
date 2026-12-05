@@ -13,6 +13,21 @@ _EXCITED = re.compile(
     r"^\s*Excited State\s+(\d+):\s+(\S+)\s+(-?\d+\.\d+)\s+eV\s+(-?\d+\.\d+)\s+nm\s+"
     r"f=\s*(-?\d+\.\d+)(?:\s+<S\*\*2>=\s*(-?\d+\.\d+))?"
 )
+_SPIN_NAMES = {
+    "SINGLET": 1,
+    "DOUBLET": 2,
+    "TRIPLET": 3,
+    "QUARTET": 4,
+    "QUINTET": 5,
+    "SEXTET": 6,
+}
+
+
+def multiplicity_of(label):
+    """Spin multiplicity named in an excited-state label ("Triplet-A2"), or None."""
+    return _SPIN_NAMES.get(label.split("-")[0].upper())
+
+
 _TRANSITION = re.compile(r"^\s*(\d+[AB]?)\s*(->|<-)\s*(\d+[AB]?)\s+(-?\d+\.\d+)\s*$")
 
 
@@ -225,6 +240,7 @@ class _SpectraParsingMixin:
                 state = {
                     "state": int(match.group(1)),
                     "label": match.group(2),
+                    "mult": multiplicity_of(match.group(2)),
                     "energy_ev": ev,
                     "energy_nm": float(match.group(4)),
                     "energy_cm": ev * EV_TO_CM,
@@ -291,6 +307,7 @@ class _SpectraParsingMixin:
         """Isotropic shieldings and, with NMR=SpinSpin, total J couplings in Hz."""
         self.data["nmr_shielding"] = []
         self.data["nmr_couplings"] = []
+        self.data["nics"] = []
         start = None
         for i, line in enumerate(self.lines):
             if "Magnetic shielding tensor (ppm)" in line:
@@ -306,6 +323,21 @@ class _SpectraParsingMixin:
                         "atom_sym": match.group(2),
                         "shielding": float(match.group(3)),
                         "anisotropy": float(match.group(4)),
+                    }
+                )
+        ghosts = self.data.get("atom_ghost") or []
+        coords = self.data.get("coords") or []
+        for entry in self.data["nmr_shielding"]:
+            idx = entry["atom_idx"]
+            entry["ghost"] = entry["atom_sym"] == "Bq" or (
+                0 <= idx < len(ghosts) and ghosts[idx]
+            )
+            if entry["ghost"]:
+                self.data["nics"].append(
+                    {
+                        "atom_idx": idx,
+                        "nics": -entry["shielding"],
+                        "coords": coords[idx] if 0 <= idx < len(coords) else None,
                     }
                 )
         for i, line in enumerate(self.lines):

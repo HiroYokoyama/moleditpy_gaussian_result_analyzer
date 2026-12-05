@@ -35,6 +35,18 @@ from .utils import (
 )
 
 
+def spin_allowed_states(data):
+    """Excited states for the spectrum: a closed-shell run drops its triplets.
+
+    Open-shell labels follow <S**2> and may name a contaminated state another
+    multiplicity, so nothing is dropped there.
+    """
+    states = data.get("tddft") or []
+    if (data.get("mult") or 1) != 1:
+        return list(states)
+    return [s for s in states if s.get("mult") in (1, None)]
+
+
 def cell_property_json(lattice):
     """The suite-wide ``moleditpy_cell`` record for a 3x3 lattice (Angstrom).
 
@@ -1392,7 +1404,7 @@ class GaussianResultAnalyzerDialog(QDialog):
     def show_tddft(self):
         """Open the TD-DFT dialog on the parsed excitation energies."""
         self.load_structure_3d()
-        excitations = self.parser.data.get("tddft", [])
+        excitations = spin_allowed_states(self.parser.data)
         if not excitations:
             QMessageBox.warning(
                 self, "No Analysis", "No TDDFT/TDA excitation energies found."
@@ -1438,7 +1450,9 @@ class GaussianResultAnalyzerDialog(QDialog):
     def show_nmr(self):
         """Open the NMR dialog on the parsed shielding and coupling data."""
         self.load_structure_3d()
-        data = self.parser.data.get("nmr_shielding", [])
+        data = [
+            e for e in self.parser.data.get("nmr_shielding", []) if not e.get("ghost")
+        ]
         couplings = self.parser.data.get("nmr_couplings", [])
         if not data:
             QMessageBox.warning(

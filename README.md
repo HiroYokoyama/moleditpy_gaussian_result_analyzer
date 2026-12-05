@@ -135,8 +135,24 @@ python -m gaussian_result_analyzer parse job.log
 |---|---|
 | `parse FILE` | Prints a summary: program version, termination, formula, charge and multiplicity, SCF energy, <S**2>, HOMO/LUMO gap, dipole, steps and whether an optimisation converged, frequencies with the number of imaginary modes, Gibbs energy, excited states, NMR, charges and NBO, each only when the file has it. The last line lists the sections present. |
 | `parse FILE --json` | Prints the parsed data the analysis windows read, as JSON. `-s NAME` (repeatable) keeps only those top-level sections; `--indent N` sets the indent. |
+| `parse FILE --job N` | Reports Link1 job step N on its own instead of the whole file; works with and without `--json`. |
 | `xyz FILE` | Writes the final structure as XYZ in Angstrom, with the SCF energy in the comment line. |
 | `xyz FILE --all` | Writes a multi-frame XYZ: the points of a scan or IRC, otherwise every optimisation cycle, each with its energy in the comment line. |
+
+**Link1 job steps.** Top-level values are read across the whole file as
+before (Opt Freq is one request printed as two steps). `jobs` lists every
+step as `{index, keywords (the route), scf_energy, spin_s2, optimized,
+thermal, n_frequencies, n_imaginary, n_excited_states, n_nmr_shieldings}`.
+When the steps end on different energies, the summary marks each value with
+`[job N]`, the step it came from, and lists every step.
+
+**Ghost centres** (Bq) stay in `atoms` as `X` so indices keep matching the
+log; `atom_ghost` flags them, every `nmr_shielding` entry has `ghost`, and
+`nics` lists `{atom_idx, nics, coords}` with `nics` = −σ. The summary formula
+leaves them out.
+
+**TD-DFT** states carry `mult` from their label. A closed-shell run with
+triplets shows only its singlets in the spectrum window.
 
 Every command takes `-o PATH` to write a file instead of standard output.
 The exit status is 0 on success, 1 when the file cannot be read, is not Gaussian

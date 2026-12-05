@@ -1,6 +1,6 @@
 """GaussianParser: assembles the parsing mixins and drives parse_all's step order."""
 
-from .parser_structure import _StructureParsingMixin
+from .parser_structure import _StructureParsingMixin, _route_text
 from . import fchk
 from .parser_electronic import _ElectronicParsingMixin
 from .parser_properties import _PropertyParsingMixin, AU_TO_DEBYE
@@ -47,7 +47,9 @@ class GaussianParser(
             "excitation_energies": [],  # TDDFT
             "dipole": None,
             "dipoles": None,
+            "atom_ghost": [],  # Parallel to atoms: True for ghost centres (Bq)
             "nmr_shielding": [],
+            "nics": [],  # Ghost-centre NMR points: {atom_idx, nics, coords}
             "nmr_couplings": [],
             "charges": {},  # Type -> List
             "version": None,
@@ -56,7 +58,9 @@ class GaussianParser(
             "termination_status": "Running",
             "fchk_path": "",
             "fchk_note": "",
+            "jobs": [],  # One summary per Link1 job step; see job_summary
         }
+        self.job_data = []
 
     #: (method name, label) in execution order. Gradients must be parsed
     #: before the trajectory so they can be linked to it.
@@ -95,6 +99,35 @@ class GaussianParser(
         self.raw_content = content
         self.lines = self._without_auxiliary(content.splitlines())
         self.parse_all(progress=progress)
+        self._summarise_jobs()
+
+    def _summarise_jobs(self):
+        """List each Link1 job step with the values it produced itself.
+
+        Top-level keys keep their meaning (an Opt Freq run is one request
+        printed as two steps); ``jobs`` says which step each value came from.
+        """
+        ranges = self._job_ranges()
+        ranges = [
+            r
+            for r in ranges
+            if any(l.startswith(" #") for l in self.lines[r[0] : r[1]])
+        ] or ranges
+        if len(ranges) <= 1:
+            self.job_data = [self.data]
+        else:
+            self.job_data = []
+            for start, end in ranges:
+                step = GaussianParser()
+                step.filename = self.filename
+                step.lines = self.lines[start:end]
+                step.parse_all()
+                self.job_data.append(step.data)
+        routes = [_route_text(self.lines[s:e]) or "" for s, e in ranges] or [""]
+        self.data["jobs"] = [
+            job_summary(n, data, routes[n - 1] if n <= len(routes) else "")
+            for n, data in enumerate(self.job_data, start=1)
+        ]
 
     @staticmethod
     def _without_auxiliary(lines):
@@ -147,6 +180,7 @@ class GaussianParser(
         atoms, coords = fchk.structure(sections)
         data = self.data
         data["atoms"] = atoms
+        data["atom_ghost"] = [sym == "X" for sym in atoms]
         data["coords"] = coords
         data["lattice"] = fchk.translation_vectors(sections) or []
         data["charge"] = sections.get("Charge", 0)
@@ -218,3 +252,22 @@ class GaussianParser(
             getattr(self, method)()
         if progress is not None:
             progress(total, total, "Finished")
+
+
+def job_summary(index, data, keywords=""):
+    """The per-job values listed under ``data["jobs"]``."""
+    freqs = [m["freq"] for m in data.get("frequencies") or [] if m.get("freq")]
+    thermal = data.get("thermal") or {}
+    s2 = data.get("spin_s2")
+    return {
+        "index": index,
+        "keywords": keywords.strip(),
+        "scf_energy": data.get("scf_energy"),
+        "spin_s2": s2.get("actual") if isinstance(s2, dict) else None,
+        "optimized": bool(data.get("converged")) or None,
+        "thermal": dict(thermal) if thermal else None,
+        "n_frequencies": len(freqs),
+        "n_imaginary": sum(1 for f in freqs if f < -IMAGINARY_FREQ_THRESHOLD),
+        "n_excited_states": len(data.get("tddft") or []),
+        "n_nmr_shieldings": len(data.get("nmr_shielding") or []),
+    }

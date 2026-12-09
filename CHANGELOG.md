@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.6.1 — 2026-12-09
+
+- The `moleditpy_cell` record written for periodic results now carries `"version": 1`, the format version the periodic plugins check before reading it.
+
 ## 1.6.0 — 2026-12-05
 
 - TD-DFT: every excited state carries `mult`, read from its label (Singlet-A2 -> 1, Triplet-A2 -> 3; `None` for checkpoint states, which have no label). A closed-shell run with triplets (TD=50-50) passes only its singlets to the spectrum window; open-shell runs keep every state, since their labels follow a possibly contaminated <S**2>.

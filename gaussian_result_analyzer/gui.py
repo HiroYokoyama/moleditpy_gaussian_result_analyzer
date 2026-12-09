@@ -66,6 +66,7 @@ def cell_property_json(lattice):
     if abs(volume) < 1e-6:
         return None
     record = {
+        "version": 1,
         "lattice": [[round(v, 8) for v in row] for row in rows],
         "origin": [0.0, 0.0, 0.0],
         "pbc": [True, True, True],

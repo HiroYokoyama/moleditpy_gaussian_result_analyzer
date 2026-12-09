@@ -184,6 +184,10 @@ class TestPbcFchk(unittest.TestCase):
 
 
 class TestCellPropertyJson(unittest.TestCase):
+    def test_record_is_version_1(self):
+        record = json.loads(G.cell_property_json([[5.0, 0.0, 0.0], [0.0, 5.0, 0.0], [0.0, 0.0, 5.0]]))
+        self.assertEqual(record["version"], 1)
+
     def test_degenerate_or_non_finite_lattice_gives_none(self):
         self.assertIsNone(G.cell_property_json([[0.0, 0.0, 0.0]] * 3))
         self.assertIsNone(
@@ -219,6 +223,7 @@ class TestCellPropertyJson(unittest.TestCase):
         self.assertEqual(
             record,
             {
+                "version": 1,
                 "lattice": [
                     [10.12345679, 0.0, 0.0],
                     [0.0, 11.0, 0.0],
@@ -337,6 +342,7 @@ class TestAttachUnitCellFakeChem(_AttachCase):
         self.assertEqual(
             record,
             {
+                "version": 1,
                 "lattice": [[10.0, 0.0, 0.0], [0.0, 11.0, 0.0], [0.0, 0.0, 12.0]],
                 "origin": [0.0, 0.0, 0.0],
                 "pbc": [True, True, True],
@@ -385,6 +391,7 @@ class TestAttachUnitCell(_AttachCase):
         self.assertEqual(
             record,
             {
+                "version": 1,
                 "lattice": [[10.0, 0.0, 0.0], [0.0, 11.0, 0.0], [0.0, 0.0, 12.0]],
                 "origin": [0.0, 0.0, 0.0],
                 "pbc": [True, True, True],

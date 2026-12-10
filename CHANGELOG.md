@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.2 — 2026-12-10
+
+- Frequencies window: the Mode column now shows Gaussian's own mode numbers, counted from 1, instead of a count from 0, so a mode can be found by the number the log prints above it. Only the label changed; the mode shown for each row is unchanged.
+
 ## 1.7.1 — 2026-12-10
 
 - **Frequencies window: real vibrations could be hidden, 1.7.0 and earlier.** The mode list hid the first six (or five) modes whenever all of them were within 20 cm-1, taking them for translations and rotations. Gaussian prints only vibrations, so in a floppy molecule with five or more modes within 20 cm-1 real vibrations were hidden, a small imaginary one included. Every vibration is now listed.

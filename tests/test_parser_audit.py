@@ -142,3 +142,32 @@ class TestForceTableStillBeingWritten(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestSmallImaginaryMode(unittest.TestCase):
+    """benzene_opt_freq with its lowest mode edited in memory to -4.70 cm-1;
+    the fixture file itself is unchanged."""
+
+    def _edited(self):
+        text = _text("benzene_opt_freq")
+        section = text.rfind("Harmonic frequencies (cm**-1)")
+        row = text.find(" Frequencies --", section)
+        end = text.find("\n", row)
+        line = text[row:end]
+        self.assertIn("415.4018", line)
+        return text[:row] + line.replace("415.4018", " -4.7000", 1) + text[end:]
+
+    def test_a_mode_above_minus_ten_is_counted_and_listed(self):
+        data = _parse_text(self._edited())
+        thermal = data["thermal"]
+        self.assertEqual(thermal["imaginary_freq_count"], 1)
+        self.assertEqual(thermal["imaginary_freqs"], [-4.7])
+        self.assertEqual(thermal["soft_imaginary_count"], 1)
+        job = data["jobs"][-1]
+        self.assertEqual(job["n_imaginary"], 1)
+        self.assertEqual(job["n_soft_imaginary"], 1)
+
+    def test_the_unedited_log_has_none(self):
+        thermal = _parse_text(_text("benzene_opt_freq"))["thermal"]
+        self.assertEqual(thermal["imaginary_freq_count"], 0)
+        self.assertEqual(thermal["imaginary_freqs"], [])

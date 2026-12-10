@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 — 2026-12-10
+
+- **Wrong results, 0.1.1 to 1.6.1: imaginary modes smaller than 10 cm-1 were not counted.** A small imaginary mode (for example -4.7 cm-1) was dropped from `imaginary_freq_count`, from `n_imaginary` in `jobs`, from the CLI summary and from the status label, so a structure with a small imaginary mode was reported as a minimum. Every negative frequency is now counted, as Gaussian prints it and as cclib reports it; Gaussian lists only the 3N-6 (3N-5) vibrations, so no translation or rotation is among them. Recheck any minimum whose frequencies were read with an affected version.
+- New `thermal.imaginary_freqs` and `jobs[].imaginary_freqs` list every imaginary frequency; `soft_imaginary_count` / `n_soft_imaginary` count those above -10 cm-1. The CLI summary, the status label and the Thermochemistry window list the values and mark the small ones as likely numerical noise. `IMAGINARY_FREQ_THRESHOLD` now only sets that mark.
+
 ## 1.6.1 — 2026-12-09
 
 - The `moleditpy_cell` record written for periodic results now carries `"version": 1`, the format version the periodic plugins check before reading it.

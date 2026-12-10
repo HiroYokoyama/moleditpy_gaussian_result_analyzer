@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.1 — 2026-12-10
+
+- **Frequencies window: real vibrations could be hidden, 1.7.0 and earlier.** The mode list hid the first six (or five) modes whenever all of them were within 20 cm-1, taking them for translations and rotations. Gaussian prints only vibrations, so in a floppy molecule with five or more modes within 20 cm-1 real vibrations were hidden, a small imaginary one included. Every vibration is now listed.
+- The note on imaginary modes smaller than 10 cm-1 now reads "may be numerical noise; check the mode" instead of "likely numerical noise": a small imaginary mode is often noise, but only looking at the mode or reoptimising along it tells.
+
 ## 1.7.0 — 2026-12-10
 
 - **Wrong results, 0.1.1 to 1.6.1: imaginary modes smaller than 10 cm-1 were not counted.** A small imaginary mode (for example -4.7 cm-1) was dropped from `imaginary_freq_count`, from `n_imaginary` in `jobs`, from the CLI summary and from the status label, so a structure with a small imaginary mode was reported as a minimum. Every negative frequency is now counted, as Gaussian prints it and as cclib reports it; Gaussian lists only the 3N-6 (3N-5) vibrations, so no translation or rotation is among them. Recheck any minimum whose frequencies were read with an affected version.

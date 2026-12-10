@@ -14,7 +14,12 @@ from collections import Counter
 
 from . import PLUGIN_VERSION
 from .loading import parse_into, read_gaussian_text
-from .parser import IMAGINARY_FREQ_THRESHOLD, GaussianParser
+from .parser import (
+    IMAGINARY_FREQ_THRESHOLD,
+    GaussianParser,
+    classify_imaginary,
+    format_imaginary,
+)
 
 PROGRAM = "Gaussian"
 _PACKAGE = __package__ or "gaussian_result_analyzer"
@@ -105,9 +110,12 @@ def _job_lines(jobs):
         if job.get("optimized"):
             values.append("optimised")
         if job.get("n_frequencies"):
-            values.append(
-                f"{job['n_frequencies']} modes ({job['n_imaginary']} imaginary)"
-            )
+            text = f"{job['n_frequencies']} modes ({job['n_imaginary']} imaginary"
+            imaginary = job.get("imaginary_freqs") or []
+            if imaginary:
+                soft = [f for f in imaginary if f > -IMAGINARY_FREQ_THRESHOLD]
+                text += ": " + format_imaginary(imaginary, soft)
+            values.append(text + ")")
         gibbs = (job.get("thermal") or {}).get("gibbs")
         if gibbs is not None:
             values.append(f"G {gibbs:.8f} Eh")
@@ -190,12 +198,13 @@ def summary_lines(path, data):
         if kinds.get("opt_cycle") and not data.get("is_scan"):
             state = "converged" if _optimisation_converged(data) else "not converged"
             lines.append(f"Optimised:   {state}")
-    modes = [m for m in data.get("frequencies") or [] if m.get("freq")]
+    all_freqs = [m.get("freq", 0.0) for m in data.get("frequencies") or []]
+    modes = [f for f in all_freqs if f]
     if modes:
-        imaginary = [m["freq"] for m in modes if m["freq"] < -IMAGINARY_FREQ_THRESHOLD]
+        imaginary, soft = classify_imaginary(all_freqs)
         text = f"Frequencies: {len(modes)} modes, {len(imaginary)} imaginary"
         if imaginary:
-            text += f" (lowest {min(imaginary):.1f} cm-1)"
+            text += f" ({format_imaginary(imaginary, soft)})"
         lines.append(text)
     thermal = data.get("thermal") or {}
     if thermal.get("gibbs") is not None:

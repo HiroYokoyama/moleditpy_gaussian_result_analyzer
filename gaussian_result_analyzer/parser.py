@@ -4,13 +4,20 @@ from .parser_structure import _StructureParsingMixin, _route_text
 from . import fchk
 from .parser_electronic import _ElectronicParsingMixin
 from .parser_properties import _PropertyParsingMixin, AU_TO_DEBYE
-from .parser_spectra import _SpectraParsingMixin, IMAGINARY_FREQ_THRESHOLD
+from .parser_spectra import (
+    _SpectraParsingMixin,
+    IMAGINARY_FREQ_THRESHOLD,
+    classify_imaginary,
+    format_imaginary,
+)
 
 __all__ = [
     "AU_TO_DEBYE",
     "IMAGINARY_FREQ_THRESHOLD",
     "GaussianParser",
     "ParseCancelled",
+    "classify_imaginary",
+    "format_imaginary",
 ]
 
 
@@ -256,7 +263,9 @@ class GaussianParser(
 
 def job_summary(index, data, keywords=""):
     """The per-job values listed under ``data["jobs"]``."""
-    freqs = [m["freq"] for m in data.get("frequencies") or [] if m.get("freq")]
+    all_freqs = [m.get("freq", 0.0) for m in data.get("frequencies") or []]
+    freqs = [f for f in all_freqs if f]
+    imaginary, soft = classify_imaginary(all_freqs)
     thermal = data.get("thermal") or {}
     s2 = data.get("spin_s2")
     return {
@@ -267,7 +276,9 @@ def job_summary(index, data, keywords=""):
         "optimized": bool(data.get("converged")) or None,
         "thermal": dict(thermal) if thermal else None,
         "n_frequencies": len(freqs),
-        "n_imaginary": sum(1 for f in freqs if f < -IMAGINARY_FREQ_THRESHOLD),
+        "n_imaginary": len(imaginary),
+        "n_soft_imaginary": len(soft),
+        "imaginary_freqs": imaginary,
         "n_excited_states": len(data.get("tddft") or []),
         "n_nmr_shieldings": len(data.get("nmr_shielding") or []),
     }

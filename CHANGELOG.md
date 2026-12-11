@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.7.3 — 2026-12-11
+
+- The analyzer keeps its light look when the operating system is in dark mode. The main window and every analysis dialog opened from it had turned black, with some menu, label and button text drawn white on light backgrounds and unreadable.
+
 ## 1.7.2 — 2026-12-10
 
 - Frequencies window: the Mode column now shows Gaussian's own mode numbers, counted from 1, instead of a count from 0, so a mode can be found by the number the log prints above it. Only the label changed; the mode shown for each row is unchanged.

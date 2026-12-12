@@ -49,8 +49,8 @@ All taken with MoleditPy 5.3.2 from the jobs in `tests/sample_outputs`.
 
 - **SCF trace**: energy against iteration for every SCF in the job.
 - **Molecular orbitals**: energy levels with HOMO/LUMO marked, and 3D isosurfaces
-  for restricted and unrestricted wavefunctions. Handles pure and Cartesian d and
-  f shells, and pure g shells. Up to four orbitals side by side in **Compare MOs**.
+  for restricted and unrestricted wavefunctions. Handles pure and Cartesian d through
+  i shells (including mixed `5D 10F` / `6D 7F` settings and Pople `SP` shells). Up to four orbitals side by side in **Compare MOs**.
   Orbitals are numbered from 1, as in the log and `cubegen`, and each cube is saved
   as `<job>_MO_<n>.cube` (`_a`/`_b` for alpha/beta) in a `<job>_cubes` folder beside
   the output.
@@ -117,8 +117,8 @@ real Qt and presses its buttons.
 
 ## Known limitations
 
-- Cartesian g functions are not supported. The orbital window refuses to draw them
-  rather than showing an orbital that looks right and is not.
+- Basis shells beyond i (`l >= 7`, such as k shells) are not supported. The orbital window
+  refuses to draw them rather than showing an orbital that looks right and is not.
 
 ## Command line
 

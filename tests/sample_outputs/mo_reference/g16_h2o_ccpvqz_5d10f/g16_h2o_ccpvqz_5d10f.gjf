@@ -1,0 +1,12 @@
+%nprocshared=4
+%mem=4000MB
+%chk=g16_h2o_ccpvqz_5d10f.chk
+#P RHF/cc-pVQZ 5D 10F SCF=Tight Pop=Full GFInput IOp(6/7=3)
+
+g16_h2o_ccpvqz_5d10f: RHF/cc-pVQZ 5D 10F
+
+0 1
+O    0.0000000000   0.0000000000   0.0000000000
+H    0.7569503273   0.0000000000   0.5858822766
+H   -0.7569503273   0.0000000000   0.5858822766
+

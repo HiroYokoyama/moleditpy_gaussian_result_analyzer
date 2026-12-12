@@ -76,7 +76,12 @@ Components per shell type, in the order Gaussian emits them:
 | 2 | D (spherical) | 5 | m = 0, +1, −1, +2, −2 |
 | 3 | F (Cartesian, `10F`) | 10 | xxx, yyy, zzz, xyy, xxy, xxz, xzz, yzz, yyz, xyz |
 | 3 | F (spherical) | 7 | m = 0, +1, −1, +2, −2, +3, −3 |
+| 4 | G (Cartesian) | 15 | zzzz, yzzz, …, xxxx (Gaussian lexicographic order) |
 | 4 | G (spherical) | 9 | m = 0, +1, −1, …, +4, −4 |
+| 5 | H (Cartesian) | 21 | zzzzz, yzzzz, …, xxxxx |
+| 5 | H (spherical) | 11 | m = 0, +1, −1, …, +5, −5 |
+| 6 | I (Cartesian) | 28 | zzzzzz, yzzzzz, …, xxxxxx |
+| 6 | I (spherical) | 13 | m = 0, +1, −1, …, +6, −6 |
 
 Which form a job used depends on its basis set and on `5D`/`6D`/`7F`/`10F`, so the
 parser reads it from the function labels of the MO table and marks each shell
@@ -85,7 +90,7 @@ have unit norm. `SP` shells are split into an S shell and a P shell.
 
 ## Refusing what cannot be rendered exactly
 
-Anything beyond G (H shells in `aug-cc-pV5Z`, `def2-QZVPP` on heavy elements)
+Anything beyond I (K shells, `l >= 7`)
 has no definitions here. `_precompute_shells` raises `UnsupportedBasisError`
 rather than skipping the shell: skipping left `start_idx` unset and
 `current_idx` unadvanced, so every later shell read the wrong slice of the MO
@@ -96,7 +101,7 @@ so.
 basis function, so if `len(coeffs) != engine.n_basis` the basis set that was
 rebuilt is not the one the coefficients belong to — most often a shell
 `parser.parse_basis_set` did not recognise, since it only matches the letters
-`S P D F G`. That mismatch used to be absorbed by `min(len(raw), n_basis)`,
+`S P D F G H I`. That mismatch used to be absorbed by `min(len(raw), n_basis)`,
 which silently truncated the vector and left every coefficient after the gap
 paired with the wrong basis function.
 
@@ -162,6 +167,14 @@ a long time and neither was visually obvious.
 - **g shells** did divide by `N`, but used hand-typed angular prefactors that
   disagreed *between* components — `g(+2)` came out with about twice the norm
   of `g(+1)`, so lobes of one component dominated others in a mixed MO.
+- **Cartesian g/h/i and mixed spherical/Cartesian flags (before 1.10.0)**:
+  the engine only held Cartesian definitions for d and f, and the `.log`
+  parser only marked `cartesian_d` and `cartesian_f`. Jobs using `6D 10F`
+  with g, h or i shells (`cc-pVQZ`, `cc-pV5Z`, `cc-pV6Z`) were blocked or, if
+  read from a log without per-l Cartesian flags, would have mismatched the MO
+  table length. Gaussian orders Cartesian shells for `L >= 4` lexicographically
+  from `Z^L` down to `X^L` (`ZZZZ, YZZZ, YYZZ, …, XXXX`), distinct from its
+  hand-ordered `6D` and `10F` tables.
 
 ## Orbital numbers
 
@@ -260,3 +273,23 @@ these angles are usually the first thing to move.
   pure g, UHF, ROHF), `C^T S C` over every orbital, with analytic overlaps
   over the engine's own basis functions, is the identity to 3e-7, the
   precision the checkpoint stores (9.8e-7 before the `d(x^2-y^2)` fix).
+
+## Reference agreement (s through i)
+
+`tests/test_mo_reference_gaussian_high_l.py` compares the engine directly
+against Gaussian 16 `cubegen` (80³ grids, fixed phase, no sign flip allowed)
+across Pople `SP` shells, mixed `5D 10F` / `6D 7F` basis sets, and spherical
+and Cartesian `cc-pV5Z` (`h`, `l=5`) and `cc-pV6Z` (`i`, `l=6`) on H₂O and
+triplet CH₂:
+
+| Job | Basis / shells | Tested MOs (incl. high-l virtuals) | rel. L2 vs `cubegen` | Cosine similarity |
+|---|---|---|---|---|
+| `g16_h2o_631gd` / `g16_ch2t_631gd_uhf` | `SP` + `6D` (RHF & UHF) | HOMO, LUMO, MOs 10, 15 / α4,5 β3,4 | `1.2e-5` – `4.6e-5` | `0.9999999990` – `0.9999999999` |
+| `g16_h2o_ccpvtz_5d10f` / `6d7f`, `ccpvqz_5d10f` | Mixed spherical/Cartesian (`d`–`g`) | HOMO, LUMO, MOs 30, 55, 60, 110 | `1.6e-5` – `8.5e-5` | `0.9999999964` – `0.9999999999` |
+| `g16_h2o_ccpv5z` / `ccpv5z_cart` | Spherical & Cartesian `h` (`l=5`, 201 / 266 AOs) | HOMO, LUMO, MO 100, MO 195 | `1.5e-5` – `1.2e-4` | `0.9999999932` – `0.9999999999` |
+| `g16_h2o_ccpv6z` | Spherical `h` & `i` (`l=6`, 322 AOs) | HOMO, LUMO, MO 182 ($h$-max, $\sum c_h^2=4.32$), MO 290 ($i$-max, $\sum c_i^2=0.83$) | `1.4e-5` – `1.4e-4` | `0.9999999908` – `0.9999999999` |
+| `g16_h2o_ccpv6z_cart` | Cartesian `g`, `h` & `i` (462 AOs, 28I) | HOMO, LUMO, MO 348 ($h$-max), MO 418 ($i$-max) | `1.3e-5` – `1.9e-4` | `0.9999999832` – `0.9999999999` |
+
+The remaining `~1e-4` relative L2 residual on the printed cube grid comes from
+`cubegen`'s 6-decimal rounding of the grid step in the cube header; `.log`-only
+loading agrees to the 5-decimal precision of Gaussian's `Pop=Full` MO table.

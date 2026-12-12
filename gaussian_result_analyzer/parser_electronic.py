@@ -91,6 +91,9 @@ class _ElectronicParsingMixin:
         self.data["mo_coeffs"] = {}
         self.data["cartesian_d"] = False
         self.data["cartesian_f"] = False
+        self.data["cartesian_g"] = False
+        self.data["cartesian_h"] = False
+        self.data["cartesian_i"] = False
         for spin, title in self._last_mo_blocks().items():
             self._read_mo_block(title + 1, spin)
 
@@ -146,12 +149,18 @@ class _ElectronicParsingMixin:
             break  # anything else ends the table
 
     def _note_cartesian(self, orb):
-        """Record whether d/f shells are Cartesian, from the function labels."""
+        """Record whether d/f/g/h/i shells are Cartesian, from the function labels."""
         label = re.sub(r"^\d+", "", orb)
-        if label in ("XX", "YY", "ZZ", "XY", "XZ", "YZ"):
-            self.data["cartesian_d"] = True
-        elif len(label) == 3 and set(label) <= set("XYZ"):
-            self.data["cartesian_f"] = True
+        if set(label) <= set("XYZ"):
+            key = {
+                2: "cartesian_d",
+                3: "cartesian_f",
+                4: "cartesian_g",
+                5: "cartesian_h",
+                6: "cartesian_i",
+            }.get(len(label))
+            if key:
+                self.data[key] = True
 
     def parse_orbital_energies(self):
         """Orbital energies, from the MO table or else the eigenvalue summary."""
@@ -257,9 +266,7 @@ class _ElectronicParsingMixin:
                 logging.warning("Basis set: shell for an unknown atom at line %d", i)
                 return
             for letter, coeffs in zip(parts[0], columns):
-                cartesian = (letter == "D" and self.data.get("cartesian_d")) or (
-                    letter == "F" and self.data.get("cartesian_f")
-                )
+                cartesian = self.data.get(f"cartesian_{letter.lower()}", False)
                 shells.append(
                     {
                         "atom_idx": atom_idx,

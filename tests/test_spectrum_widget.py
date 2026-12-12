@@ -8,6 +8,7 @@ The Gaussian broadening and CSV export paths are exercised through
 tests/test_tddft_analysis.py, which drives a real widget end-to-end.
 """
 
+import logging
 import os
 import sys
 import tempfile
@@ -419,8 +420,13 @@ class TestUnknownStickValues(unittest.TestCase):
 
     def test_drawing_does_not_raise(self):
         w = self._cd_widget()
-        with self.assertNoLogs(level="WARNING"):
-            w.plot_spectrum()
+        records = []
+        handler = logging.Handler(level=logging.WARNING)
+        handler.emit = records.append
+        logging.getLogger().addHandler(handler)
+        self.addCleanup(logging.getLogger().removeHandler, handler)
+        w.plot_spectrum()
+        self.assertEqual([r.getMessage() for r in records], [])
 
     def test_the_sticks_csv_is_not_written(self):
         tmp = tempfile.mkdtemp()

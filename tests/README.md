@@ -107,6 +107,8 @@ address or timing gets into one, so run new files through the tool first.
 | `water_chelpg.out`, `water_mk.out` | Pop=CHELPG, Pop=MK | ESP charges |
 | `water_d3bj.out` | EmpiricalDispersion=GD3BJ | Dispersion energy |
 | `water_raman.out` | Opt Freq=Raman | IR and Raman intensities |
+| `feature_reference/gaussian_methyloxirane_td/` | Opt, Link1 TD(NStates=10), log and checkpoint | Rotatory strengths in both gauges, `test_feature_reference_gaussian_td.py`; the checkpoints here have their transition- and excited-state-density sections removed to keep them small (the plugin does not read them) |
+| `feature_reference/gaussian_h2co_td5050/` | TD(50-50,NStates=6), log and checkpoint | 6 singlets and 6 triplets, `test_feature_reference_gaussian_td.py` |
 
 See `tests/sample_outputs/NOTICE` for how these files are licensed.
 

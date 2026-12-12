@@ -82,7 +82,7 @@ plugin handles it.
 
 ## Output files and formatted checkpoints
 
-The plugin reads the `.log`/`.out` and the `.fchk`/`.fch`, all through the same **Open** button, File > Open or a drop. Opening either one also uses the other when it sits beside it with the same name and comes from the same job, so a job without `Pop=Full` still shows 3D orbitals from `formchk job.chk job.fchk`. A checkpoint alone gives structure, orbitals, charges, dipole, forces, modes, excited states (length- and velocity-gauge oscillator strengths, no rotatory strengths or state labels) and optimization steps; the SCF trace, thermochemistry, NMR, NBO tables and Hirshfeld charges need the log.
+The plugin reads the `.log`/`.out` and the `.fchk`/`.fch`, all through the same **Open** button, File > Open or a drop. Opening either one also uses the other when it sits beside it with the same name and comes from the same job, so a job without `Pop=Full` still shows 3D orbitals from `formchk job.chk job.fchk`. A checkpoint alone gives structure, orbitals, charges, dipole, forces, modes, excited states (multiplicity, length- and velocity-gauge oscillator and rotatory strengths, no symmetry labels or orbital contributions) and optimization steps; the SCF trace, thermochemistry, NMR, NBO tables and Hirshfeld charges need the log.
 
 A rigid scan (`Scan`) prints its population analysis for the first point only, so the charges, dipole and orbital energies are left out rather than shown with the last point's structure.
 
@@ -162,8 +162,9 @@ log; `atom_ghost` flags them, every `nmr_shielding` entry has `ghost`, and
 `nics` lists `{atom_idx, nics, coords}` with `nics` = −σ. The summary formula
 leaves them out.
 
-**TD-DFT** states carry `mult` from their label. A closed-shell run with
-triplets shows only its singlets in the spectrum window.
+**TD-DFT** states carry `mult` from their label, or in a checkpoint from its
+`ETran spin` (closed-shell runs). A closed-shell run with triplets shows only
+its singlets in the spectrum window.
 
 Every command takes `-o PATH` to write a file instead of standard output.
 The exit status is 0 on success, 1 when the file cannot be read, is not Gaussian

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.10.0 — 2026-12-12
+
+- **Spherical and Cartesian h (`l=5`) and i (`l=6`) shells, plus Cartesian g (`l=4`) shells, in the MO window.** Basis sets such as `cc-pV5Z` and `cc-pV6Z` (both default spherical and `6D 10F` Cartesian) and mixed settings (`5D 10F`, `6D 7F`) are now evaluated from `.fchk` files and from `.log` files alone (`Pop=Full GFInput IOp(6/7=3)`). Cartesian g (15), h (21) and i (28) shells follow Gaussian's `ZZZZ…XXXX` ordering and are detected per angular momentum from the MO table labels; shells beyond i (`l >= 7`) continue to raise `UnsupportedBasisError`.
+- New MO reference tests against Gaussian 16 `cubegen` outputs (`tests/test_mo_reference_gaussian_high_l.py`) covering Pople `SP` shells (`6-31G(d)` RHF and UHF triplet `CH2`, `6-311+G(2df,2p)`), mixed `5D 10F` / `6D 7F` (`cc-pVTZ`, `cc-pVQZ`), and spherical and Cartesian `cc-pV5Z` and `cc-pV6Z` (including h- and i-dominated virtual orbitals).
+
 ## 1.9.0 — 2026-12-12
 
 - **1.6.0 to 1.8.3: a closed-shell TD=Triplets job could not be opened in the TD-DFT window.** The window shows a closed-shell run's singlets, so a job that printed only triplets was refused with "No TDDFT/TDA excitation energies found." It now opens on its triplets. ([#68](https://github.com/HiroYokoyama/moleditpy_gaussian_result_analyzer/issues/68))

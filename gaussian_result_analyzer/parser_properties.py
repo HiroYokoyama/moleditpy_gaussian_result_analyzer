@@ -69,6 +69,24 @@ class _PropertyParsingMixin:
                 return i
         return None
 
+    def _nbo_run_start(self):
+        """Line where the last NBO analysis begins: its first table after an SCF.
+
+        An optimization runs NBO at its first and last geometry, and Opt Freq
+        once more; the tables read here must come from the run that
+        parse_charges takes the NBO charges from.
+        """
+        start, armed = 0, True
+        for i, line in enumerate(self.lines):
+            if line.lstrip().startswith("SCF Done:"):
+                armed = True
+            elif armed and (
+                "Summary of Natural Population Analysis" in line
+                or "natural atomic orbital occupancies" in line.lower()
+            ):
+                start, armed = i, False
+        return start
+
     def parse_dipole(self):
         """The last dipole moment, printed in Debye in the standard orientation."""
         self.data["dipoles"] = None
@@ -352,8 +370,8 @@ class _PropertyParsingMixin:
         (occupancies in electrons, percents of the total), or None when the
         job printed no NBO summary. The same lines also appear in the NPA
         summary block, and open-shell jobs print one footer per spin set;
-        the first occurrence of each label wins (the alpha set in
-        open-shell jobs), consistent with the NPA charge reader.
+        the first occurrence of each label in the last NBO run wins (the
+        alpha set in open-shell jobs), consistent with the NPA charge reader.
         """
         keys = {
             "Total Lewis": "lewis",
@@ -362,7 +380,7 @@ class _PropertyParsingMixin:
             "Total non-Lewis": "total_nonlewis",
         }
         found = {}
-        for line in self.lines:
+        for line in self.lines[self._nbo_run_start() :]:
             match = _NBO_TOTAL.match(line)
             if match and keys[match.group(1)] not in found:
                 found[keys[match.group(1)]] = (
@@ -380,7 +398,8 @@ class _PropertyParsingMixin:
     def parse_nbo_population(self):
         """Per-atom NPA breakdown: charge, Core, Valence, Rydberg, Total.
 
-        Reads the first "Summary of Natural Population Analysis" table —
+        Reads the first "Summary of Natural Population Analysis" table of the
+        last NBO run —
         the same table parse_charges takes the NBO charges from, keeping
         its remaining columns. The first table is the spin-summed one in
         open-shell jobs (per-spin tables follow it). Each entry is
@@ -388,11 +407,12 @@ class _PropertyParsingMixin:
         "total"} with electron counts; [] when no table was printed.
         """
         rows = []
+        first = self._nbo_run_start()
         start = next(
             (
                 i
-                for i, line in enumerate(self.lines)
-                if "Summary of Natural Population Analysis" in line
+                for i in range(first, len(self.lines))
+                if "Summary of Natural Population Analysis" in self.lines[i]
             ),
             None,
         )
@@ -423,14 +443,16 @@ class _PropertyParsingMixin:
         {"index", "element", "core": True,
          "orbitals": {"2s": 1.75, "2p": 5.12, "3p": 0.01},
          "raw": "[core]2s( 1.75)2p( 5.12)3p( 0.01)"}.
-        First table wins, as for parse_nbo_population; [] when absent.
+        First table of the last NBO run wins, as for parse_nbo_population;
+        [] when absent.
         """
         configs = []
+        first = self._nbo_run_start()
         start = next(
             (
                 i
-                for i, line in enumerate(self.lines)
-                if "Natural Electron Configuration" in line
+                for i in range(first, len(self.lines))
+                if "Natural Electron Configuration" in self.lines[i]
             ),
             None,
         )
@@ -460,7 +482,8 @@ class _PropertyParsingMixin:
     def parse_nbo_nao(self):
         """Natural atomic orbital (NAO) occupancies and energies.
 
-        Reads the first "Natural atomic orbital occupancies" table.
+        Reads the first "Natural atomic orbital occupancies" table of the
+        last NBO run.
         Each entry is {"index", "element", "atom", "lang", "kind",
         "ao", "occupancy", "energy"} where kind is Cor/Val/Ryd and ao
         the orbital label inside the parentheses (e.g. "2p"). The first
@@ -469,11 +492,12 @@ class _PropertyParsingMixin:
         [] when no table was printed.
         """
         rows = []
+        first = self._nbo_run_start()
         start = next(
             (
                 i
-                for i, line in enumerate(self.lines)
-                if "natural atomic orbital occupancies" in line.lower()
+                for i in range(first, len(self.lines))
+                if "natural atomic orbital occupancies" in self.lines[i].lower()
             ),
             None,
         )

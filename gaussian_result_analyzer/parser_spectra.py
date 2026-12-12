@@ -297,10 +297,12 @@ class _SpectraParsingMixin:
         header, which is what decides how its rows are read."""
         begin = max(0, before - 12 * (len(states) + 4))
         section = None
+        title = ""
         for line in self.lines[begin:before]:
             parts = line.split()
             if parts and parts[0] == "state":
-                if "Osc.(frdel)" in line:
+                # Osc.(frdel) is the mixed length-velocity strength, not velocity.
+                if "velocity dipole moments" in title and "Osc." in line:
                     section = "vel"
                 elif "R(length)" in line:
                     section = "rot_len"
@@ -309,6 +311,7 @@ class _SpectraParsingMixin:
                 else:
                     section = None
                 continue
+            title = line
             if section is None or len(parts) < 5 or not parts[0].isdigit():
                 continue
             state = states.get(int(parts[0]))

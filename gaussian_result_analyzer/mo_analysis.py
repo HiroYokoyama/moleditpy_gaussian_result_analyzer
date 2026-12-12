@@ -78,6 +78,17 @@ except ImportError:
     MOCompareDialog = None
 
 
+HARTREE_TO_EV = 27.211386245988
+
+
+def _orbital_ids(mos):
+    """Orbital numbers of *mos*, or None when any is not numeric."""
+    try:
+        return [int(m["id"]) for m in mos]
+    except (KeyError, TypeError, ValueError):
+        return None
+
+
 # Retain threads until QThread.finished, which follows the result signal.
 _RUNNING_WORKERS = set()
 
@@ -475,9 +486,9 @@ class MODialog(QDialog):
             e_ev = mo.get("energy_ev", None)
 
             if e_eh is None and e_ev is not None:
-                e_eh = e_ev / 27.2114
+                e_eh = e_ev / HARTREE_TO_EV
             elif e_ev is None and e_eh is not None:
-                e_ev = e_eh * 27.2114
+                e_ev = e_eh * HARTREE_TO_EV
             if e_eh is None:
                 e_eh = 0.0
             if e_ev is None:
@@ -1405,13 +1416,13 @@ class MODialog(QDialog):
             e_ev = mo.get("energy_ev", None)
             # Ensure e_eh is set (EnergyDiagram usually expects Hartree if unit selection is implemented there, defaults to "Ha")
             if e_eh is None and e_ev is not None:
-                e_eh = e_ev / 27.2114
+                e_eh = e_ev / HARTREE_TO_EV
             if e_eh is None:
                 e_eh = 0.0
 
             occ = mo.get("occ", mo.get("occupation", 0.0))
 
-            item = {"e": e_eh, "occ": occ}
+            item = {"e": e_eh, "occ": occ, "id": mo.get("id")}
 
             if s == "alpha":
                 mos_alpha.append(item)
@@ -1439,13 +1450,17 @@ class MODialog(QDialog):
 
             diag_data["energies"] = [es_a, es_b]
             diag_data["occupations"] = [noccs_a, noccs_b]
+            diag_data["ids"] = [_orbital_ids(mos_alpha), _orbital_ids(mos_beta)]
         else:
             diag_data["type"] = "RHF"
             es = [m["e"] for m in mos_restr]
             noccs = [m["occ"] for m in mos_restr]
+            ids = _orbital_ids(mos_restr)
             if not es and mos_alpha:  # Fallback if labeled alpha but no beta
                 es = [m["e"] for m in mos_alpha]
                 noccs = [m["occ"] for m in mos_alpha]
+                ids = _orbital_ids(mos_alpha)
+            diag_data["ids"] = ids
 
             diag_data["energies"] = es
             diag_data["occupations"] = noccs
@@ -1521,16 +1536,11 @@ class MODialog(QDialog):
     def generate_specific_orbital(self, index, label, spin_suffix=""):  # pylint: disable=unused-argument
         # label is unused: index + spin_suffix fully identify the orbital to generate.
         """Called from Diagram to generate cube"""
-        # Diagram index is index within spin channel.
-        # We need to find the MO with that index and spin.
+        # *index* is the orbital number ("id") within one spin channel.
 
         found_mo = None
         target_spin = "beta" if spin_suffix == "_B" else "alpha"  # or restricted
         # Diagram treats 'restricted' as alpha usually (col 0).
-
-        # Refined Logic:
-        # iterate self.mo_list, count indices for that spin
-        # 0-based index means nth orbital of that spin.
 
         # Check type
         is_uhf = False
@@ -1549,11 +1559,9 @@ class MODialog(QDialog):
         curr_idx = 0
         mo_key = None
 
-        # The diagram's index is positional within one spin channel, while
-        # mo_list holds whatever order normalize_and_populate appended. Sort
-        # explicitly by (spin, id) rather than trusting that order: picking the
-        # wrong orbital here still renders a perfectly plausible-looking cube,
-        # so the mistake is invisible in the picture.
+        # Match the orbital number, not the position in the channel: a
+        # partial MO table starts above orbital 0, and the wrong orbital here
+        # still renders a perfectly plausible-looking cube.
         sorted_mos = sorted(
             self.mo_list, key=lambda x: (x.get("spin", ""), int(x.get("id", -1)))
         )
@@ -1563,7 +1571,7 @@ class MODialog(QDialog):
             if s != target_spin:
                 continue
 
-            if curr_idx == index:
+            if int(mo.get("id", curr_idx)) == int(index):
                 mo_key = mo.get("_access_key", None)
                 found_mo = mo
                 break

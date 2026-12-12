@@ -145,8 +145,10 @@ where `A = a_x + b_x` and so on, zero if any of `A`, `B`, `C` is odd. The
 `2^L` is chosen so a single monomial has `S(a,a) = 1`.
 
 Only the polynomials are hand-written; every constant is derived. This is
-deliberate — the d table was hand-derived and correct, but the f and g tables
-were hand-derived and wrong in two different ways.
+deliberate — the d table was hand-derived and correct in shape, but the f and g
+tables were hand-derived and wrong in two different ways. The d table still
+carries its own weights; `d(x^2-y^2)` uses `np.sqrt(3) / 2`, since the 6-digit
+`0.866025` it had until 1.8.0 left that function at norm 0.9999991.
 
 ## Historical bugs
 
@@ -160,6 +162,18 @@ a long time and neither was visually obvious.
 - **g shells** did divide by `N`, but used hand-typed angular prefactors that
   disagreed *between* components — `g(+2)` came out with about twice the norm
   of `g(+1)`, so lobes of one component dominated others in a mixed MO.
+
+## Orbital numbers
+
+An MO dict's `id` is the column number Gaussian prints above it, minus one.
+`Pop=Regular` prints only the five highest occupied and five lowest virtual
+orbitals, so such a table starts above orbital 0. The energy diagram therefore
+passes each level's `id`, not its position in the list, to
+`generate_specific_orbital` and to the cube-file lookup; before 1.8.0 a click
+on HOMO in such a table could load the HOMO-4 cube. An orbital energy below
+-999.99999 Eh overflows its F10.5 field and prints as asterisks; it is stored as
+0 so the orbitals after it keep their numbers, and the command line picks the
+HOMO and LUMO by `id` rather than by energy.
 
 ## Grid and cube output
 
@@ -201,3 +215,15 @@ the errors above:
 
 A distorted component still has the right symmetry and sign pattern, so
 these angles are usually the first thing to move.
+
+`tests/test_bugfix_gaussian_mo.py` adds three checks that go further:
+
+- every pure d, f and g component has angular norm 1 to 1e-12, computed from
+  `_angular_overlap` (the old `d(x^2-y^2)` failed at 9.3e-7);
+- each component, evaluated by the engine, is a positive constant multiple of
+  the standard real solid harmonic in Gaussian's order (0, +1, −1, +2, −2, …)
+  to 1e-10 on 40 random directions, so the order has no extra signs;
+- for six checkpoints (SP shells with 6D, pure d and f, Cartesian d and f,
+  pure g, UHF, ROHF), `C^T S C` over every orbital, with analytic overlaps
+  over the engine's own basis functions, is the identity to 3e-7, the
+  precision the checkpoint stores (9.8e-7 before the `d(x^2-y^2)` fix).

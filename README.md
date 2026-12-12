@@ -58,13 +58,19 @@ All taken with MoleditPy 5.3.2 from the jobs in `tests/sample_outputs`.
   for relaxed scans, with animation and GIF export.
 - **Forces**: gradients for each geometry, rotated into the orientation shown.
 - **Atomic charges**: Mulliken, APT, CHELPG, Merz-Kollman, Hirshfeld, CM5, NPA.
+  Atoms are numbered from 1, as in the log, in every table, label and export.
 - **Dipole moment** as a vector on the structure.
-- **Frequencies**: normal modes with IR and Raman intensities, animated.
+- **Frequencies**: normal modes with IR and Raman intensities, animated on the
+  geometry the frequency job printed them for (`freq_coords`); after a later job
+  step, such as an IRC following Opt Freq, that is not the final structure.
 - **Thermochemistry**: ZPE, enthalpy, Gibbs energy and entropy term.
 - **TD-DFT**: excited states with simulated spectra.
-- **NMR**: shieldings and J couplings, with simulated spectra.
-- **NBO**: natural orbitals and second-order E(2) interactions.
-- **Post-HF energies**: MP2, CCSD and CCSD(T) corrections; D3 dispersion.
+- **NMR**: shieldings and J couplings (with Gaussian's sign), with simulated spectra.
+- **NBO**: natural orbitals and second-order E(2) interactions. An open-shell job
+  shows its alpha and beta sets side by side, each row and Lewis total labelled
+  with its spin set.
+- **Post-HF energies**: MP2, CCSD and CCSD(T) corrections, double-hybrid
+  correlation; D3 dispersion.
 - **Periodic jobs**: translation vectors are read as the unit cell; the File menu's
   "Attach Unit Cell (PBC)" option stores it on the loaded molecule as the
   `moleditpy_cell` property, for the Large System Viewer and the MD input generators.
@@ -76,7 +82,9 @@ plugin handles it.
 
 ## Output files and formatted checkpoints
 
-The plugin reads the `.log`/`.out` and the `.fchk`/`.fch`, all through the same **Open** button, File > Open or a drop. Opening either one also uses the other when it sits beside it with the same name and comes from the same job, so a job without `Pop=Full` still shows 3D orbitals from `formchk job.chk job.fchk`. A checkpoint alone gives structure, orbitals, charges, dipole, forces, modes, excited states and optimization steps; the SCF trace, thermochemistry, NMR, NBO tables and Hirshfeld charges need the log.
+The plugin reads the `.log`/`.out` and the `.fchk`/`.fch`, all through the same **Open** button, File > Open or a drop. Opening either one also uses the other when it sits beside it with the same name and comes from the same job, so a job without `Pop=Full` still shows 3D orbitals from `formchk job.chk job.fchk`. A checkpoint alone gives structure, orbitals, charges, dipole, forces, modes, excited states (length- and velocity-gauge oscillator strengths, no rotatory strengths or state labels) and optimization steps; the SCF trace, thermochemistry, NMR, NBO tables and Hirshfeld charges need the log.
+
+A rigid scan (`Scan`) prints its population analysis for the first point only, so the charges, dipole and orbital energies are left out rather than shown with the last point's structure.
 
 ## Keywords to request from Gaussian
 
@@ -140,7 +148,7 @@ python -m gaussian_result_analyzer parse job.log
 | `parse FILE --json` | Prints the parsed data the analysis windows read, as JSON. `-s NAME` (repeatable) keeps only those top-level sections; `--indent N` sets the indent. Orbitals in `mo_coeffs` and `orbital_energies` are numbered (`id`) from 0, one below Gaussian's number: MO 93 is `"92_restricted"`. |
 | `parse FILE --job N` | Reports Link1 job step N on its own instead of the whole file; works with and without `--json`. |
 | `xyz FILE` | Writes the final structure as XYZ in Angstrom, with the SCF energy in the comment line. |
-| `xyz FILE --all` | Writes a multi-frame XYZ: the points of a scan or IRC, otherwise every optimisation cycle, each with its energy in the comment line. |
+| `xyz FILE --all` | Writes a multi-frame XYZ: the points of a scan or IRC (a relaxed scan's point at its optimised structure, the last cycle), otherwise every optimisation cycle, each with its energy in the comment line. |
 
 **Link1 job steps.** Top-level values are read across the whole file as
 before (Opt Freq is one request printed as two steps). `jobs` lists every

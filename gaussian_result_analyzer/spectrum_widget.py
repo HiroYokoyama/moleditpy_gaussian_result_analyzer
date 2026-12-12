@@ -183,7 +183,7 @@ class SpectrumWidget(QWidget):
         for item in self.data_list:
             x = item.get(self.x_key, 0.0)
             y = item.get(self.y_key, 0.0)
-            if abs(y) > 1e-12:
+            if y is not None and abs(y) > 1e-12:
                 points.append((x, y))
 
         if not points:
@@ -270,7 +270,7 @@ class SpectrumWidget(QWidget):
         for item in self.data_list:
             x = item.get(self.x_key, 0.0)
             y = item.get(stick_key, 0.0)
-            if abs(y) > 1e-12:
+            if y is not None and abs(y) > 1e-12:
                 points.append((x, y))
 
         if not points:
@@ -345,7 +345,7 @@ class SpectrumWidget(QWidget):
             for item in self.data_list:
                 x = item.get(self.x_key, 0.0)
                 y = item.get(self.y_key, 0.0)
-                if abs(y) > 1e-12:
+                if y is not None and abs(y) > 1e-12:
                     gaussian_points.append((x, y))
 
             # Filter valid data for Sticks
@@ -354,7 +354,7 @@ class SpectrumWidget(QWidget):
             for item in self.data_list:
                 x = item.get(self.x_key, 0.0)
                 y = item.get(target_stick_key, 0.0)
-                if abs(y) > 1e-12:
+                if y is not None and abs(y) > 1e-12:
                     stick_points.append((x, y))
 
             if not gaussian_points and not stick_points:

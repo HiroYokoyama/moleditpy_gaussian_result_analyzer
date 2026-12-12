@@ -3,6 +3,8 @@
 import re
 import logging
 
+from .parser_structure import _GEOMETRY_HEADER
+
 #: Imaginary vibrations smaller than this (cm^-1) are counted but marked "soft":
 #: often numerical noise (methyl rotors, grid, loose convergence), but not always.
 IMAGINARY_FREQ_THRESHOLD = 10.0
@@ -81,6 +83,7 @@ class _SpectraParsingMixin:
                 start = i
         if start is None:
             return
+        self.data["freq_coords"] = self._frequency_geometry(start)
         n_atoms = len(self.data.get("atoms", []))
         modes = []
         current = []
@@ -110,6 +113,16 @@ class _SpectraParsingMixin:
                 break
             i += 1
         self.data["frequencies"] = modes
+
+    def _frequency_geometry(self, start):
+        """Coordinates of the last orientation table above line start, the modes' frame."""
+        for i in range(start - 1, -1, -1):
+            if _GEOMETRY_HEADER.match(self.lines[i]):
+                atoms, coords, _lattice = self._read_geometry(i)
+                if atoms == self.data.get("atoms"):
+                    return coords
+                return []
+        return []
 
     @staticmethod
     def _column(modes, key, stripped):

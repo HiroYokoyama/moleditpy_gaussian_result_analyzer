@@ -381,12 +381,19 @@ def _step_comment(step):
 
 
 def trajectory_steps(data):
-    """The steps to write: a scan's or IRC's points, otherwise every cycle."""
+    """The steps to write: a scan's or IRC's points, otherwise every cycle.
+
+    A relaxed scan lists every optimisation cycle of each point; only the
+    last cycle of a point, its optimised structure, is that point.
+    """
     steps = [
         s for s in data.get("scan_steps") or [] if s.get("atoms") and s.get("coords")
     ]
-    points = [s for s in steps if s.get("type") == "scan_step"]
-    return points or steps
+    points = {}
+    for s in steps:
+        if s.get("type") == "scan_step":
+            points[s.get("scan_step_id", id(s))] = s
+    return list(points.values()) or steps
 
 
 def _xyz_command(args):

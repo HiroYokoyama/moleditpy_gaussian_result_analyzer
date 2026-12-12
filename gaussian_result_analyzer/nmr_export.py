@@ -108,7 +108,7 @@ class _NMRExportMixin:
                             _is_merged,
                             atom_indices,
                         ) in self.peaks_metadata:
-                            indices_str = ";".join(str(i) for i in atom_indices)
+                            indices_str = ";".join(str(i + 1) for i in atom_indices)
                             f.write(f"{shift:.6f},{intensity:.4f},{indices_str}\n")
                     else:
                         # Fallback
@@ -178,9 +178,9 @@ class _NMRExportMixin:
         for c in self.couplings:
             idx1 = c["atom_idx1"]
             idx2 = c["atom_idx2"]
-            j_val = abs(c["coupling"])
+            j_val = c["coupling"]
 
-            if j_val < 0.1:
+            if abs(j_val) < 0.1:
                 continue  # Ignore tiny couplings
 
             partner = None
@@ -214,7 +214,7 @@ class _NMRExportMixin:
             # Find symbol for partner
             p_item = next((d for d in self.data if d.get("atom_idx", None) == p), None)
             p_sym = p_item.get("atom_sym", "") if p_item else ""
-            p_label = f"{p_sym}{p}"
+            p_label = f"{p_sym}{p + 1}"
 
             j_list = partner_map[p]
             avg_j = sum(j_list) / len(j_list)

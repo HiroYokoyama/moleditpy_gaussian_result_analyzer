@@ -119,13 +119,13 @@ class TestSpectra(unittest.TestCase):
         self.assertEqual(states[0]["label"], "Triplet-A2")
         self.assertAlmostEqual(states[0]["energy_ev"], 3.1664)
 
-    def test_tddft_transition_orbitals_are_zero_based(self):
-        """Gaussian prints orbitals from 1 and the MO table numbers them from
-        0, so the log's dominant 8 -> 9 (HOMO -> LUMO) reads 7 -> 8 here."""
+    def test_tddft_transition_orbitals_are_gaussians(self):
+        """The MO window numbers orbitals from 1 as Gaussian does, so the log's
+        dominant 8 -> 9 (HOMO -> LUMO) stays 8 -> 9; 1.3.1 to 1.8.0 read 7 -> 8."""
         states = _parse("h2co_tddft")["tddft"]
         joined = " ".join(states[1]["transitions"])
-        self.assertIn("7 -> 8", joined)
-        self.assertNotIn("8 -> 9", joined)
+        self.assertIn("8 -> 9", joined)
+        self.assertNotIn("7 -> 8", joined)
 
     def test_tddft_transition_spin_suffixes_are_kept(self):
         parser = _load_module("parser").GaussianParser()
@@ -138,7 +138,7 @@ class TestSpectra(unittest.TestCase):
         )
         self.assertEqual(
             parser.data["tddft"][0]["transitions"],
-            ["124A -> 127A (coeff: 0.65000)"],
+            ["125A -> 128A (coeff: 0.65000)"],
         )
 
     def test_nmr_shieldings_and_couplings(self):

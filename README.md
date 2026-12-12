@@ -51,6 +51,9 @@ All taken with MoleditPy 5.3.2 from the jobs in `tests/sample_outputs`.
 - **Molecular orbitals**: energy levels with HOMO/LUMO marked, and 3D isosurfaces
   for restricted and unrestricted wavefunctions. Handles pure and Cartesian d and
   f shells, and pure g shells. Up to four orbitals side by side in **Compare MOs**.
+  Orbitals are numbered from 1, as in the log and `cubegen`, and each cube is saved
+  as `<job>_MO_<n>.cube` (`_a`/`_b` for alpha/beta) in a `<job>_cubes` folder beside
+  the output.
 - **Optimization and scan**: energy against step, or against the scanned coordinate
   for relaxed scans, with animation and GIF export.
 - **Forces**: gradients for each geometry, rotated into the orientation shown.
@@ -134,7 +137,7 @@ python -m gaussian_result_analyzer parse job.log
 | Command | What it does |
 |---|---|
 | `parse FILE` | Prints a summary: program version, termination, formula, charge and multiplicity, SCF energy, <S**2>, HOMO/LUMO gap, dipole, steps and, for an optimisation read from a log, whether it converged, frequencies with the number of imaginary modes, Gibbs energy, excited states, NMR, charges and NBO, each only when the file has it. The last line lists the sections present. |
-| `parse FILE --json` | Prints the parsed data the analysis windows read, as JSON. `-s NAME` (repeatable) keeps only those top-level sections; `--indent N` sets the indent. |
+| `parse FILE --json` | Prints the parsed data the analysis windows read, as JSON. `-s NAME` (repeatable) keeps only those top-level sections; `--indent N` sets the indent. Orbitals in `mo_coeffs` and `orbital_energies` are numbered (`id`) from 0, one below Gaussian's number: MO 93 is `"92_restricted"`. |
 | `parse FILE --job N` | Reports Link1 job step N on its own instead of the whole file; works with and without `--json`. |
 | `xyz FILE` | Writes the final structure as XYZ in Angstrom, with the SCF energy in the comment line. |
 | `xyz FILE --all` | Writes a multi-frame XYZ: the points of a scan or IRC, otherwise every optimisation cycle, each with its energy in the comment line. |

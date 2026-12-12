@@ -57,12 +57,12 @@ class _MOCase(unittest.TestCase):
         self.dlg.mw = MagicMock()
 
     def _row(self, mo_id):
-        """The tree row whose MO column reads `mo_id`."""
+        """The tree row of orbital id `mo_id`, which reads Gaussian's mo_id + 1."""
         tree = self.dlg.tree
         return next(
             tree.topLevelItem(i)
             for i in range(tree.topLevelItemCount())
-            if tree.topLevelItem(i).text(0) == str(mo_id)
+            if tree.topLevelItem(i).text(0) == str(mo_id + 1)
         )
 
     def _select(self, *mo_ids):
@@ -73,7 +73,7 @@ class _MOCase(unittest.TestCase):
     def _cube_for(self, mo_id):
         cube_dir = os.path.join(self.tmp, "job_cubes")
         os.makedirs(cube_dir, exist_ok=True)
-        path = os.path.join(cube_dir, f"job_MO_{mo_id}.cube")
+        path = os.path.join(cube_dir, f"job_MO_{mo_id + 1}.cube")
         with open(path, "w", encoding="utf-8") as fh:
             fh.write("cube")
         return path
@@ -244,7 +244,8 @@ class _RegenCase(_MOCase):
         self.addCleanup(retained.stop)
 
     def _write_cached_cube(self):
-        path = self.dlg.get_cube_path("1")
+        # Key "1" is the row Gaussian numbers 2.
+        path = self.dlg.get_cube_path("2")
         os.makedirs(os.path.dirname(path), exist_ok=True)
         with open(path, "w", encoding="utf-8") as fh:
             fh.write("stale cube\n")

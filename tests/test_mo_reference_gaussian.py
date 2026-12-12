@@ -1,4 +1,4 @@
-"""MO evaluation against Gaussian 16's own cubegen, from a checkpoint alone.
+"""MO evaluation against Gaussian 16's own cubegen: checkpoint, log, and both.
 
 Reference job (tests/sample_outputs/mo_reference/gaussian_h2o/): H2O,
 B3LYP/def2QZVP, Gaussian 16 C.02, pure 5D/7F/9G functions, O-H 0.9572 A,
@@ -9,21 +9,24 @@ stored gzip-compressed, byte for byte otherwise. Orbital numbers below are
 Gaussian's (1-based): 5 is the HOMO, 6 the LUMO, and 93 the virtual with the
 largest O g weight.
 
-No .log of this job was supplied, so only the checkpoint-only load path
-(loading.parse_into on a .fchk with no output file beside it) is checked here.
-The log path (MO coefficients read from a Pop=Full table at five decimals) and
-attaching this checkpoint to its log cannot be checked against these files.
+The job's log, h2o_def2qzvp.log (Pop=Full GFInput IOp(6/7=3), put through
+tools/sanitize_gaussian_log.py), is stored gzip-compressed and unpacked into a
+temporary directory, so the file loading (loading.parse_into) sees it alone or
+beside the checkpoint, as a user would open it. Its MO table prints five
+decimals. (a)-(c) load the checkpoint alone, (d) the log alone, (e) the log
+with the checkpoint beside it.
 
 Measured when written (tolerances are in the tests):
 
 (a) C^T S C over all 117 orbitals, with analytic overlaps over the engine's own
-    basis functions placed with the checkpoint's Bohr (0.52917721067):
-    max |C^T S C - I| = 5.1e-8. The checkpoint stores 9 significant digits.
-    With the coordinates the MO dialog gives the engine (Angstrom from
-    fchk.py, divided by mo_analysis's 0.529177249) the molecule is scaled by
-    7e-8 and the deviation is 1.0e-6, between orbitals 114 and 3 (1-based):
-    the two constants disagree, so that number is not the checkpoint's
-    precision. Reported, not changed here.
+    basis functions: max |C^T S C - I| = 5.1e-8, both with the centres put back
+    in Bohr here and through the MO dialog's own engine. The checkpoint stores
+    9 significant digits. Up to 1.8.0 fchk.py converted the checkpoint's Bohr
+    with 0.52917721067 and the dialog converted back with mo_engine's
+    0.529177249, so the molecule the dialog evaluated was scaled by 7e-8 and
+    the deviation was 1.0e-6, between orbitals 114 and 3; both now use
+    utils.BOHR_TO_ANGSTROM (mo_engine's value), and the shell centres the
+    engine receives are the checkpoint's Bohr to within one rounding.
 
 (b) The MO dialog's own path (tree row -> _generate_single_mo -> CalcWorker's
     engine and coefficient vector -> evaluate_mo_on_grid) on all 64000 points
@@ -52,6 +55,36 @@ Measured when written (tolerances are in the tests):
     Choosing the neighbouring orbital instead (off by one in the numbering)
     gives |cosine| below 5e-6 against these cubes.
 
+(c) Numbering. The tree, the cube file name and the cube's comment carry
+    Gaussian's number: row "93" is the dict key "92_restricted" (id 92), and
+    its cube is h2o_def2qzvp_MO_93.cube, commented "MO 93_restricted". Up to
+    1.8.0 the tree showed the id, so row "93" was Gaussian's MO 94, and the
+    cube of MO 93 was written as h2o_def2qzvp_MO_92.cube.
+
+(d) The log alone. The same 37 shells, function labels and order as the
+    checkpoint; exponents and contraction coefficients within 3.7e-9 and
+    1.6e-9 relative, shell centres (Angstrom, six decimals) within 4.6e-7.
+    Orbital by orbital under the same key: coefficients within 4.999e-6 (half
+    a unit in the fifth decimal), energies within 4.96e-6 Eh, the same
+    occupations, and no orbital with the opposite phase (Gaussian writes the
+    same phase into both files, so no sign is matched). C^T S C over all 117
+    orbitals through the dialog's engine: 2.3e-5 (orbital 4 with itself),
+    against test_mo_orthonormality's 1e-4 for five decimals. On the grids the
+    five decimals dominate:
+
+        MO  printed: max|diff|/max  rel. L2    unrounded: max|diff|/max  rel. L2
+         5           5.8e-5         2.8e-5                9.3e-6         1.9e-5
+         6           1.2e-4         2.9e-5                6.9e-5         2.9e-5
+        93           5.5e-5         5.1e-5                1.1e-5         2.3e-5
+
+    cosine at least 1 - 1.3e-9.
+
+(e) The log with the checkpoint beside it. Opening the log reads it and takes
+    the orbitals from the checkpoint ("Orbitals from h2o_def2qzvp.fchk."), and
+    opening the checkpoint reads the log beside it; either way the
+    coefficients, energies and occupations are the checkpoint's exactly,
+    C^T S C is 5.1e-8 and the grids are those of (b).
+
 What the tests catch (each run against a scratch copy of the package with the
 fault put back; the package itself was not changed):
 
@@ -67,10 +100,23 @@ fault put back; the package itself was not changed):
 - g(-4) with the opposite sign: (a) 1.3; (b) unchanged. MO 93 holds only
   g(+1) and g(+3) on O (coefficients 0.978 and -0.211), so only (a) sees the
   other g components.
+- primitive normalizations averaged over a shell: (a) 3.7e5; (b) cosine 0.78
+  (MO 5) down to 0.22 (MO 93).
+- the log's column numbers taken as 0-based (every orbital shifted by one):
+  (d) the keys differ; on the grids cosine below 5e-6 and relative L2 1.41.
+- the log's coefficients kept to four decimals: (d) 5.5e-5 against the
+  checkpoint; grids from the log relative L2 1.7e-4 (MO 5), 2.3e-4 (MO 6).
+- the checkpoint beside the log not attached: (e) the note, the exact
+  coefficients, C^T S C, and the unrounded grids (1.8e-5 to 2.9e-5, the log's).
+- the log beside an opened checkpoint not read: (e) the status stays
+  "Formatted checkpoint".
+- orbital numbers shown from 0: (b), (c), (d) and (e) all fail; the row "93"
+  then draws MO 94 (cosine 1.4e-7).
 """
 
 import gzip
 import os
+import re
 import sys
 import tempfile
 import unittest
@@ -80,6 +126,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gui_harness
+import test_fixture_privacy as _privacy
 import test_mo_orthonormality as _overlap
 
 _DIR = os.path.join(
@@ -89,14 +136,25 @@ _DIR = os.path.join(
     "gaussian_h2o",
 )
 _FCHK = os.path.join(_DIR, "h2o_def2qzvp.fchk")
+_ENGINE_SRC = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)),
+    "..",
+    "gaussian_result_analyzer",
+    "mo_engine.py",
+)
 # Gaussian's own orbital number -> cube file and the dialog's HOMO/LUMO label.
 _CUBES = {
     5: ("h2o_def2qzvp_homo.cube.gz", "HOMO"),
     6: ("h2o_def2qzvp_lumo.cube.gz", "LUMO"),
     93: ("h2o_def2qzvp_mo93.cube.gz", "LUMO+87"),
 }
-# The checkpoint's own Bohr (CODATA 2014, as fchk.py uses it).
-_FCHK_BOHR = 0.52917721067
+L = gui_harness.load_isolated("loading")
+M = gui_harness.load_isolated("mo_analysis")
+F = gui_harness.load_isolated("fchk")
+U = gui_harness.load_isolated("utils")
+
+# The plugin's one Bohr: fchk.py, the MO dialog, vis.py and mo_engine.
+_BOHR = U.BOHR_TO_ANGSTROM
 
 # 9 significant digits per stored coefficient leave ~5e-8 over 117 orbitals.
 _CTSC_TOL = 2e-7
@@ -107,22 +165,38 @@ _GRID_COSINE = 1 - 1e-8
 # Against the reconstructed spacing: the cube's six printed digits.
 _EXACT_REL_L2 = 5e-6
 _EXACT_MAX = 5e-6
+# The log's Pop=Full table prints five decimals: 5e-6 per coefficient.
+_LOG_DIGITS = 5.1e-6
+# From the log those five decimals dominate both grids (see the docstring).
+_LOG_GRID_MAX = 2e-4
+_LOG_EXACT_REL_L2 = 5e-5
+_LOG_EXACT_MAX = 1e-4
 
-L = gui_harness.load_isolated("loading")
-M = gui_harness.load_isolated("mo_analysis")
 
-
-def _load():
-    """The checkpoint through the plugin's file loading, with no output beside it."""
+def _load(path=_FCHK):
+    """One file through the plugin's file loading, with whatever sits beside it."""
     parser = L.GaussianParser()
-    with open(_FCHK, encoding="utf-8") as handle:
-        L.parse_into(parser, _FCHK, handle.read())
+    with open(path, encoding="utf-8") as handle:
+        L.parse_into(parser, path, handle.read())
     return parser
 
 
-def _read_cube(name):
-    """Origin, axis vectors and counts (Bohr), the orbital number, and the values."""
-    with gzip.open(os.path.join(_DIR, name), "rt", encoding="utf-8") as handle:
+def unpack(source, names, target):
+    """Copy fixtures into *target*, decompressing the ones stored as .gz."""
+    os.makedirs(target, exist_ok=True)
+    for name in names:
+        src = os.path.join(source, name)
+        dest = os.path.join(target, name[:-3] if name.endswith(".gz") else name)
+        opener = gzip.open if name.endswith(".gz") else open
+        with opener(src, "rb") as handle, open(dest, "wb") as out:
+            out.write(handle.read())
+    return target
+
+
+def read_cube(path):
+    """Origin, axis vectors and counts (Bohr), the orbital numbers, the values, and
+    the two comment lines."""
+    with gzip.open(path, "rt", encoding="utf-8") as handle:
         lines = handle.read().splitlines()
     n_atoms, *origin = lines[2].split()[:4]
     n_atoms = int(n_atoms)
@@ -142,17 +216,47 @@ def _read_cube(name):
         orbitals = header[1 : 1 + header[0]]
         row += 1
     values = np.array(" ".join(lines[row:]).split(), dtype=float)
-    return np.array(origin, float), axes, counts, atoms, orbitals, values
+    return {
+        "origin": np.array(origin, float),
+        "axes": axes,
+        "counts": counts,
+        "atoms": atoms,
+        "orbitals": orbitals,
+        "values": values,
+        "comments": [lines[0].strip(), lines[1].strip()],
+    }
 
 
-def _points(origin, axes, counts):
+def _read_cube(name):
+    """The fields of one of this job's cubes, as a tuple."""
+    cube = read_cube(os.path.join(_DIR, name))
+    return (
+        cube["origin"],
+        cube["axes"],
+        cube["counts"],
+        cube["atoms"],
+        cube["orbitals"],
+        cube["values"],
+    )
+
+
+def points(origin, axes, counts):
     """Grid points in cube order (z fastest)."""
     i, j, k = np.meshgrid(*(np.arange(n) for n in counts), indexing="ij")
     steps = np.stack([i.ravel(), j.ravel(), k.ravel()], axis=1)
     return origin + steps @ axes
 
 
-def _compare(values, cube):
+_points = points
+
+
+def unrounded_step(cube):
+    """cubegen's spacing: its box is symmetric, so 2|x0|/(n-1)."""
+    return 2 * abs(cube["origin"][0]) / (cube["counts"][0] - 1)
+
+
+def compare(values, cube):
+    """max|diff|, max|cube|, relative L2 and cosine of *values* against *cube*."""
     diff = values - cube
     return {
         "max_diff": float(np.abs(diff).max()),
@@ -162,11 +266,121 @@ def _compare(values, cube):
     }
 
 
+_compare = compare
+
+
+def ctsc_deviation(engine, mos):
+    """max |C^T S C - I| over *mos*, with analytic overlaps of the engine's functions."""
+    overlap = _overlap._overlap_matrix(_overlap._basis_functions(engine))
+    ordered = sorted(mos, key=lambda mo: mo["id"])
+    c = np.array([_overlap._coefficients(mo) for mo in ordered]).T
+    assert c.shape == (engine.n_basis, len(ordered))
+    return float(np.abs(c.T @ overlap @ c - np.eye(c.shape[1])).max())
+
+
+def open_mo_dialog(parser, tmp):
+    """The MO dialog over *parser*, with its settings and cubes kept in *tmp*."""
+    saved = M.__file__
+    M.__file__ = os.path.join(tmp, "mo_analysis.py")
+    try:
+        # Cubes the dialog would write go to the temp dir, not the fixtures.
+        parser.filename = os.path.join(tmp, os.path.basename(parser.filename))
+        host = MagicMock()
+        host.parser = parser
+        host.file_path = parser.filename
+        dialog = M.MODialog(host, parser.data["mo_coeffs"], result_dir=tmp)
+        dialog.parent_dlg = host
+        dialog.settings_file = os.path.join(tmp, "settings.json")
+        return dialog
+    finally:
+        M.__file__ = saved
+
+
+def tree_rows(dialog):
+    """{number shown: (dict key, HOMO/LUMO label, occupation shown)} of the tree."""
+    rows = {}
+    it = M.QTreeWidgetItemIterator(dialog.tree)
+    while it.value():
+        item = it.value()
+        assert item.text(0) not in rows, item.text(0)
+        rows[item.text(0)] = (
+            item.data(0, M.Qt.ItemDataRole.UserRole),
+            item.text(1),
+            item.text(2),
+        )
+        it += 1
+    return rows
+
+
+def capture_worker(dialog, row):
+    """Pick the tree row *row* and capture the worker the dialog would start."""
+    key, label, occupation = tree_rows(dialog)[row]
+    captured = []
+
+    class _Worker:
+        def __init__(self, *args):
+            captured.append(args)
+            self.progress_sig = MagicMock()
+            self.finished_sig = MagicMock()
+            self.finished = MagicMock()
+
+        def start(self):
+            pass
+
+    with patch.object(M, "CalcWorker", _Worker):
+        dialog._generate_single_mo(key)
+    engine, mo_idx, _, _, _, _, coeffs, out_path = captured[0]
+    return {
+        "key": key,
+        "label": label,
+        "occupation": occupation,
+        "engine": engine,
+        "mo_idx": mo_idx,
+        "coeffs": coeffs,
+        "out_path": out_path,
+    }
+
+
+def evaluate(worker, grid):
+    """The orbital the dialog's worker would write, on *grid* (Bohr)."""
+    return worker["engine"].evaluate_mo_on_grid(
+        worker["mo_idx"], grid, worker["coeffs"]
+    )
+
+
 class _Reference(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.parser = _load()
         cls.data = cls.parser.data
+
+
+class TestReferenceFixturesArePrivate(unittest.TestCase):
+    """test_fixture_privacy's rules, for every file under mo_reference/."""
+
+    def test_no_identifying_text(self):
+        root = os.path.dirname(_DIR)
+        names = sorted(
+            os.path.join(folder, name)
+            for folder, _, files in os.walk(root)
+            for name in files
+        )
+        self.assertGreater(len(names), 10)
+        for path in names:
+            opener = gzip.open if path.endswith(".gz") else open
+            with opener(path, "rt", encoding="utf-8") as handle:
+                lines = handle.read().splitlines()
+            text = "\n".join(lines)
+            for label, pattern in _privacy._FORBIDDEN.items():
+                with self.subTest(fixture=os.path.relpath(path, root), kind=label):
+                    self.assertIsNone(pattern.search(text))
+            for i, line in enumerate(lines):
+                if _privacy._ARCHIVE.match(line):
+                    fields = re.split(r"[\\|]", "".join(r[1:] for r in lines[i : i + 3]))
+                    with self.subTest(fixture=os.path.relpath(path, root)):
+                        self.assertEqual(fields[2], "HOST")
+                        self.assertEqual(fields[7], "USER")
+                        self.assertEqual(fields[8], "DATE")
 
 
 class TestCheckpointOnlyLoad(_Reference):
@@ -180,6 +394,20 @@ class TestCheckpointOnlyLoad(_Reference):
         self.assertFalse(any(s["cartesian"] for s in shells))
         self.assertIn(4, {s["l"] for s in shells if s["atom_idx"] == 0})
         self.assertEqual(len(self.data["mo_coeffs"]), 117)
+
+
+class TestOneBohrConstant(unittest.TestCase):
+    """fchk.py, vis.py and mo_engine convert with the same Bohr as the dialog."""
+
+    def test_mo_engine_converts_with_the_shared_constant(self):
+        with open(_ENGINE_SRC, encoding="utf-8") as handle:
+            found = re.findall(r"BOHR_TO_ANG = ([0-9.]+)", handle.read())
+        self.assertEqual(len(found), 2)
+        self.assertEqual({float(v) for v in found}, {_BOHR})
+
+    def test_the_checkpoint_reader_and_the_viewer_share_it(self):
+        self.assertEqual(F.BOHR_TO_ANGSTROM, _BOHR)
+        self.assertEqual(gui_harness.load_isolated("vis").BOHR_TO_ANG, _BOHR)
 
 
 class TestOrbitalsAreOrthonormal(_Reference):
@@ -199,7 +427,7 @@ class TestOrbitalsAreOrthonormal(_Reference):
         return _overlap.ENGINE.BasisSetEngine(shells)
 
     def test_every_orbital_to_the_checkpoints_precision(self):
-        engine = self._engine(_FCHK_BOHR)
+        engine = self._engine(_BOHR)
         overlap = _overlap._overlap_matrix(_overlap._basis_functions(engine))
         mos = sorted(self.data["mo_coeffs"].values(), key=lambda mo: mo["id"])
         c = np.array([_overlap._coefficients(mo) for mo in mos]).T
@@ -226,77 +454,36 @@ class TestOrbitalsAreOrthonormal(_Reference):
         self.assertGreater(shares[93], 0.35)
 
 
-class TestAgainstCubegen(_Reference):
-    """(b) The MO dialog's evaluation on cubegen's grid points."""
+class _CubegenChecks:
+    """The MO dialog's evaluation on cubegen's grid points, for one way of loading."""
+
+    #: Tolerances against the printed and the unrounded grid (see the docstring).
+    grid_rel_l2 = _GRID_REL_L2
+    grid_max = _GRID_MAX
+    exact_rel_l2 = _EXACT_REL_L2
+    exact_max = _EXACT_MAX
+
+    @classmethod
+    def load(cls, tmp):
+        """The parser for this way of opening the job; *tmp* is free to use."""
+        raise NotImplementedError
 
     @classmethod
     def setUpClass(cls):
         super().setUpClass()
         cls._tmp = tempfile.TemporaryDirectory()
-        saved = M.__file__
-        M.__file__ = os.path.join(cls._tmp.name, "mo_analysis.py")
-        try:
-            # Cubes the dialog would write go to the temp dir, not the fixtures.
-            cls.parser.filename = os.path.join(cls._tmp.name, "h2o_def2qzvp.fchk")
-            host = MagicMock()
-            host.parser = cls.parser
-            host.file_path = cls.parser.filename
-            cls.dialog = M.MODialog(
-                host, cls.data["mo_coeffs"], result_dir=cls._tmp.name
-            )
-            cls.dialog.parent_dlg = host
-            cls.dialog.settings_file = os.path.join(cls._tmp.name, "settings.json")
-            cls.workers = {n: cls._worker_for(n) for n in _CUBES}
-        finally:
-            M.__file__ = saved
+        cls.parser = cls.load(cls._tmp.name)
+        cls.data = cls.parser.data
+        cls.dialog = open_mo_dialog(cls.parser, cls._tmp.name)
+        cls.workers = {n: capture_worker(cls.dialog, str(n)) for n in _CUBES}
 
     @classmethod
     def tearDownClass(cls):
         cls._tmp.cleanup()
         super().tearDownClass()
 
-    @classmethod
-    def _worker_for(cls, number):
-        """Pick Gaussian's orbital *number* in the dialog's tree and capture its worker."""
-        rows = {}
-        it = M.QTreeWidgetItemIterator(cls.dialog.tree)
-        while it.value():
-            item = it.value()
-            rows[item.text(0)] = (
-                item.data(0, M.Qt.ItemDataRole.UserRole),
-                item.text(1),
-            )
-            it += 1
-        # The tree numbers orbitals from 0 (an MO dict's id), Gaussian from 1.
-        key, label = rows[str(number - 1)]
-        captured = []
-
-        class _Worker:
-            def __init__(self, *args):
-                captured.append(args)
-                self.progress_sig = MagicMock()
-                self.finished_sig = MagicMock()
-                self.finished = MagicMock()
-
-            def start(self):
-                pass
-
-        with patch.object(M, "CalcWorker", _Worker):
-            cls.dialog._generate_single_mo(key)
-        engine, mo_idx, _, _, _, _, coeffs, _ = captured[0]
-        return {
-            "key": key,
-            "label": label,
-            "engine": engine,
-            "mo_idx": mo_idx,
-            "coeffs": coeffs,
-        }
-
-    def _evaluate(self, number, points):
-        worker = self.workers[number]
-        return worker["engine"].evaluate_mo_on_grid(
-            worker["mo_idx"], points, worker["coeffs"]
-        )
+    def _evaluate(self, number, grid):
+        return evaluate(self.workers[number], grid)
 
     def test_the_tree_row_is_gaussians_orbital(self):
         for number, (_, label) in _CUBES.items():
@@ -308,16 +495,13 @@ class TestAgainstCubegen(_Reference):
                     self.data["mo_coeffs"][worker["key"]]["id"], number - 1
                 )
 
-    def test_cube_header_matches_the_checkpoint(self):
-        coords = np.array(self.data["coords"]) / _FCHK_BOHR
-        for number, (name, _) in _CUBES.items():
+    def test_the_cube_file_carries_gaussians_number(self):
+        for number in _CUBES:
             with self.subTest(mo=number):
-                _, _, counts, atoms, orbitals, values = _read_cube(name)
-                self.assertEqual(orbitals, [number])
-                self.assertEqual(counts, [40, 40, 40])
-                self.assertEqual(values.size, 40**3)
-                # Six printed decimals.
-                self.assertLess(np.abs(atoms - coords).max(), 1e-6)
+                self.assertEqual(
+                    os.path.basename(self.workers[number]["out_path"]),
+                    f"h2o_def2qzvp_MO_{number}.cube",
+                )
 
     def test_on_the_printed_grid(self):
         for number, (name, _) in _CUBES.items():
@@ -328,8 +512,10 @@ class TestAgainstCubegen(_Reference):
                 )
                 # No sign freedom: cubegen uses the checkpoint's own phase.
                 self.assertGreater(found["cosine"], _GRID_COSINE, found)
-                self.assertLess(found["rel_l2"], _GRID_REL_L2, found)
-                self.assertLess(found["max_diff"], _GRID_MAX * found["max_cube"], found)
+                self.assertLess(found["rel_l2"], self.grid_rel_l2, found)
+                self.assertLess(
+                    found["max_diff"], self.grid_max * found["max_cube"], found
+                )
 
     def test_on_the_unrounded_grid(self):
         for number, (name, _) in _CUBES.items():
@@ -340,13 +526,202 @@ class TestAgainstCubegen(_Reference):
                 step = 2 * abs(origin[0]) / (counts[0] - 1)
                 np.testing.assert_allclose(np.diag(axes), step, atol=5e-7)
                 self.assertLess(np.abs(axes - np.diag(np.diag(axes))).max(), 1e-12)
-                points = _points(origin, np.eye(3) * step, counts)
-                found = _compare(self._evaluate(number, points), cube)
-                self.assertLess(found["rel_l2"], _EXACT_REL_L2, found)
+                grid = _points(origin, np.eye(3) * step, counts)
+                found = _compare(self._evaluate(number, grid), cube)
+                self.assertLess(found["rel_l2"], self.exact_rel_l2, found)
                 self.assertLess(
-                    found["max_diff"], _EXACT_MAX * found["max_cube"], found
+                    found["max_diff"], self.exact_max * found["max_cube"], found
                 )
 
 
-if __name__ == "__main__":
-    unittest.main()
+class TestAgainstCubegen(_CubegenChecks, unittest.TestCase):
+    """(b) and (c): the checkpoint alone."""
+
+    @classmethod
+    def load(cls, tmp):
+        return _load()
+
+    def test_the_written_cube_names_the_same_orbital_as_its_file(self):
+        worker = self.workers[93]
+        out = worker["out_path"]
+        self.addCleanup(lambda: os.path.exists(out) and os.remove(out))
+        M.CalcWorker(
+            worker["engine"],
+            worker["key"],
+            3,
+            1.0,
+            self.data["atoms"],
+            self.data["coords"],
+            worker["coeffs"],
+            out,
+        ).run()
+        with open(out, encoding="utf-8") as handle:
+            self.assertEqual(
+                handle.readline().strip(),
+                "Gaussian Analyzer Cube File: MO 93_restricted",
+            )
+        # The dialog reuses it for row 93.
+        self.assertEqual(self.dialog.cached_cube_path("93"), out)
+
+    def test_a_cube_named_from_0_is_not_reused(self):
+        """1.8.0 wrote MO 94 (id 93) to the name that now means MO 93."""
+        out = self.workers[93]["out_path"]
+        os.makedirs(os.path.dirname(out), exist_ok=True)
+        self.addCleanup(lambda: os.path.exists(out) and os.remove(out))
+        with open(out, "w", encoding="utf-8") as handle:
+            handle.write("Gaussian Analyzer Cube File: MO 94_restricted\n")
+        self.assertIsNone(self.dialog.cached_cube_path("93"))
+
+    def test_the_dialogs_engine_is_orthonormal_to_the_checkpoints_precision(self):
+        """(a) through the engine the dialog built, not one placed by the test."""
+        engine = self.workers[5]["engine"]
+        # Measured 5.1e-8; 1.0e-6 when the two Bohr constants disagreed.
+        deviation = ctsc_deviation(engine, self.data["mo_coeffs"].values())
+        self.assertLess(deviation, _CTSC_TOL)
+
+    def test_the_engine_gets_the_checkpoints_bohr_back(self):
+        with open(_FCHK, encoding="utf-8") as handle:
+            sections = F.read_sections(handle.read())
+        bohr = np.array(sections["Current cartesian coordinates"], float).reshape(-1, 3)
+        engine = self.workers[5]["engine"]
+        shells = self.data["basis_set_shells"]
+        self.assertEqual(len(engine.shells), len(shells))
+        centres = np.array([sh["center"] for sh in engine.shells])
+        expected = bohr[[s["atom_idx"] for s in shells]]
+        # x * c / c: at most one rounding (7e-8 relative before 1.8.1).
+        relative = np.abs(centres - expected).max() / np.abs(expected).max()
+        self.assertLess(relative, 4e-16)
+
+    def test_cube_header_matches_the_checkpoint(self):
+        coords = np.array(self.data["coords"]) / _BOHR
+        for number, (name, _) in _CUBES.items():
+            with self.subTest(mo=number):
+                _, _, counts, atoms, orbitals, values = _read_cube(name)
+                self.assertEqual(orbitals, [number])
+                self.assertEqual(counts, [40, 40, 40])
+                self.assertEqual(values.size, 40**3)
+                # Six printed decimals.
+                self.assertLess(np.abs(atoms - coords).max(), 1e-6)
+
+
+def _orbital_table(data):
+    """{dict key: (function labels, coefficients, energy, occupation)}."""
+    return {
+        key: (
+            [(c["atom_idx"], c["orb"]) for c in mo["coeffs"]],
+            np.array([c["coeff"] for c in mo["coeffs"]]),
+            mo["energy"],
+            mo["occ"],
+        )
+        for key, mo in data["mo_coeffs"].items()
+    }
+
+
+def compare_orbitals(test, log_data, fchk_data):
+    """(d) The log's orbitals against the checkpoint's, number by number."""
+    log, fchk = _orbital_table(log_data), _orbital_table(fchk_data)
+    test.assertEqual(sorted(log), sorted(fchk))
+    worst = worst_energy = 0.0
+    for key, (labels, c_log, energy, occupation) in log.items():
+        labels_f, c_fchk, energy_f, occupation_f = fchk[key]
+        # The same functions in the same order.
+        test.assertEqual(labels, labels_f, key)
+        test.assertEqual(occupation, occupation_f, key)
+        # The log and the checkpoint carry the same phase: no sign is matched.
+        test.assertGreater(float(c_log @ c_fchk), 0.0, key)
+        worst = max(worst, float(np.abs(c_log - c_fchk).max()))
+        worst_energy = max(worst_energy, abs(energy - energy_f))
+    # Five printed decimals: at most half a unit in the last place, plus the
+    # checkpoint's own rounding.
+    test.assertLess(worst, _LOG_DIGITS)
+    test.assertLess(worst_energy, _LOG_DIGITS)
+    return worst, worst_energy
+
+
+class TestLogOnly(_CubegenChecks, unittest.TestCase):
+    """(d) The log alone: orbitals from its Pop=Full table, at five decimals."""
+
+    grid_max = _LOG_GRID_MAX
+    exact_rel_l2 = _LOG_EXACT_REL_L2
+    exact_max = _LOG_EXACT_MAX
+
+    @classmethod
+    def load(cls, tmp):
+        folder = unpack(_DIR, ["h2o_def2qzvp.log.gz"], os.path.join(tmp, "log"))
+        return _load(os.path.join(folder, "h2o_def2qzvp.log"))
+
+    def test_read_from_the_log_alone(self):
+        self.assertEqual(self.data["termination_status"], "Terminated normally")
+        self.assertFalse(self.data["fchk_path"])
+        self.assertFalse(self.data["fchk_note"])
+        self.assertAlmostEqual(self.data["scf_energy"], -76.4728085028, places=10)
+        self.assertEqual(len(self.data["mo_coeffs"]), 117)
+        self.assertFalse(any(s["cartesian"] for s in self.data["basis_set_shells"]))
+        occupied = sorted(
+            mo["id"] for mo in self.data["mo_coeffs"].values() if mo["occ"] == 2.0
+        )
+        self.assertEqual(occupied, [0, 1, 2, 3, 4])
+
+    def test_the_basis_is_the_checkpoints(self):
+        shells, reference = (
+            self.data["basis_set_shells"],
+            _load().data["basis_set_shells"],
+        )
+        self.assertEqual(
+            [(s["atom_idx"], s["l"], len(s["exps"])) for s in shells],
+            [(s["atom_idx"], s["l"], len(s["exps"])) for s in reference],
+        )
+        for mine, theirs in zip(shells, reference):
+            # GFInput prints exponents and contraction coefficients to 7-10
+            # significant digits (measured 3.7e-9 and 1.6e-9 relative).
+            np.testing.assert_allclose(mine["exps"], theirs["exps"], rtol=1e-7)
+            np.testing.assert_allclose(mine["coeffs"], theirs["coeffs"], rtol=1e-8)
+            # Standard orientation in Angstrom at six decimals.
+            np.testing.assert_allclose(mine["origin"], theirs["origin"], atol=1e-6)
+
+    def test_every_orbital_matches_the_checkpoint(self):
+        # Measured 4.999e-6 (coefficients) and 4.96e-6 Eh (energies).
+        compare_orbitals(self, self.data, _load().data)
+
+    def test_orthonormal_to_the_logs_precision(self):
+        engine = self.workers[5]["engine"]
+        # Measured 2.3e-5 (orbital 4 with itself).
+        deviation = ctsc_deviation(engine, self.data["mo_coeffs"].values())
+        self.assertLess(deviation, _overlap._TOLERANCE)
+
+
+class TestLogWithCheckpoint(_CubegenChecks, unittest.TestCase):
+    """(e) The log with the checkpoint beside it: the checkpoint's orbitals."""
+
+    @classmethod
+    def load(cls, tmp):
+        folder = unpack(
+            _DIR, ["h2o_def2qzvp.log.gz", "h2o_def2qzvp.fchk"], os.path.join(tmp, "both")
+        )
+        return _load(os.path.join(folder, "h2o_def2qzvp.log"))
+
+    def test_the_checkpoint_was_attached(self):
+        self.assertEqual(self.data["termination_status"], "Terminated normally")
+        self.assertEqual(self.data["fchk_note"], "Orbitals from h2o_def2qzvp.fchk.")
+
+    def test_the_orbitals_are_the_checkpoints_exactly(self):
+        mine, reference = _orbital_table(self.data), _orbital_table(_load().data)
+        self.assertEqual(sorted(mine), sorted(reference))
+        for key, (labels, coeffs, energy, occupation) in mine.items():
+            self.assertEqual(labels, reference[key][0])
+            np.testing.assert_array_equal(coeffs, reference[key][1])
+            self.assertEqual((energy, occupation), reference[key][2:])
+
+    def test_orthonormal_to_the_checkpoints_precision(self):
+        engine = self.workers[5]["engine"]
+        # Measured 5.1e-8, as for the checkpoint alone.
+        deviation = ctsc_deviation(engine, self.data["mo_coeffs"].values())
+        self.assertLess(deviation, _CTSC_TOL)
+
+    def test_opening_the_checkpoint_reads_the_log_beside_it(self):
+        parser = _load(os.path.join(self._tmp.name, "both", "h2o_def2qzvp.fchk"))
+        self.assertEqual(parser.data["termination_status"], "Terminated normally")
+        self.assertEqual(parser.data["fchk_note"], "Orbitals from h2o_def2qzvp.fchk.")
+        mine = _orbital_table(parser.data)
+        for key, (_, coeffs, _, _) in _orbital_table(self.data).items():
+            np.testing.assert_array_equal(mine[key][1], coeffs)

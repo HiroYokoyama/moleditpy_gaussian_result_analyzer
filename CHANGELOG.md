@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.8.1 — 2026-12-12
+
+- **MO numbers in the window and in cube file names now match Gaussian's, counted from 1.** The MO tree, Compare MOs, the energy diagram, the tree's CSV export and the messages showed each orbital's number counted from 0, so the row "93" was Gaussian's MO 94 and the cube of Gaussian's MO 93 was saved as `<job>_MO_92.cube` (its comment line already said 93). The orbitals drawn were right: each row showed the orbital it stood for, only its number was one lower than the log's. TD-DFT transitions are back to Gaussian's printed numbers (`8 -> 9`, not `7 -> 8`, as since 1.3.1). HOMO/LUMO labels are unchanged. A cube saved by an earlier version is recognised by its comment line and regenerated instead of being shown for the wrong row. ([#48](https://github.com/HiroYokoyama/moleditpy_gaussian_result_analyzer/issues/48))
+- Orbitals read from a `.fchk`: the checkpoint's Bohr coordinates were converted to Angstrom and back with two slightly different constants, so the MO engine saw the molecule 7e-8 smaller than stored; C^T S C over the reference checkpoint's orbitals came out at 1.0e-6 instead of 5.1e-8. One constant (0.529177249, the MO engine's) is now used throughout. The drawn orbitals change by less than 2e-7 of their largest value; Angstrom coordinates read from a checkpoint are 7e-8 larger. ([#49](https://github.com/HiroYokoyama/moleditpy_gaussian_result_analyzer/issues/49))
+
 ## 1.8.0 — 2026-12-12
 
 - **Wrong results, all earlier versions: every optimization step showed the convergence table of the step before it**, in the Forces window and in `scan_steps`; step 1 had none and the final geometry of a converged optimization read as not converged (benzene: Maximum Force 0.001764 NO instead of 0.000210 YES). **Recheck convergence read per step from an earlier version.** ([#31](https://github.com/HiroYokoyama/moleditpy_gaussian_result_analyzer/issues/31))

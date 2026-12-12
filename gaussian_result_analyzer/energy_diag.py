@@ -20,6 +20,8 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QRect
 from PySide6.QtGui import QPainter, QPen, QColor, QFont, QAction
 
+from .utils import cube_holds_other_orbital, mo_number
+
 #: CODATA 2018 Hartree energy in eV.
 HARTREE_TO_EV = 27.211386245988
 
@@ -358,24 +360,25 @@ class EnergyDiagramDialog(QDialog):
 
         patterns = []
 
-        # index is 0-based logic.
+        # index is the 0-based orbital id; cube files carry Gaussian's number.
         target_idx = int(index)
+        number = target_idx + 1
+        spin = {"_A": "alpha", "_B": "beta"}.get(spin_suffix)
 
         if spin_suffix == "_A":
             # Matches "16 (a)" -> "16_a"
-            patterns.append(f"*_MO_{target_idx}_a.cube")
-            patterns.append(f"*_MO_{target_idx}_alpha.cube")  # Fallback
+            patterns.append(f"*_MO_{number}_a.cube")
+            patterns.append(f"*_MO_{number}_alpha.cube")  # Fallback
             # Legacy padded
             patterns.append(f"{target_idx:03d}a_*.cube")
         elif spin_suffix == "_B":
-            patterns.append(f"*_MO_{target_idx}_b.cube")
-            patterns.append(f"*_MO_{target_idx}_beta.cube")
+            patterns.append(f"*_MO_{number}_b.cube")
+            patterns.append(f"*_MO_{number}_beta.cube")
             patterns.append(f"{target_idx:03d}b_*.cube")
         else:
             # RHF/RKS: "16" -> "16"
-            patterns.append(f"*_MO_{target_idx}.cube")
-            patterns.append(f"{target_idx:03d}_*.cube")  # Legacy
-            patterns.append(f"{index:03d}_*.cube")  # Legacy 0-based
+            patterns.append(f"*_MO_{number}.cube")
+            patterns.append(f"{target_idx:03d}_*.cube")  # Legacy 0-based
 
         # Check for dedicated _cubes subfolder
         search_dirs = [self.result_dir]
@@ -433,7 +436,12 @@ class EnergyDiagramDialog(QDialog):
                     ]
             for p in search_patterns:
                 full_p = os.path.join(s_dir, p)
-                files = glob.glob(full_p)
+                # A cube named from 0 (1.8.0 and earlier) holds the next orbital.
+                files = [
+                    f
+                    for f in sorted(glob.glob(full_p))
+                    if not cube_holds_other_orbital(f, number, spin)
+                ]
                 if files:
                     break
             if files:
@@ -455,10 +463,13 @@ class EnergyDiagramDialog(QDialog):
             # Use safe 0-based syntax for worker
 
             # User Request: Confirm dialog "same with the rest"
+            name = f"MO {number}"
+            if label and label != name:
+                name = f"{label} (MO {number})"
             reply = QMessageBox.question(
                 self,
                 "Confirm Analysis",
-                f"Generate cube file for Orbital {label} (Index {index})?\nThis may take some time.",
+                f"Generate the cube file for {name}?\nThis may take some time.",
                 QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
             )
 
@@ -487,9 +498,9 @@ class EnergyDiagramDialog(QDialog):
                         hovering_over_orbital = True
                         hit_found = True
 
-                        # 0-based, matching Gaussian's MO numbering.
-                        tip_text = f"Index: {index}"
-                        if label:
+                        # Gaussian's MO numbering, from 1.
+                        tip_text = f"MO {mo_number(index)}"
+                        if label and label != tip_text:
                             # A real newline: "\\n" showed a literal backslash-n.
                             tip_text += f"\n{label}"
                         if spin_suffix:
@@ -893,7 +904,9 @@ class EnergyDiagramDialog(QDialog):
 
                     # Store Hit Zone
                     r = QRect(int(x1), int(y) - 7, int(level_w + 80), 14)
-                    gen_label = label_txt if label_txt else f"MO_{ids[i_orig]}"
+                    gen_label = (
+                        label_txt if label_txt else f"MO {mo_number(ids[i_orig])}"
+                    )
 
                     spin_suffix = ""
                     if self.is_uhf:

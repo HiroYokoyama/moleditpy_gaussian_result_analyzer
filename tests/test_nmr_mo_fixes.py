@@ -24,6 +24,24 @@ from unittest.mock import MagicMock
 _SRC_DIR = os.path.normpath(os.path.join(os.path.dirname(__file__), ".."))
 
 
+def _real_utils():
+    """utils.py on its own (standard library only), for the stubs' MO helpers."""
+    spec = importlib.util.spec_from_file_location(
+        "gaussian_utils_for_stubs",
+        os.path.join(_SRC_DIR, "gaussian_result_analyzer", "utils.py"),
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _add_mo_helpers(stub):
+    """Give a utils stub the real orbital-number and Bohr helpers mo_analysis imports."""
+    real = _real_utils()
+    for name in ("BOHR_TO_ANGSTROM", "mo_number", "cube_holds_other_orbital"):
+        setattr(stub, name, getattr(real, name))
+
+
 # ---------------------------------------------------------------------------
 # Shared stub helpers
 # ---------------------------------------------------------------------------
@@ -342,6 +360,7 @@ def _install_nmr_stubs():
         return False
 
     _utils_mod.notify = _notify
+    _add_mo_helpers(_utils_mod)
 
     _custom_ref = types.ModuleType("gaussian_result_analyzer.nmr_custom_ref_dialog")
     _custom_ref.CustomReferenceDialog = MagicMock
@@ -589,6 +608,7 @@ def _install_mo_stubs():
     _utils_mo = types.ModuleType("gaussian_result_analyzer.utils")
     _utils_mo.get_default_export_path = MagicMock(return_value="")
     _utils_mo.clear_atom_color_overrides = MagicMock()
+    _add_mo_helpers(_utils_mo)
     sys.modules.setdefault("gaussian_result_analyzer.utils", _utils_mo)
 
     sys.modules[marker] = types.ModuleType(marker)

@@ -77,9 +77,10 @@ class TestDiagramHover(unittest.TestCase):
         ]
 
     def test_hovering_a_level_shows_its_index(self):
+        # id 1 is Gaussian's MO 2.
         with patch.object(E.QToolTip, "showText") as tip:
             self.dlg.mouseMoveEvent(_move_event(120, 105))
-        self.assertIn("Index: 1", tip.call_args.args[1])
+        self.assertIn("MO 2", tip.call_args.args[1])
 
     def test_the_tooltip_names_the_orbital(self):
         with patch.object(E.QToolTip, "showText") as tip:

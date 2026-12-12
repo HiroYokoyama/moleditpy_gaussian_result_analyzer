@@ -72,6 +72,20 @@ from gaussian_result_analyzer.force_analysis import ConvergenceGraphDialog
 
 
 class TestForceAnalysis(unittest.TestCase):
+    def setUp(self):
+        # ForceViewerDialog saves its settings beside its module; keep them
+        # out of the package source tree.
+        import os
+        import tempfile
+
+        import gaussian_result_analyzer.force_analysis as fa
+
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        saved = fa.__file__
+        fa.__file__ = os.path.join(tmp.name, "force_analysis.py")
+        self.addCleanup(lambda: setattr(fa, "__file__", saved))
+
     def test_convergence_graph_dialog_plot_data(self):
         """Test the data parsing logic inside ConvergenceGraphDialog plot_data"""
         # Create a mock figure to capture ax.plot

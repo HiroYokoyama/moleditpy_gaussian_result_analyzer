@@ -1141,7 +1141,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
 
             if row_type == "merged":
                 # Display merged group
-                indices_str = ", ".join([str(idx) for idx in data["indices"]])
+                indices_str = ", ".join([str(idx + 1) for idx in data["indices"]])
                 self.table.setItem(r, 0, QTableWidgetItem(f"[{indices_str}]"))
                 self.table.setItem(
                     r,
@@ -1159,7 +1159,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
             else:
                 # Display individual item
                 self.table.setItem(
-                    r, 0, QTableWidgetItem(str(data.get("atom_idx", "")))
+                    r, 0, QTableWidgetItem(str(data.get("atom_idx", -1) + 1))
                 )
                 self.table.setItem(r, 1, QTableWidgetItem(data.get("atom_sym", "")))
 

@@ -148,15 +148,16 @@ class TestJCoupling(_NMRCase):
         self.assertEqual(self.dlg.get_j_coupling_string([1]), "")
 
     def test_a_coupling_partner_is_named_and_valued(self):
-        # For the single atom 1, both C0 and H2 are outside the group.
-        self.assertEqual(self.dlg.get_j_coupling_string([1]), "C0=7.4, H2=12.0")
+        # For the single atom 1 (Gaussian's H2), both C1 and H3 are outside
+        # the group; atoms are numbered from 1 as Gaussian prints them.
+        self.assertEqual(self.dlg.get_j_coupling_string([1]), "C1=7.4, H3=12.0")
 
     def test_partners_are_labelled_with_element_and_index(self):
-        self.assertIn("C0=", self.dlg.get_j_coupling_string([1]))
+        self.assertIn("C1=", self.dlg.get_j_coupling_string([1]))
 
     def test_couplings_within_the_group_are_excluded(self):
         # 1-2 is intra-methyl; only the coupling to C0 should survive
-        self.assertEqual(self.dlg.get_j_coupling_string([1, 2, 3]), "C0=7.5")
+        self.assertEqual(self.dlg.get_j_coupling_string([1, 2, 3]), "C1=7.5")
 
     def test_equivalent_partners_are_averaged(self):
         # 7.4, 7.6, 7.5 to the same carbon -> 7.5
@@ -166,9 +167,13 @@ class TestJCoupling(_NMRCase):
         self.dlg.couplings = [{"atom_idx1": 1, "atom_idx2": 0, "coupling": 0.05}]
         self.assertEqual(self.dlg.get_j_coupling_string([1]), "")
 
-    def test_the_sign_of_a_coupling_is_ignored(self):
+    def test_the_sign_of_a_coupling_is_shown(self):
         self.dlg.couplings = [{"atom_idx1": 1, "atom_idx2": 0, "coupling": -7.4}]
-        self.assertEqual(self.dlg.get_j_coupling_string([1]), "C0=7.4")
+        self.assertEqual(self.dlg.get_j_coupling_string([1]), "C1=-7.4")
+
+    def test_a_small_negative_coupling_is_ignored_like_a_positive_one(self):
+        self.dlg.couplings = [{"atom_idx1": 1, "atom_idx2": 0, "coupling": -0.05}]
+        self.assertEqual(self.dlg.get_j_coupling_string([1]), "")
 
     def test_an_atom_with_no_partners_yields_nothing(self):
         self.assertEqual(self.dlg.get_j_coupling_string([99]), "")
@@ -178,7 +183,7 @@ class TestJCoupling(_NMRCase):
             {"atom_idx1": 1, "atom_idx2": 3, "coupling": 5.0},
             {"atom_idx1": 1, "atom_idx2": 0, "coupling": 7.0},
         ]
-        self.assertEqual(self.dlg.get_j_coupling_string([1]), "C0=7.0, H3=5.0")
+        self.assertEqual(self.dlg.get_j_coupling_string([1]), "C1=7.0, H4=5.0")
 
 
 # ---------------------------------------------------------------------------
@@ -418,7 +423,7 @@ class TestSpectrumExport(_NMRCase):
         path = os.path.join(self.tmp, "spec.csv")
         with patch.object(NE.QFileDialog, "getSaveFileName", return_value=(path, "")):
             self.dlg.export_spectrum_csv()
-        self.assertIn("1;2;3", open(path, encoding="utf-8").read())
+        self.assertIn("2;3;4", open(path, encoding="utf-8").read())
 
     def test_without_peak_data_the_csv_says_so(self):
         self.dlg.peaks_metadata = []

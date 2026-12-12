@@ -244,7 +244,8 @@ class TestRecalc(_NMRCase):
         self._set_reference()
         self.dlg.merged_peaks = [{"indices": [1, 2, 3]}]
         self.dlg.recalc()
-        self.assertIn("[1, 2, 3]", self.table.column(0))
+        # Gaussian's atom numbers, counted from 1
+        self.assertIn("[2, 3, 4]", self.table.column(0))
 
     def test_merged_row_shows_the_multiplicity(self):
         self._set_reference()

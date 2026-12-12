@@ -262,6 +262,7 @@ class _StructureParsingMixin:
         # MO coefficients, normal modes and the dipole are all in the standard
         # orientation; it is only absent under NoSymm, where input is used.
         header = last_standard if last_standard is not None else last_any
+        self._final_geometry_line = header
         if header is not None:
             atoms, coords, lattice = self._read_geometry(header)
             if atoms:
@@ -281,6 +282,68 @@ class _StructureParsingMixin:
                 break
             if _JOB_STEP in line or _VERSION.match(line):
                 break  # a later job step began and has not ended
+
+    def _drop_population_of_another_geometry(self):
+        """Leave out a population analysis printed only at an earlier geometry.
+
+        A rigid scan prints it for its first point alone, while coords and
+        the SCF energy are those of its last point.
+        """
+        final = self._final_geometry_line
+        population = None
+        for i in range(len(self.lines) - 1, -1, -1):
+            if "Population analysis using" in self.lines[i]:
+                population = i
+                break
+        if final is None or population is None or population > final:
+            return
+        header = next(
+            (
+                i
+                for i in range(population - 1, -1, -1)
+                if _GEOMETRY_HEADER.match(self.lines[i])
+            ),
+            None,
+        )
+        if header is not None:
+            atoms, coords, _lattice = self._read_geometry(header)
+            final_coords = self.data.get("coords") or []
+            if atoms == self.data.get("atoms") and len(coords) == len(final_coords):
+                largest = max(
+                    (
+                        abs(a - b)
+                        for row, ref in zip(coords, final_coords)
+                        for a, b in zip(row, ref)
+                    ),
+                    default=0.0,
+                )
+                if largest < 1e-4:
+                    return
+        logging.info(
+            "Population analysis at line %d belongs to an earlier geometry than "
+            "the final structure; its charges, dipole and orbitals are left out",
+            population + 1,
+        )
+        self.data["charges"] = {
+            k: v for k, v in (self.data.get("charges") or {}).items() if k == "APT"
+        }
+        self.data["dipole"] = self.data["dipoles"] = None
+        self.data["mo_coeffs"] = {}
+        self.data["orbital_energies"] = []
+        self.data["mos"] = []
+        for key in (
+            "nbo_orbitals",
+            "nbo_perturbation",
+            "nbo_population",
+            "nbo_configurations",
+            "nbo_nao",
+            "nbo_bending",
+        ):
+            if key in self.data:
+                self.data[key] = []
+        for key in ("nbo_totals", "nbo_totals_beta"):
+            if key in self.data:
+                self.data[key] = None
 
     @staticmethod
     def _rotation_between(source, target):

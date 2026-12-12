@@ -68,6 +68,7 @@ class GaussianParser(
             "jobs": [],  # One summary per Link1 job step; see job_summary
         }
         self.job_data = []
+        self._final_geometry_line = None  # set by parse_basic
 
     #: (method name, label) in execution order. Gradients must be parsed
     #: before the trajectory so they can be linked to it.
@@ -257,6 +258,7 @@ class GaussianParser(
             if progress is not None:
                 progress(done, total, label)
             getattr(self, method)()
+        self._drop_population_of_another_geometry()
         if progress is not None:
             progress(total, total, "Finished")
 

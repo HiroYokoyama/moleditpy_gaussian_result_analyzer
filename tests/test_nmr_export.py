@@ -326,8 +326,8 @@ class TestGetJCouplingString(_ExportCase):
             {"atom_idx1": 0, "atom_idx2": 1, "coupling": 7.0},
         ]
         result = self.dlg.get_j_coupling_string([0])
-        # partner 1 before partner 2
-        self.assertLess(result.index("H1"), result.index("H2"))
+        # partner 1 before partner 2, numbered from 1 as Gaussian does
+        self.assertLess(result.index("H2"), result.index("H3"))
 
 
 # ===========================================================================

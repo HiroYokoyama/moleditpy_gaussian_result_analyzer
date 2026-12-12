@@ -506,7 +506,12 @@ def optimization_steps(sections, atoms):
 
 
 def excited_states(sections):
-    """data["tddft"]: vertical energies and length-gauge oscillator strengths."""
+    """data["tddft"]: vertical energies and oscillator strengths in both gauges.
+
+    Each state's row holds its energy, then the transition electric dipole,
+    the velocity dipole <0|del|b> and the magnetic dipole. No rotatory
+    strengths: they could not be checked against a log, so they stay None.
+    """
     scalars = sections.get("ETran scalars")
     values = sections.get("ETran state values")
     reference = sections.get("SCF Energy")
@@ -521,6 +526,9 @@ def excited_states(sections):
         excitation = row[0] - reference
         ev = excitation * HARTREE_TO_EV
         strength = 2.0 / 3.0 * excitation * sum(v * v for v in row[1:4])
+        velocity = None
+        if stride >= 7 and excitation > 0:
+            velocity = 2.0 / (3.0 * excitation) * sum(v * v for v in row[4:7])
         states.append(
             {
                 "state": k + 1,
@@ -531,10 +539,10 @@ def excited_states(sections):
                 "energy_cm": excitation * HARTREE_TO_CM,
                 "osc": strength,
                 "osc_len": strength,
-                "osc_vel": 0.0,
-                "rotatory_strength": 0.0,
-                "rot_len": 0.0,
-                "rot_vel": 0.0,
+                "osc_vel": velocity,
+                "rotatory_strength": None,
+                "rot_len": None,
+                "rot_vel": None,
                 "transitions": [],
             }
         )

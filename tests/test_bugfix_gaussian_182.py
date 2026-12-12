@@ -257,10 +257,11 @@ class CheckpointVelocityOscillatorStrengths(unittest.TestCase):
             [0.0, 0.0212, 0.0424, 0.0554, 0.0, 0.0008],
         )
 
-    def test_rotatory_strengths_are_unknown_not_zero(self):
+    def test_rotatory_strengths_are_the_logs_zeros(self):
+        """Planar formaldehyde: the log prints 0.0000 in both gauges (1.8.3)."""
         for state in self.states:
-            self.assertIsNone(state["rot_len"])
-            self.assertIsNone(state["rot_vel"])
+            self.assertEqual(abs(state["rot_len"]), 0.0)
+            self.assertEqual(abs(state["rot_vel"]), 0.0)
 
 
 class RigidScanPropertiesBelongToTheirGeometry(unittest.TestCase):

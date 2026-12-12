@@ -13,6 +13,8 @@ AU_TO_DEBYE = 2.541746473
 HARTREE_TO_EV = 27.211386245988
 HARTREE_TO_CM = 219474.6313632
 EV_NM = 1239.8419843
+#: 1/2 (e a0)(e hbar / m_e) in 10^-40 erg esu cm / G, CODATA 2018.
+ROT_AU_TO_CGS = 235.7218240888536
 
 #: The extensions formchk writes: .fchk elsewhere, .fch by default on Windows.
 FCHK_EXTENSIONS = (".fchk", ".fch")
@@ -61,6 +63,7 @@ _WANTED = {
     "Optimization Num geometry variables",
     "Optimization Number of geometries",
     "ETran scalars",
+    "ETran spin",
     "ETran state values",
     "Gaussian Version",
 }
@@ -505,12 +508,19 @@ def optimization_steps(sections, atoms):
     return steps, scan
 
 
+def _excited_multiplicity(sections, index):
+    """Multiplicity of a closed-shell run's excited state from "ETran spin" (2S)."""
+    spins = sections.get("ETran spin") or []
+    if sections.get("Multiplicity", 1) != 1 or index >= len(spins):
+        return None
+    return {0: 1, 2: 3}.get(spins[index])
+
+
 def excited_states(sections):
-    """data["tddft"]: vertical energies and oscillator strengths in both gauges.
+    """data["tddft"]: energies, oscillator and rotatory strengths in both gauges.
 
     Each state's row holds its energy, then the transition electric dipole,
-    the velocity dipole <0|del|b> and the magnetic dipole. No rotatory
-    strengths: they could not be checked against a log, so they stay None.
+    the velocity dipole <0|del|b> and the magnetic dipole <0|r x del|b>.
     """
     scalars = sections.get("ETran scalars")
     values = sections.get("ETran state values")
@@ -526,23 +536,36 @@ def excited_states(sections):
         excitation = row[0] - reference
         ev = excitation * HARTREE_TO_EV
         strength = 2.0 / 3.0 * excitation * sum(v * v for v in row[1:4])
-        velocity = None
+        velocity = rot_len = rot_vel = None
         if stride >= 7 and excitation > 0:
             velocity = 2.0 / (3.0 * excitation) * sum(v * v for v in row[4:7])
+        if stride >= 10:
+            magnetic = row[7:10]
+            # Rounded as the log prints R; else achiral 1e-12 noise is drawn as CD.
+            rot_len = round(
+                -ROT_AU_TO_CGS * sum(d * m for d, m in zip(row[1:4], magnetic)), 4
+            )
+            if excitation > 0:
+                rot_vel = round(
+                    ROT_AU_TO_CGS
+                    / excitation
+                    * sum(p * m for p, m in zip(row[4:7], magnetic)),
+                    4,
+                )
         states.append(
             {
                 "state": k + 1,
                 "label": "",
-                "mult": None,
+                "mult": _excited_multiplicity(sections, k),
                 "energy_ev": ev,
                 "energy_nm": EV_NM / ev if ev > 0 else 0.0,
                 "energy_cm": excitation * HARTREE_TO_CM,
                 "osc": strength,
                 "osc_len": strength,
                 "osc_vel": velocity,
-                "rotatory_strength": None,
-                "rot_len": None,
-                "rot_vel": None,
+                "rotatory_strength": rot_len,
+                "rot_len": rot_len,
+                "rot_vel": rot_vel,
                 "transitions": [],
             }
         )

@@ -403,3 +403,43 @@ class TestStickCsvMatchesPlot(unittest.TestCase):
                 rows = list(csv.reader(file))
             self.assertEqual(rows[0][1], "Oscillator strength")
             self.assertEqual([float(row[1]) for row in rows[1:]], [0.2, 0.05])
+
+
+class TestUnknownStickValues(unittest.TestCase):
+    """A stick value of None (unknown, e.g. a checkpoint's rotatory strengths) is skipped."""
+
+    def _cd_widget(self):
+        data = [
+            {"energy_nm": 400.0, "processed_y": 0.0, "rot_len": None},
+            {"energy_nm": 310.0, "processed_y": 0.0, "rot_len": None},
+        ]
+        w = _widget(data, y_key="processed_y")
+        w.y_key_sticks = "rot_len"
+        return w
+
+    def test_drawing_does_not_raise(self):
+        w = self._cd_widget()
+        with self.assertNoLogs(level="WARNING"):
+            w.plot_spectrum()
+
+    def test_the_sticks_csv_is_not_written(self):
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "sticks.csv")
+        self.assertFalse(self._cd_widget().save_sticks_csv(path))
+        self.assertFalse(os.path.exists(path))
+
+    def test_known_values_next_to_unknown_ones_are_kept(self):
+        w = _widget(
+            [
+                {"energy_nm": 400.0, "osc": 0.05, "rot_len": None},
+                {"energy_nm": 310.0, "osc": 0.20, "rot_len": 12.5},
+            ]
+        )
+        w.y_key_sticks = "rot_len"
+        tmp = tempfile.mkdtemp()
+        path = os.path.join(tmp, "sticks.csv")
+        self.assertTrue(w.save_sticks_csv(path))
+        with open(path, encoding="utf-8") as handle:
+            rows = handle.read().splitlines()
+        self.assertEqual(len(rows), 2)
+        self.assertTrue(rows[1].endswith("12.5"))

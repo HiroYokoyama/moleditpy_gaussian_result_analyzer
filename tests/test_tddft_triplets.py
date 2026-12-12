@@ -42,5 +42,19 @@ class TestSpectrumStates(unittest.TestCase):
         self.assertEqual(G.spin_allowed_states({"mult": 1, "tddft": states}), states)
 
 
+class TestWindowStates(unittest.TestCase):
+    def test_a_closed_shell_run_shows_singlets_and_offers_every_state(self):
+        data = M.parse_file(SAMPLE)
+        shown, every = G.tddft_window_states(data)
+        self.assertEqual({s["mult"] for s in shown}, {1})
+        self.assertEqual(len(every), 12)
+
+    def test_a_triplets_only_run_opens_on_its_triplets(self):
+        states = [{"state": 1, "mult": 3}, {"state": 2, "mult": 3}]
+        shown, every = G.tddft_window_states({"mult": 1, "tddft": states})
+        self.assertEqual(shown, states)
+        self.assertEqual(every, states)
+
+
 if __name__ == "__main__":
     unittest.main()

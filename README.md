@@ -60,11 +60,16 @@ All taken with MoleditPy 5.3.2 from the jobs in `tests/sample_outputs`.
 - **Atomic charges**: Mulliken, APT, CHELPG, Merz-Kollman, Hirshfeld, CM5, NPA.
   Atoms are numbered from 1, as in the log, in every table, label and export.
 - **Dipole moment** as a vector on the structure.
-- **Frequencies**: normal modes with IR and Raman intensities, animated on the
+- **Frequencies**: normal modes with IR and Raman intensities and, from
+  `Freq=Raman`, the depolarization ratios for plane-polarized and unpolarized
+  light (`Depolar (P)`, `Depolar (U)`), animated on the
   geometry the frequency job printed them for (`freq_coords`); after a later job
   step, such as an IRC following Opt Freq, that is not the final structure.
 - **Thermochemistry**: ZPE, enthalpy, Gibbs energy and entropy term.
-- **TD-DFT**: excited states with simulated spectra.
+- **TD-DFT**: excited states with simulated spectra. Each state shows its
+  multiplicity and, from the log, its label as Gaussian prints it
+  (`Singlet-A2`). A closed-shell `TD=(50-50)` run opens on its singlets; the
+  **States** selector also shows its triplets, or every state.
 - **NMR**: shieldings and J couplings (with Gaussian's sign), with simulated spectra.
 - **NBO**: natural orbitals and second-order E(2) interactions. An open-shell job
   shows its alpha and beta sets side by side, each row and Lewis total labelled
@@ -163,8 +168,16 @@ log; `atom_ghost` flags them, every `nmr_shielding` entry has `ghost`, and
 leaves them out.
 
 **TD-DFT** states carry `mult` from their label, or in a checkpoint from its
-`ETran spin` (closed-shell runs). A closed-shell run with triplets shows only
-its singlets in the spectrum window.
+`ETran spin` (closed-shell runs), and `label` as the log prints it (`""` from a
+checkpoint, which stores no symmetry). A closed-shell run with triplets opens the
+spectrum window on its singlets; its States selector shows the triplets (zero
+oscillator strength: markers, no band) or every state, and the stick CSV then
+lists each one with its State, Multiplicity and Label.
+
+**Frequencies** from `Freq=Raman` carry `depolar_p` and `depolar_u`, the
+`Depolar (P)` and `Depolar (U)` rows (a checkpoint's `Vib-E2`, when it has
+polarizability derivatives); the Frequencies window and the Raman stick CSV
+show them beside the activity.
 
 Every command takes `-o PATH` to write a file instead of standard output.
 The exit status is 0 on success, 1 when the file cannot be read, is not Gaussian

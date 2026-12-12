@@ -42,6 +42,12 @@ Measured when written:
 (d) The TD-DFT window gets the 10 methyloxirane states and the 6 formaldehyde
     singlets from every way of opening; its stick CSVs, info panel and text
     report carry the values above in both gauges, CD and absorption.
+
+(e) Formaldehyde's States selector (1.9.0) offers "Singlets (6)", "Triplets
+    (6)" and "All states (12)", singlets first. Each state shows its
+    multiplicity and, from the log, its label as printed (state 1
+    "Triplet-A2"); from the checkpoint alone, whose "ETran sym" is all 0, no
+    label. Showing the triplets leaves the absorption curve unchanged.
 """
 
 import csv
@@ -126,7 +132,7 @@ def tddft_window(data, tmp):
     """The TD-DFT window show_tddft opens, on the states it passes."""
     host = MagicMock()
     host.file_path = os.path.join(tmp, "job.log")
-    dialog = T.TDDFTDialog(host, G.spin_allowed_states(data))
+    dialog = T.TDDFTDialog(host, *G.tddft_window_states(data))
     dialog.parent = lambda: host
     dialog.settings_file = os.path.join(tmp, "settings.json")
     return dialog
@@ -152,6 +158,21 @@ def stick_rows(dialog, tmp):
         return None
     with open(path, encoding="utf-8") as handle:
         return list(csv.reader(handle))
+
+
+def curve_rows(dialog, tmp):
+    """Rows of the broadened-curve CSV the Export Data button writes."""
+    path = os.path.join(tmp, "curve.csv")
+    with patch.object(T.QFileDialog, "getSaveFileName", return_value=(path, "")):
+        dialog.save_csv()
+    with open(path, encoding="utf-8") as handle:
+        return list(csv.reader(handle))
+
+
+def choose_states(dialog, index):
+    """Pick an entry of the States selector, as the combo box does."""
+    dialog.combo_states.setCurrentIndex(index)
+    dialog.on_states_changed()
 
 
 def report_text(dialog, tmp):
@@ -277,6 +298,20 @@ class _Methyloxirane(_Job):
             ["  Length (L):", "-36.886600", "  Velocity (V):", "-38.583300 ★"],
         )
 
+    def test_one_multiplicity_needs_no_state_selector(self):
+        self.assertIsNone(self.dialog.combo_states)
+        self.assertEqual(self.dialog.spectrum.extra_stick_columns, [])
+
+    def test_state_picker_and_title_name_the_state(self):
+        label = "Singlet-A" if self.from_log else "Singlet"
+        picker = self.dialog.combo_state
+        self.assertEqual(picker.count(), 11)
+        self.assertTrue(picker.itemText(1).startswith(f"State 1 ({label})  8.116"))
+        picker.setCurrentIndex(1)
+        self.dialog.on_state_picked()
+        self.assertEqual(self.dialog._current_item["state"], 1)
+        self.assertEqual(self.dialog._lbl_state.text(), f"Excited State 1 ({label})")
+
     def test_report_lists_both_rotatory_strengths(self):
         text = report_text(self.dialog, self.tmp)
         self.assertIn("R (Rot): L=-36.886600  |  V=-38.583300", text)
@@ -377,7 +412,13 @@ class _Formaldehyde(_Job):
     def test_absorption_sticks(self):
         set_mode(self.dialog, False, 0)
         rows = stick_rows(self.dialog, self.tmp)
-        got = [(float(x), float(y)) for x, y in rows[1:]]
+        self.assertEqual(
+            rows[0], ["Wavelength (nm)", "f (osc)", "State", "Multiplicity", "Label"]
+        )
+        self.assertEqual(
+            [r[2:4] for r in rows[1:]], [[s, "1"] for s in ("12", "10", "7", "6")]
+        )
+        got = [(float(x), float(y)) for x, y, *_ in rows[1:]]
         expected = [
             (113.11, 0.4365),
             (130.47, 0.0005),
@@ -392,6 +433,108 @@ class _Formaldehyde(_Job):
     def test_cd_has_no_sticks(self):
         set_mode(self.dialog, True, 0)
         self.assertIsNone(stick_rows(self.dialog, self.tmp))
+
+    def _label(self, state):
+        """The label a state shows: as printed in the log, none from a checkpoint."""
+        if not self.from_log:
+            return ""
+        return next(row[1] for row in H2CO_STATES if row[0] == state)
+
+    def test_the_states_selector_defaults_to_the_singlets(self):
+        combo = self.dialog.combo_states
+        self.assertEqual(
+            [combo.itemText(k) for k in range(combo.count())],
+            ["Singlets (6)", "Triplets (6)", "All states (12)"],
+        )
+        self.assertEqual(combo.currentIndex(), 0)
+
+    def test_the_triplets_can_be_shown(self):
+        choose_states(self.dialog, 1)
+        triplets = [row[0] for row in H2CO_STATES if row[2] == 3]
+        self.assertEqual([s["state"] for s in self.dialog.excitations], triplets)
+        picker = self.dialog.combo_state
+        self.assertEqual(picker.count(), 7)
+        title = f"State 1 ({self._label(1) or 'Triplet'})  3.236"
+        self.assertTrue(picker.itemText(1).startswith(title), picker.itemText(1))
+
+    def test_every_state_can_be_shown(self):
+        choose_states(self.dialog, 2)
+        self.assertEqual(
+            [s["state"] for s in self.dialog.excitations], list(range(1, 13))
+        )
+        self.assertEqual(self.dialog.combo_state.count(), 13)
+
+    def test_info_panel_of_a_triplet(self):
+        choose_states(self.dialog, 1)
+        self.dialog.combo_state.setCurrentIndex(1)
+        self.dialog.on_state_picked()
+        title = f"Excited State 1 ({self._label(1) or 'Triplet'})"
+        self.assertEqual(self.dialog._lbl_state.text(), title)
+        texts = panel_texts(self.dialog, self.dialog._current_item)
+        self.assertEqual(texts[texts.index("Multiplicity:") + 1], "3 (Triplet)")
+        self.assertIn("3.2360 eV", texts)
+        self.assertIn("383.14 nm", texts)
+
+    def test_a_click_on_the_spectrum_moves_the_state_picker(self):
+        choose_states(self.dialog, 2)
+        clicked = next(
+            s for s in self.dialog.spectrum.data_list if s["state"] == 8
+        )  # a copy of the state, as the spectrum emits it
+        self.dialog.on_spectrum_click(clicked)
+        picker = self.dialog.combo_state
+        self.assertTrue(picker.currentText().startswith("State 8 ("))
+        self.dialog.on_spectrum_click(None)
+        self.assertEqual(picker.currentIndex(), 0)
+
+    def test_triplet_sticks_list_each_triplet_with_zero_strength(self):
+        choose_states(self.dialog, 1)
+        set_mode(self.dialog, False, 0)
+        rows = stick_rows(self.dialog, self.tmp)
+        self.assertEqual(rows[0][2:], ["State", "Multiplicity", "Label"])
+        expected = sorted(
+            (row for row in H2CO_STATES if row[2] == 3), key=lambda row: row[4]
+        )
+        self.assertEqual(
+            [r[2:] for r in rows[1:]],
+            [[str(row[0]), "3", self._label(row[0])] for row in expected],
+        )
+        for got, row in zip(rows[1:], expected):
+            self.assertAlmostEqual(float(got[0]), row[4], delta=FCHK_NM)
+            self.assertAlmostEqual(float(got[1]), 0.0, delta=1e-12)
+
+    def test_all_states_sticks_have_twelve_rows_with_multiplicity(self):
+        choose_states(self.dialog, 2)
+        set_mode(self.dialog, False, 1)
+        rows = stick_rows(self.dialog, self.tmp)
+        by_state = {int(r[2]): r for r in rows[1:]}
+        self.assertEqual(sorted(by_state), list(range(1, 13)))
+        for state, _label, mult, _ev, _nm, _f_len, f_vel in H2CO_STATES:
+            with self.subTest(state=state):
+                self.assertEqual(by_state[state][3], str(mult))
+                self.assertEqual(by_state[state][4], self._label(state))
+                self.assertAlmostEqual(float(by_state[state][1]), f_vel, delta=FCHK_F)
+
+    def test_showing_the_triplets_leaves_the_absorption_curve_alone(self):
+        for gauge in (0, 1):
+            with self.subTest(gauge=gauge):
+                choose_states(self.dialog, 0)
+                set_mode(self.dialog, False, gauge)
+                singlets = curve_rows(self.dialog, self.tmp)
+                choose_states(self.dialog, 2)
+                set_mode(self.dialog, False, gauge)
+                self.assertEqual(curve_rows(self.dialog, self.tmp), singlets)
+
+    def test_report_of_every_state_names_each_one(self):
+        choose_states(self.dialog, 2)
+        text = report_text(self.dialog, self.tmp)
+        self.assertEqual(text.count("STATE "), 12)
+        for state, _label, mult, *_ in H2CO_STATES:
+            with self.subTest(state=state):
+                name = "Singlet (1)" if mult == 1 else "Triplet (3)"
+                line = f"  State  : {name}  {self._label(state)}".rstrip()
+                self.assertIn(f"STATE {state:>3}  ---", text)
+                block = text.split(f"STATE {state:>3}  ")[1].split("\n")[1]
+                self.assertEqual(block, line)
 
 
 class TestFormaldehydeLog(_Formaldehyde, unittest.TestCase):

@@ -319,6 +319,51 @@ class TestStickExport(unittest.TestCase):
         self.assertFalse(self.w.save_sticks_csv(os.path.join(blocker, "x.csv")))
 
 
+class TestZeroStrengthStates(unittest.TestCase):
+    """Spin-forbidden states (f = 0) get markers to click on, and CSV rows on request."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.tmp = self._tmp.name
+        self.addCleanup(self._tmp.cleanup)
+        self.data = [
+            {"energy_nm": 383.14, "osc": 0.0, "state": 1, "mult": 3, "label": ""},
+            {"energy_nm": 226.99, "osc": 0.0, "state": 3, "mult": 3, "label": "T"},
+        ]
+
+    def test_markers_are_drawn_where_nothing_has_intensity(self):
+        w = _widget(self.data)
+        w.broaden_in_energy = True
+        w.plot_spectrum()
+        self.assertEqual([t.get_text() for t in w.canvas.axes.texts], [])
+        low, high = sorted(w.canvas.axes.get_xlim())
+        self.assertLess(low, 226.99)
+        self.assertGreater(high, 383.14)
+
+    def test_without_markers_it_is_still_no_data(self):
+        w = _widget(self.data)
+        w.show_markers = False
+        w.plot_spectrum()
+        self.assertEqual([t.get_text() for t in w.canvas.axes.texts], ["No Data"])
+
+    def test_sticks_keep_zero_rows_and_extra_columns_on_request(self):
+        w = _widget(self.data)
+        w.keep_zero_sticks = True
+        w.extra_stick_columns = [("State", "state"), ("Label", "label")]
+        path = os.path.join(self.tmp, "sticks.csv")
+        self.assertTrue(w.save_sticks_csv(path))
+        with open(path, encoding="utf-8") as fh:
+            rows = fh.read().splitlines()
+        self.assertEqual(
+            rows,
+            [
+                "Wavelength (nm),Intensity,State,Label",
+                "226.99,0.0,3,T",
+                "383.14,0.0,1,",
+            ],
+        )
+
+
 class TestCurveCsvKeepsNegativeIntensity(unittest.TestCase):
     """A CD spectrum has negative bands; the export must not flatten them.
 

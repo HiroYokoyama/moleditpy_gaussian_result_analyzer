@@ -37,7 +37,7 @@ from .utils import (
 
 
 def spin_allowed_states(data):
-    """Excited states for the spectrum: a closed-shell run drops its triplets.
+    """Excited states the TD-DFT window shows first: a closed-shell run drops its triplets.
 
     Open-shell labels follow <S**2> and may name a contaminated state another
     multiplicity, so nothing is dropped there.
@@ -46,6 +46,15 @@ def spin_allowed_states(data):
     if (data.get("mult") or 1) != 1:
         return list(states)
     return [s for s in states if s.get("mult") in (1, None)]
+
+
+def tddft_window_states(data):
+    """(states shown by default, every printed state) for the TD-DFT window.
+
+    A closed-shell TD=Triplets job has no singlet, so it opens on its triplets.
+    """
+    every = list(data.get("tddft") or [])
+    return spin_allowed_states(data) or every, every
 
 
 def cell_property_json(lattice):
@@ -1401,7 +1410,7 @@ class GaussianResultAnalyzerDialog(QDialog):
     def show_tddft(self):
         """Open the TD-DFT dialog on the parsed excitation energies."""
         self.load_structure_3d()
-        excitations = spin_allowed_states(self.parser.data)
+        excitations, every = tddft_window_states(self.parser.data)
         if not excitations:
             QMessageBox.warning(
                 self, "No Analysis", "No TDDFT/TDA excitation energies found."
@@ -1411,7 +1420,7 @@ class GaussianResultAnalyzerDialog(QDialog):
         if getattr(self, "tddft_dlg", None) is not None and self.tddft_dlg is not None:
             self.tddft_dlg.close()
 
-        self.tddft_dlg = TDDFTDialog(self, excitations)
+        self.tddft_dlg = TDDFTDialog(self, excitations, every)
         self.tddft_dlg.show()
 
     def show_dipole(self):

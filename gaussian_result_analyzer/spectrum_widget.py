@@ -56,6 +56,10 @@ class SpectrumWidget(QWidget):
         self.invert_x = invert_x
         self.invert_y = invert_y
         self.normalization_mode = "height"  # 'height' or 'area'
+        #: (header, key) columns the stick CSV adds after X and Y.
+        self.extra_stick_columns = []
+        #: Whether the stick CSV lists points of zero intensity too.
+        self.keep_zero_sticks = False
         self.broaden_in_energy = False  # If True, broaden in cm-1
 
         self.x_range = None
@@ -270,8 +274,11 @@ class SpectrumWidget(QWidget):
         for item in self.data_list:
             x = item.get(self.x_key, 0.0)
             y = item.get(stick_key, 0.0)
-            if y is not None and abs(y) > 1e-12:
-                points.append((x, y))
+            if self.keep_zero_sticks and y is None:
+                y = 0.0
+            if y is not None and (self.keep_zero_sticks or abs(y) > 1e-12):
+                extra = [item.get(key) for _head, key in self.extra_stick_columns]
+                points.append((x, y, ["" if v is None else v for v in extra]))
 
         if not points:
             return False
@@ -285,9 +292,11 @@ class SpectrumWidget(QWidget):
                 # Header
                 x_head = self.x_unit if self.x_unit else "X"
                 y_head = stick_unit if stick_unit else "Y"
-                writer.writerow([x_head, y_head])
-                for x, y in points:
-                    writer.writerow([x, y])
+                writer.writerow(
+                    [x_head, y_head] + [head for head, _key in self.extra_stick_columns]
+                )
+                for x, y, extra in points:
+                    writer.writerow([x, y] + extra)
             return True
         except (OSError, IndexError, ValueError):
             return False
@@ -357,7 +366,16 @@ class SpectrumWidget(QWidget):
                 if y is not None and abs(y) > 1e-12:
                     stick_points.append((x, y))
 
-            if not gaussian_points and not stick_points:
+            # Points of zero intensity (dark or spin-forbidden states) still get
+            # markers to click on, so they set the range when nothing else does.
+            marker_points = []
+            if self.show_markers:
+                for item in self.data_list:
+                    x = item.get(self.x_key)
+                    if isinstance(x, (int, float)) and not isinstance(x, bool):
+                        marker_points.append((x, 0.0))
+
+            if not gaussian_points and not stick_points and not marker_points:
                 self.canvas.axes.text(
                     0.5,
                     0.5,
@@ -370,7 +388,7 @@ class SpectrumWidget(QWidget):
                 return
 
             # Use Gaussian points for X range if available, else Stick points
-            pts_for_range = gaussian_points if gaussian_points else stick_points
+            pts_for_range = gaussian_points or stick_points or marker_points
 
             xs = [p[0] for p in pts_for_range]
             # ys not needed here for range

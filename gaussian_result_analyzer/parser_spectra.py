@@ -106,6 +106,10 @@ class _SpectraParsingMixin:
                 self._column(current, "ir", stripped)
             elif stripped.startswith("Raman Activ --"):
                 self._column(current, "raman", stripped)
+            elif stripped.startswith("Depolar (P) --"):
+                self._column(current, "depolar_p", stripped)
+            elif stripped.startswith("Depolar (U) --"):
+                self._column(current, "depolar_u", stripped)
             elif stripped.startswith("Atom  AN") and current:
                 i = self._read_mode_vectors(i + 1, current, n_atoms)
                 continue

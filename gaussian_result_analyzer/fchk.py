@@ -59,6 +59,7 @@ _WANTED = {
     "Number of Normal Modes",
     "Vib-E2",
     "Vib-Modes",
+    "Polarizability Derivatives",
     "Optimization Num results per geometry",
     "Optimization Num geometry variables",
     "Optimization Number of geometries",
@@ -403,7 +404,7 @@ def normal_modes(sections, n_atoms):
         return []
     if len(modes) != n_modes * 3 * n_atoms or len(e2) < 5 * n_modes:
         raise ValueError("The normal modes do not match the number of atoms.")
-    return [
+    entries = [
         {
             "freq": e2[k],
             "reduced_mass": e2[n_modes + k],
@@ -414,6 +415,12 @@ def normal_modes(sections, n_atoms):
         }
         for k in range(n_modes)
     ]
+    # Rows 6 and 7 are zeros unless Raman was computed, which stores these.
+    if "Polarizability Derivatives" in sections and len(e2) >= 7 * n_modes:
+        for k, entry in enumerate(entries):
+            entry["depolar_p"] = e2[5 * n_modes + k]
+            entry["depolar_u"] = e2[6 * n_modes + k]
+    return entries
 
 
 def gradients(sections, atoms):

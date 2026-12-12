@@ -8,6 +8,9 @@
 * The MO table converts Hartree to eV with CODATA.
 * The orbital energy diagram identifies a level by its orbital number, so a
   partial MO table (Pop=Regular prints from HOMO-4) opens the right cube.
+* Every MO number shown, and every cube file name, is Gaussian's (from 1); a
+  cube named from 0 by 1.8.0 or earlier is not taken for the orbital its name
+  now means.
 """
 
 import os
@@ -31,8 +34,9 @@ except ImportError:
 M = gui_harness.load_isolated("mo_analysis")
 E = gui_harness.load_isolated("energy_diag")
 
-# The checkpoint's own bohr; the plugin's 0.529177249 rescales the molecule by 7e-8.
-_FCHK_BOHR = 0.52917721067
+# fchk.py and the MO dialog share this Bohr (utils.BOHR_TO_ANGSTROM, mo_engine's
+# value), so dividing by it gives back the checkpoint's own coordinates.
+_FCHK_BOHR = 0.529177249
 
 
 def _engine(shells):
@@ -234,14 +238,15 @@ class TestDiagramOfAPartialTable(_DialogCase):
         dlg = self._dialog(_partial_table())
         cubes = os.path.join(self.tmp, "job_cubes")
         os.makedirs(cubes)
-        for number in (4, 8):
+        # Ids 4 and 8 are Gaussian's MOs 5 and 9.
+        for number in (5, 9):
             with open(os.path.join(cubes, f"job_MO_{number}.cube"), "w") as fh:
                 fh.write("cube")
         diagram = self._diagram(dlg)
         homo = next(z for z in diagram.hit_zones if z[2] == "HOMO")
         with patch.object(dlg, "show_cube") as show:
             diagram.try_load_cube(homo[1], homo[2], homo[3])
-        show.assert_called_once_with(os.path.join(cubes, "job_MO_8.cube"))
+        show.assert_called_once_with(os.path.join(cubes, "job_MO_9.cube"))
 
     def test_generating_from_the_diagram_picks_that_orbital(self):
         dlg = self._dialog(_partial_table())
@@ -250,6 +255,130 @@ class TestDiagramOfAPartialTable(_DialogCase):
         visualize.assert_called_once()
         current = dlg.tree.currentItem()
         self.assertEqual(current.data(0, M.Qt.ItemDataRole.UserRole), "8_restricted")
+
+
+def _cube(path, number, spin="restricted"):
+    """A cube whose comment names orbital *number*, as CalcWorker writes it."""
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as fh:
+        fh.write(f"Gaussian Analyzer Cube File: MO {number}_{spin}\n")
+    return path
+
+
+class TestOrbitalNumbersAreGaussians(_DialogCase):
+    """Ids 4-13 of _partial_table are Gaussian's MOs 5-14; HOMO is id 8, MO 9."""
+
+    def _row(self, dlg, text):
+        tree = dlg.tree
+        for i in range(tree.topLevelItemCount()):
+            if tree.topLevelItem(i).text(0) == text:
+                return tree.topLevelItem(i)
+        raise AssertionError(f"no row {text}")
+
+    def test_the_tree_shows_gaussians_numbers(self):
+        dlg = self._dialog(_partial_table())
+        homo = self._row(dlg, "9")
+        self.assertEqual(homo.text(1), "HOMO")
+        self.assertEqual(homo.data(0, M.Qt.ItemDataRole.UserRole), "8_restricted")
+        texts = {
+            dlg.tree.topLevelItem(i).text(0)
+            for i in range(dlg.tree.topLevelItemCount())
+        }
+        self.assertEqual(texts, {str(n) for n in range(5, 15)})
+
+    def test_unrestricted_rows_keep_their_spin_tags(self):
+        mos = {
+            f"{i}_{spin}": {"id": i, "energy": -0.5 + i, "occ": occ, "spin": spin}
+            for spin, occs in (("alpha", (1.0, 0.0)), ("beta", (0.0, 0.0)))
+            for i, occ in enumerate(occs)
+        }
+        dlg = self._dialog(mos)
+        self.assertEqual(self._row(dlg, "1 (a)").text(1), "HOMO")
+        self.assertEqual(
+            self._row(dlg, "2 (b)").data(0, M.Qt.ItemDataRole.UserRole), "1_beta"
+        )
+
+    def test_the_cube_is_named_with_gaussians_number(self):
+        dlg = self._dialog(_partial_table())
+        path = dlg.get_cube_path(self._row(dlg, "9").text(0))
+        self.assertEqual(os.path.basename(path), "job_MO_9.cube")
+
+    def test_a_cube_with_its_own_number_is_reused(self):
+        dlg = self._dialog(_partial_table())
+        path = _cube(os.path.join(self.tmp, "job_cubes", "job_MO_9.cube"), 9)
+        self.assertEqual(dlg.cached_cube_path("9"), path)
+        with patch.object(dlg, "show_cube") as show:
+            dlg.on_item_changed(self._row(dlg, "9"), None)
+        show.assert_called_once_with(path)
+
+    def test_a_cube_named_from_0_is_not_shown_for_the_row(self):
+        # 1.8.0 wrote id 9 (Gaussian's MO 10, comment "MO 10") as job_MO_9.cube.
+        _cube(os.path.join(self.tmp, "job_cubes", "job_MO_9.cube"), 10)
+        dlg = self._dialog(_partial_table())
+        self.assertIsNone(dlg.cached_cube_path("9"))
+        self.assertEqual(self._row(dlg, "9").backgrounds, {})
+        with patch.object(dlg, "show_cube") as show:
+            dlg.on_item_changed(self._row(dlg, "9"), None)
+        show.assert_not_called()
+        self.assertIn("another orbital", dlg.describe_cached_cube(self._row(dlg, "9")))
+
+    def test_a_cube_named_from_0_is_regenerated_in_place(self):
+        dlg = self._dialog(_partial_table())
+        dlg.parent_dlg.parser.data.update({"atoms": ["H"], "coords": [(0.0, 0.0, 0.0)]})
+        stale = _cube(os.path.join(self.tmp, "job_cubes", "job_MO_9.cube"), 10)
+        engine = MagicMock()
+        engine.n_basis = 1
+        for name, value in (
+            ("connect_queued", MagicMock()),
+            ("_RUNNING_WORKERS", set()),
+        ):
+            patcher = patch.object(M, name, value)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+        with patch.object(dlg, "get_engine", return_value=engine):
+            with patch.object(M, "CalcWorker") as worker:
+                with patch.object(dlg, "show_cube") as show:
+                    dlg._generate_single_mo("8_restricted")
+        show.assert_not_called()
+        worker.assert_called_once()
+        self.assertEqual(worker.call_args.args[1], "8_restricted")
+        self.assertEqual(worker.call_args.args[-1], stale)
+
+    def test_a_missing_orbital_is_reported_by_gaussians_number(self):
+        dlg = self._dialog(_partial_table())
+        with patch.object(M.QMessageBox, "warning") as warn:
+            dlg.generate_specific_orbital(40, "LUMO+31")
+        self.assertIn("MO 41", warn.call_args.args[2])
+
+
+class TestDiagramNumbersAreGaussians(_DialogCase):
+    _diagram = TestDiagramOfAPartialTable._diagram
+
+    def test_the_tooltip_shows_gaussians_number(self):
+        diagram = self._diagram(self._dialog(_partial_table()))
+        homo = next(z for z in diagram.hit_zones if z[2] == "HOMO")
+        event = MagicMock()
+        event.position.return_value.toPoint.return_value = "inside"
+        homo[0].contains = lambda point: point == "inside"
+        diagram.hit_zones = [homo]
+        diagram.dragging = False
+        with patch.object(E.QToolTip, "showText") as tip:
+            diagram.mouseMoveEvent(event)
+        self.assertEqual(tip.call_args.args[1], "MO 9\nHOMO")
+
+    def test_a_cube_named_from_0_is_skipped(self):
+        dlg = self._dialog(_partial_table())
+        cubes = os.path.join(self.tmp, "job_cubes")
+        # 1.8.0's job_MO_9.cube is Gaussian's MO 10; the HOMO is MO 9.
+        _cube(os.path.join(cubes, "job_MO_9.cube"), 10)
+        diagram = self._diagram(dlg)
+        homo = next(z for z in diagram.hit_zones if z[2] == "HOMO")
+        no = E.QMessageBox.StandardButton.No
+        with patch.object(E.QMessageBox, "question", return_value=no) as ask:
+            with patch.object(dlg, "show_cube") as show:
+                diagram.try_load_cube(homo[1], homo[2], homo[3])
+        show.assert_not_called()
+        self.assertIn("HOMO (MO 9)", ask.call_args.args[2])
 
 
 if __name__ == "__main__":

@@ -4,8 +4,10 @@ import logging
 import numpy as np
 import pyvista as pv
 
-# --- Constants ---
-BOHR_TO_ANG = 0.529177249
+try:
+    from .utils import BOHR_TO_ANGSTROM as BOHR_TO_ANG
+except ImportError:  # module loaded flat (test harness)
+    from utils import BOHR_TO_ANGSTROM as BOHR_TO_ANG
 
 
 class CubeVisualizer:

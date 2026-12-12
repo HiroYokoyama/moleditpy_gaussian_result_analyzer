@@ -158,7 +158,9 @@ other test modules stub out.
 
 Match what `parser.py` actually produces, or tests pass against fiction:
 
-- MO dicts are keyed `"0_alpha"` but carry a numeric `"id"`.
+- MO dicts are keyed `"0_alpha"` but carry a numeric `"id"`, both from 0. What the
+  user sees (tree rows, cube names `<job>_MO_<id+1>.cube`, TD-DFT transitions) is
+  Gaussian's number, `id + 1`.
 - Convergence entries store the raw Gaussian verdict string (`"YES"`/`"NO"`), not a
   bool.
 - Convergence entries are keyed by Gaussian's row names (`"Maximum Force"`,

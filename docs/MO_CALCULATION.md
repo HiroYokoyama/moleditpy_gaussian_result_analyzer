@@ -165,9 +165,30 @@ a long time and neither was visually obvious.
 
 ## Orbital numbers
 
-An MO dict's `id` is the column number Gaussian prints above it, minus one.
+An MO dict's `id` is the column number Gaussian prints above it, minus one, and
+its key is `"<id>_<spin>"`. That stays the internal numbering. Everything the
+user sees carries Gaussian's own number, `id + 1` (`utils.mo_number`), as the
+log, `cubegen` and the checkpoint do: the MO tree and its CSV export, the
+comparison window, the energy diagram's tooltip and prompts, status and error
+messages, TD-DFT transitions (`8 -> 9`, as printed), and cube files, named
+`<job>_MO_<n>.cube` (`<job>_MO_<n>_a.cube` / `_b` for unrestricted runs) in
+`<job>_cubes`. `CalcWorker` has always written the 1-based number into the
+cube's first comment line (`MO 93_restricted`).
+
+Up to 1.8.0 the tree showed the `id`, so the row "93" was Gaussian's MO 94,
+the cube of Gaussian's MO 93 was written as `..._MO_92.cube` under a comment
+reading 93, and TD-DFT transitions were shifted down by one to match. The
+picture for each row was the orbital its key named; only the numbers were off.
+A cube left over from those versions is still named from 0, so the file now
+named for orbital 93 may hold orbital 94. Before a cached cube is reused (the
+tree's green rows, auto-load on selection, the context menu, the comparison
+window and the energy diagram), `utils.cube_holds_other_orbital` reads its
+comment line; a cube that names another orbital or spin is ignored and
+regenerated in place. A cube with no such comment, from another program, is
+used as before.
+
 `Pop=Regular` prints only the five highest occupied and five lowest virtual
-orbitals, so such a table starts above orbital 0. The energy diagram therefore
+orbitals, so such a table starts above orbital 1. The energy diagram therefore
 passes each level's `id`, not its position in the list, to
 `generate_specific_orbital` and to the cube-file lookup; before 1.8.0 a click
 on HOMO in such a table could load the HOMO-4 cube. An orbital energy below
@@ -180,8 +201,20 @@ HOMO and LUMO by `id` rather than by energy.
 `CalcWorker` builds a padded bounding box around the molecule, evaluates the
 MO on it, and writes a Gaussian cube. Cube geometry is in **Bohr**; the
 molecule is stored in Angstrom, so the engine converts on the way in
-(`mo_analysis.get_engine`) and `vis.py` converts back on the way out. A
-negative voxel count on the `NX` line means the grid is already in Angstrom —
+(`mo_analysis.get_engine`) and `vis.py` converts back on the way out.
+
+Every conversion uses one constant, `utils.BOHR_TO_ANGSTROM = 0.529177249`,
+the value `mo_engine.py` (shared with the ORCA, GAMESS and Molden plugins)
+converts with: `fchk.py` from the checkpoint's Bohr to Angstrom, `get_engine`
+back to Bohr for the shell centres, and `vis.py` for cubes. A checkpoint's
+coordinates therefore reach the engine as the file stores them, to one
+rounding. Up to 1.8.0 `fchk.py` used CODATA 2014's 0.52917721067 while the
+dialog converted back with 0.529177249, which scaled a checkpoint-only
+molecule by 7e-8 and left `C^T S C` through the dialog's engine at 1.0e-6
+instead of the 5.1e-8 the checkpoint's nine digits allow
+(`tests/test_mo_reference_gaussian.py`).
+
+A negative voxel count on the `NX` line means the grid is already in Angstrom —
 `vis._build_grid` honours that flag rather than converting unconditionally.
 
 Cube values are written Z-fastest (C order); PyVista's `StructuredGrid`

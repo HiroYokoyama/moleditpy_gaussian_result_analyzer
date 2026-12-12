@@ -7,7 +7,8 @@ results, so a log beside it still adds those. Lengths in the file are in bohr.
 
 import re
 
-BOHR_TO_ANGSTROM = 0.52917721067
+from .utils import BOHR_TO_ANGSTROM
+
 AU_TO_DEBYE = 2.541746473
 HARTREE_TO_EV = 27.211386245988
 HARTREE_TO_CM = 219474.6313632

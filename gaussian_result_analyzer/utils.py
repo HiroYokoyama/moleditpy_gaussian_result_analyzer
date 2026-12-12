@@ -3,8 +3,16 @@
 import json
 import logging
 import os
+import re
 import stat
 import time
+
+#: Bohr in Angstrom, the value mo_engine converts with; every module uses this
+#: one so a checkpoint's Bohr comes back unchanged at the engine.
+BOHR_TO_ANGSTROM = 0.529177249
+
+# Line 1 of a cube CalcWorker writes: "... Cube File: MO 93_alpha".
+_CUBE_ORBITAL = re.compile(r"\bMO (\d+)(?:_([A-Za-z]+))?\s*$")
 
 # Known dummy / pseudo-atom labels used in Gaussian and other QC output files.
 _DUMMY_SYMBOLS: frozenset[str] = frozenset(
@@ -261,4 +269,42 @@ def notify(owner, message, timeout=3000):
         except (AttributeError, TypeError, RuntimeError) as exc:
             logging.warning("Status message rejected by host: %s", exc)
     logging.info("%s", message)
+    return False
+
+
+def mo_number(orbital_id):
+    """Gaussian's 1-based orbital number, as text, for an MO dict's 0-based id."""
+    try:
+        return str(int(orbital_id) + 1)
+    except (TypeError, ValueError):
+        return str(orbital_id)
+
+
+def cube_orbital(path):
+    """(number, spin) that a cube's first comment line names, or None if it names none."""
+    with open(path, "r", encoding="utf-8", errors="replace") as fh:
+        match = _CUBE_ORBITAL.search(fh.readline())
+    if not match:
+        return None
+    return int(match.group(1)), (match.group(2) or "").lower() or None
+
+
+def cube_holds_other_orbital(path, number, spin=None):
+    """Whether a cube's comment names an orbital other than Gaussian's *number*.
+
+    Up to 1.8.0 cubes were named from 0, so the file now named for orbital 93
+    may hold orbital 94; its comment line has always carried the 1-based number.
+    """
+    try:
+        found = cube_orbital(path)
+    except OSError as e:
+        logging.warning("MO: reading the orbital number of cube %s failed: %s", path, e)
+        return False
+    if found is None:
+        return False
+    found_number, found_spin = found
+    if found_number != int(number):
+        return True
+    if spin in ("alpha", "beta") or found_spin in ("alpha", "beta"):
+        return found_spin != spin
     return False

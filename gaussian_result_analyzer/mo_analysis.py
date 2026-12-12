@@ -4,6 +4,7 @@ from ._qt_callbacks import connect_queued
 
 import csv
 import os
+import re
 import tempfile
 import numpy as np
 from PySide6.QtWidgets import (
@@ -33,7 +34,13 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QBrush
-from .utils import get_default_export_path, notify
+from .utils import (
+    BOHR_TO_ANGSTROM,
+    cube_holds_other_orbital,
+    get_default_export_path,
+    mo_number,
+    notify,
+)
 from .settings import load_section, save_section
 import logging
 
@@ -153,6 +160,30 @@ class MODialog(QDialog):
             # User requested prefix: benzene-ene_MO_... (Using filename base)
             return os.path.join(out_dir, f"{filename_base}_MO_{safe_id}.cube")
         return None
+
+    @staticmethod
+    def _stale_cube(path, display_id):
+        """Whether the cube at *path* holds another orbital than the row *display_id*."""
+        match = re.match(r"\s*(\d+)\s*(?:\((a|b)\))?", str(display_id))
+        if not match:
+            return False
+        spin = {"a": "alpha", "b": "beta"}.get(match.group(2))
+        if cube_holds_other_orbital(path, int(match.group(1)), spin):
+            logging.info(
+                "MO: cube %s holds another orbital than MO %s (named from 0 "
+                "before 1.8.1); it will be regenerated",
+                path,
+                display_id,
+            )
+            return True
+        return False
+
+    def cached_cube_path(self, display_id):
+        """The cube file already written for the row *display_id*, or None."""
+        path = self.get_cube_path(display_id)
+        if not path or not os.path.exists(path) or self._stale_cube(path, display_id):
+            return None
+        return path
 
     def setup_ui(self):
         """Build the orbital tree, visualization controls and action buttons."""
@@ -459,7 +490,8 @@ class MODialog(QDialog):
             if spin in spin_homo_idx:
                 h = spin_homo_idx[spin]
 
-            display_id = str(mo_idx_val)
+            # Gaussian, cubegen and the log number orbitals from 1.
+            display_id = mo_number(mo_idx_val)
 
             label_id = display_id
             if spin == "alpha":
@@ -498,8 +530,7 @@ class MODialog(QDialog):
             bg_color = None
             try:
                 # Use label_id as the display_id to match logic in visualize_current_mo
-                path = self.get_cube_path(label_id)
-                if path and os.path.exists(path):
+                if self.cached_cube_path(label_id):
                     bg_color = QColor(240, 255, 240)  # Light Green
             # Qt slot: a slot must never crash the app (CONTRIBUTING.md 4B)
             except Exception as e:  # pylint: disable=broad-exception-caught
@@ -570,8 +601,8 @@ class MODialog(QDialog):
             display_id = current.text(0)
             # Need to clean display_id to match file system (e.g. "17 (a)" -> "17_a")
             # Use self.get_cube_path which handles this
-            path = self.get_cube_path(display_id)
-            if path and os.path.exists(path):
+            path = self.cached_cube_path(display_id)
+            if path:
                 self.show_cube(path)
         # Qt slot: a slot must never crash the app (CONTRIBUTING.md 4B)
         except Exception as e:  # pylint: disable=broad-exception-caught
@@ -643,13 +674,14 @@ class MODialog(QDialog):
             # Convert lists to numpy arrays for the engine AND map keys
             # IMPORTANT: Engine expects Bohr for centers (matching internal grid)
             # Parser provides Angstroms.
-            BOHR_TO_ANG = 0.529177249
-
+            # The same constant fchk.py and mo_engine use, so a checkpoint's
+            # Bohr comes back unchanged: 0.52917721067 against 0.529177249
+            # scaled the molecule by 7e-8, enough to move C^T S C to 1e-6.
             clean_shells = []
             for s in shells:
                 center_ang = np.array(s.get("origin", s.get("center", [0, 0, 0])))
                 # Convert Angstrom -> Bohr
-                center_bohr = center_ang / BOHR_TO_ANG
+                center_bohr = center_ang / BOHR_TO_ANGSTROM
 
                 d = {
                     "type": s.get("l", s.get("type", 0)),
@@ -681,6 +713,10 @@ class MODialog(QDialog):
         path = self.get_cube_path(item.text(0))
         if not path or not os.path.exists(path):
             return "Not generated yet"
+        if self._stale_cube(path, item.text(0)):
+            return (
+                "Cube on disk is another orbital (numbered from 0); will be regenerated"
+            )
         if read_generation_settings is None:
             return "Cube on disk"
 
@@ -699,11 +735,7 @@ class MODialog(QDialog):
         if not selected:
             return
 
-        cached = [
-            item
-            for item in selected
-            if (path := self.get_cube_path(item.text(0))) and os.path.exists(path)
-        ]
+        cached = [item for item in selected if self.cached_cube_path(item.text(0))]
 
         menu = QMenu(self.tree)
         info = menu.addAction(self.describe_cached_cube(selected[0]))
@@ -884,7 +916,7 @@ class MODialog(QDialog):
 
         if display_id is None:
             # Fallback if item not found (shouldn't happen if key is from selected item)
-            display_id = str(mo_data.get("id", key))
+            display_id = mo_number(mo_data.get("id", key))
             spin = mo_data.get("spin", "")
             if spin == "alpha":
                 display_id += " (a)"
@@ -978,7 +1010,11 @@ class MODialog(QDialog):
         if not getattr(self, "generation_silent", False):
             self.last_cube_path = out_path
 
-        if os.path.exists(out_path) and not getattr(self, "generation_force", False):
+        if (
+            os.path.exists(out_path)
+            and not getattr(self, "generation_force", False)
+            and not self._stale_cube(out_path, display_id)
+        ):
             self._display_cube(out_path)
             # Highlight
             it = QTreeWidgetItemIterator(self.tree)
@@ -1595,5 +1631,7 @@ class MODialog(QDialog):
                 it += 1
         else:
             QMessageBox.warning(
-                self, "Error", f"Could not find MO for Index {index} ({target_spin})"
+                self,
+                "Error",
+                f"Could not find MO {mo_number(index)} ({target_spin})",
             )

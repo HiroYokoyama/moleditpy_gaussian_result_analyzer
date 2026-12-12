@@ -73,7 +73,7 @@ def _build_engine(parser):
     return E.BasisSetEngine(shells)
 
 
-class TestGaussianReferenceExtended(unittest.TestCase):
+class TestGaussianReferenceHighL(unittest.TestCase):
     """Verify SP, mixed spherical/Cartesian, h (l=5), and i (l=6) against cubegen."""
 
     def test_fchk_matches_all_reference_cubes(self):

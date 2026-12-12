@@ -1,0 +1,12 @@
+%nprocshared=8
+%mem=12000MB
+%chk=g16_h2o_ccpv6z_cart.chk
+#P RHF/cc-pV6Z 6D 10F SCF=Tight Pop=Full GFInput IOp(6/7=3)
+
+g16_h2o_ccpv6z_cart: RHF/cc-pV6Z 6D 10F
+
+0 1
+O    0.0000000000   0.0000000000   0.0000000000
+H    0.7569503273   0.0000000000   0.5858822766
+H   -0.7569503273   0.0000000000   0.5858822766
+

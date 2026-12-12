@@ -198,6 +198,10 @@ class _ElectronicParsingMixin:
                 text = tail[k : k + 10].strip()
                 if _is_number(text):
                     values[spin].append(float(text))
+                elif text and set(text) == {"*"}:
+                    # Below -999.99999 Eh; kept at 0, as in the MO table, so the
+                    # orbitals after it keep their numbers.
+                    values[spin].append(0.0)
         out = []
         names = ["alpha", "beta"] if values["beta"] else ["restricted"]
         for name in names:

@@ -140,7 +140,11 @@ def _optimisation_converged(data):
 
 
 def _frontier(orbitals):
-    """HOMO and LUMO energies in Eh, alpha or restricted, or None."""
+    """HOMO and LUMO energies in Eh, alpha or restricted, or None.
+
+    Chosen by orbital number, not energy: a core energy below -999.99999 Eh
+    overflows its printed field and is stored as 0.
+    """
     homo = lumo = None
     for orb in orbitals or []:
         if orb.get("spin", "restricted") not in ("restricted", "alpha"):
@@ -148,11 +152,13 @@ def _frontier(orbitals):
         energy = orb.get("energy_eh", orb.get("energy"))
         if energy is None:
             continue
+        index = orb.get("index", 0)
         if orb.get("occupation", orb.get("occ", 0)) > 0:
-            homo = energy if homo is None else max(homo, energy)
-        else:
-            lumo = energy if lumo is None else min(lumo, energy)
-    return homo, lumo
+            if homo is None or index > homo[0]:
+                homo = (index, energy)
+        elif lumo is None or index < lumo[0]:
+            lumo = (index, energy)
+    return (homo[1] if homo else None), (lumo[1] if lumo else None)
 
 
 def summary_lines(path, data):
@@ -195,7 +201,11 @@ def summary_lines(path, data):
             "Steps:       "
             + ", ".join(f"{n} {kind}" for kind, n in sorted(kinds.items()))
         )
-        if kinds.get("opt_cycle") and not data.get("is_scan"):
+        if (
+            kinds.get("opt_cycle")
+            and not data.get("is_scan")
+            and data.get("termination_status") != "Formatted checkpoint"
+        ):
             state = "converged" if _optimisation_converged(data) else "not converged"
             lines.append(f"Optimised:   {state}")
     all_freqs = [m.get("freq", 0.0) for m in data.get("frequencies") or []]

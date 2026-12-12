@@ -481,7 +481,7 @@ class BondAnalysisDialog(QDialog):
             for h in hybrids:
                 weight = f"  weight {h['weight_pct']:.2f}%" if "weight_pct" in h else ""
                 lines.append(
-                    f"  {h['atom_sym']} {h['atom_idx']}:"
+                    f"  {h['atom_sym']} {h['atom_idx'] + 1}:"
                     f"  s {h['s_pct']:.2f}%,  p {h['p_pct']:.2f}%,"
                     f"  d {h['d_pct']:.2f}%   [{h['label']}]{weight}"
                 )
@@ -490,7 +490,9 @@ class BondAnalysisDialog(QDialog):
                 lines.append("Raw (from Gaussian output):")
                 for h in hybrids:
                     if h.get("raw"):
-                        lines.append(f"  {h['atom_sym']} {h['atom_idx']}:  {h['raw']}")
+                        lines.append(
+                            f"  {h['atom_sym']} {h['atom_idx'] + 1}:  {h['raw']}"
+                        )
         QMessageBox.information(self, f"NBO #{o['index']} detail", "\n".join(lines))
 
     def reject(self):

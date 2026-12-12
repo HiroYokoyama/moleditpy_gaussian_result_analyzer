@@ -36,6 +36,22 @@ try:
 except ImportError:
     HAS_MATPLOTLIB = False
 
+#: Gaussian's own names for the rows of its "Converged?" table.
+_GAUSSIAN_CONV_KEYS = {
+    "rms gradient": "RMS Force",
+    "max gradient": "Maximum Force",
+    "rms step": "RMS Displacement",
+    "max step": "Maximum Displacement",
+}
+
+
+def conv_entry(conv, key):
+    """One convergence row by its generic key, or under Gaussian's own name."""
+    val = conv.get(key)
+    if val is None and key in _GAUSSIAN_CONV_KEYS:
+        val = conv.get(_GAUSSIAN_CONV_KEYS[key])
+    return val
+
 
 class ConvergenceGraphDialog(QDialog):
     """Dialog plotting optimization convergence metrics against their thresholds."""
@@ -114,7 +130,7 @@ class ConvergenceGraphDialog(QDialog):
                 continue
             row = {"Step": i + 1}
             for k, label in display_keys.items():
-                val_obj = conv.get(k)
+                val_obj = conv_entry(conv, k)
                 if val_obj and isinstance(val_obj, dict):
                     row[f"{label} Value"] = safe_float(val_obj.get("value", ""))
                     tol = val_obj.get("tolerance") or val_obj.get("target", "")
@@ -176,7 +192,7 @@ class ConvergenceGraphDialog(QDialog):
                 continue
             steps.append(i + 1)
             for k in display_keys.keys():
-                val_obj = conv.get(k)
+                val_obj = conv_entry(conv, k)
                 if val_obj and isinstance(val_obj, dict):
                     val = safe_float(val_obj.get("value", np.nan))
                     if k == "energy change":

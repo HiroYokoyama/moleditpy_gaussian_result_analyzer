@@ -16,10 +16,23 @@ except ImportError as e:
 
 from matplotlib.ticker import MaxNLocator
 
+from .nmr_merge import usable_merge_groups
 from .utils import notify
 
 # Lines broadcast against the grid at once: bounds memory and cancel latency
 _LINE_CHUNK = 256
+# Grid cells broadcast at once (lines x points), about 32 MB of float64
+_CHUNK_CELLS = 1 << 22
+# Simulation grid: at least this many points per linewidth, within these bounds
+_POINTS_PER_WIDTH = 10
+_MIN_GRID_POINTS = 8192
+_MAX_GRID_POINTS = 1 << 18
+
+
+def simulation_grid_points(span_hz, width_hz):
+    """Grid size that samples every Lorentzian finely enough to keep its height."""
+    wanted = int(np.ceil(span_hz * _POINTS_PER_WIDTH / width_hz))
+    return min(max(_MIN_GRID_POINTS, wanted), _MAX_GRID_POINTS)
 
 
 def _simulate_lineshape(specs, x_grid, width_hz, cancel):
@@ -31,17 +44,18 @@ def _simulate_lineshape(specs, x_grid, width_hz, cancel):
     y = np.zeros_like(x_grid)
     hw2 = (0.5 * width_hz) ** 2
     scale = 0.5 / width_hz
+    chunk = max(1, min(_LINE_CHUNK, _CHUNK_CELLS // max(1, len(x_grid))))
     for centre, intensity, couplings in specs:
         if cancel.is_set():
             return None
         peaks = np.asarray(
             first_order_multiplet((centre, intensity), couplings), dtype=float
         )
-        for i in range(0, len(peaks), _LINE_CHUNK):
+        for i in range(0, len(peaks), chunk):
             if cancel.is_set():
                 return None
-            v0 = peaks[i : i + _LINE_CHUNK, 0][:, None]
-            amp = peaks[i : i + _LINE_CHUNK, 1][:, None]
+            v0 = peaks[i : i + chunk, 0][:, None]
+            amp = peaks[i : i + chunk, 1][:, None]
             y += (scale * amp * hw2 / (hw2 + (x_grid - v0) ** 2)).sum(axis=0)
     return y
 
@@ -242,7 +256,7 @@ class _NMRPlotMixin:
         processed_indices = set()
 
         # 1. Merged groups
-        for group in self.merged_peaks:
+        for group in usable_merge_groups(self.merged_peaks, self.data):
             indices = group["indices"]
             # Include the group only if one of its atoms is on screen
             if any(idx in displayed_indices for idx in indices):
@@ -610,7 +624,6 @@ class _NMRPlotMixin:
             ratio = abs(self.GAMMA[element_only]) / self.GAMMA["H"]
 
         spectrometer_freq = base_freq_mhz * ratio
-        points = 8192
         width_hz = (
             max(0.1, self.spin_real_width.value())
             if getattr(self, "spin_real_width", None) is not None
@@ -618,8 +631,9 @@ class _NMRPlotMixin:
         )
 
         # --- J-coupling and multiplet construction ---
+        groups = usable_merge_groups(self.merged_peaks, self.data)
         atom_to_group_size = {
-            idx: len(g["indices"]) for g in self.merged_peaks for idx in g["indices"]
+            idx: len(g["indices"]) for g in groups for idx in g["indices"]
         }
         all_multiplets = []
 
@@ -664,7 +678,7 @@ class _NMRPlotMixin:
                                     pid = next(
                                         (
                                             min(g["indices"])
-                                            for g in self.merged_peaks
+                                            for g in groups
                                             if other in g["indices"]
                                         ),
                                         other,
@@ -712,6 +726,7 @@ class _NMRPlotMixin:
         l_low_sim = l_low - span * 0.1
         l_high_sim = l_high + span * 0.1
 
+        points = simulation_grid_points(l_high_sim - l_low_sim, width_hz)
         x_hz_grid = np.linspace(l_low_sim, l_high_sim, points)
         y_total = np.zeros_like(x_hz_grid)
         gamma = width_hz / 2.0

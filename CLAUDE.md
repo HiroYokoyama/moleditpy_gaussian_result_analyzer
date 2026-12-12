@@ -161,6 +161,9 @@ Match what `parser.py` actually produces, or tests pass against fiction:
 - MO dicts are keyed `"0_alpha"` but carry a numeric `"id"`.
 - Convergence entries store the raw Gaussian verdict string (`"YES"`/`"NO"`), not a
   bool.
+- Convergence entries are keyed by Gaussian's row names (`"Maximum Force"`,
+  `"RMS Displacement"`, …), and each `scan_steps` entry holds the table printed
+  after its own `Step number` line, not the previous step's.
 - `spin_s2` is a dict (`actual`/`ideal`/`contamination`), not a float.
 - NBO hybrids are dicts with `atom_sym`, `atom_idx`, `s_pct`, `p_pct`, `d_pct`,
   `label`.

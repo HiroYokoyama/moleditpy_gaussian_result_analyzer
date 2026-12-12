@@ -23,6 +23,9 @@ from PySide6.QtGui import QPainter, QPen, QColor, QFont, QAction
 #: CODATA 2018 Hartree energy in eV.
 HARTREE_TO_EV = 27.211386245988
 
+#: Occupation above which a level counts as occupied, as in the MO table.
+OCC_THRESHOLD = 0.1
+
 
 def calculate_arrow_shifts(items, val_to_y, threshold=15, distance=20):
     """Compute horizontal offsets so overlapping levels' electron arrows fan out."""
@@ -151,6 +154,14 @@ class EnergyDiagramDialog(QDialog):
             self.energies_b = []
             self.occ_b = []
 
+        ids = self.data.get("ids")
+        if self.is_uhf and ids and len(ids) == 2 and isinstance(ids[0], list):
+            ids_a, ids_b = ids
+        else:
+            ids_a, ids_b = ids, None
+        self.ids_a = self._orbital_ids(ids_a, self.energies_a)
+        self.ids_b = self._orbital_ids(ids_b, self.energies_b)
+
         all_e = self.energies_a + self.energies_b
 
         if not all_e:
@@ -162,15 +173,27 @@ class EnergyDiagramDialog(QDialog):
             self.full_max = max(all_e)
 
             # Find HOMO/LUMO for default center
-            occupied = [e for i, e in enumerate(self.energies_a) if self.occ_a[i] > 0]
-            virtual = [e for i, e in enumerate(self.energies_a) if self.occ_a[i] == 0]
+            occupied = [
+                e
+                for i, e in enumerate(self.energies_a)
+                if self.occ_a[i] > OCC_THRESHOLD
+            ]
+            virtual = [
+                e
+                for i, e in enumerate(self.energies_a)
+                if self.occ_a[i] <= OCC_THRESHOLD
+            ]
 
             if self.is_uhf:
                 occupied += [
-                    e for i, e in enumerate(self.energies_b) if self.occ_b[i] > 0
+                    e
+                    for i, e in enumerate(self.energies_b)
+                    if self.occ_b[i] > OCC_THRESHOLD
                 ]
                 virtual += [
-                    e for i, e in enumerate(self.energies_b) if self.occ_b[i] == 0
+                    e
+                    for i, e in enumerate(self.energies_b)
+                    if self.occ_b[i] <= OCC_THRESHOLD
                 ]
 
             h_e = max(occupied) if occupied else self.full_min
@@ -180,6 +203,13 @@ class EnergyDiagramDialog(QDialog):
         self.homo_energy = h_e
         self.lumo_energy = l_e
         self.current_min, self.current_max = self._default_view()
+
+    @staticmethod
+    def _orbital_ids(ids, energies):
+        """Orbital number of each level; a printed table need not start at orbital 0."""
+        if isinstance(ids, list) and len(ids) == len(energies):
+            return list(ids)
+        return list(range(len(energies)))
 
     def _default_view(self) -> tuple[float, float]:
         """(min, max) energy window: 3x the HOMO-LUMO gap centred on the gap, at least 0.2 Eh."""
@@ -686,9 +716,8 @@ class EnergyDiagramDialog(QDialog):
             somo_indices = set()
 
             # Use threshold 0.1 to avoid numerical precision errors
-            occ_threshold = 0.1
-            n_alpha = sum(1 for o in occ_a if o > occ_threshold)
-            n_beta = sum(1 for o in occ_b if o > occ_threshold)
+            n_alpha = sum(1 for o in occ_a if o > OCC_THRESHOLD)
+            n_beta = sum(1 for o in occ_b if o > OCC_THRESHOLD)
 
             start_somo = n_beta
             end_somo = n_alpha
@@ -703,7 +732,7 @@ class EnergyDiagramDialog(QDialog):
         else:
             somo_set = set()
 
-        def draw_levels(energies, occs, col_idx, title):
+        def draw_levels(energies, occs, col_idx, title, ids):
             total_w = self.width()
 
             # Centering Logic
@@ -742,7 +771,7 @@ class EnergyDiagramDialog(QDialog):
 
             homo_idx = -1
             for i, o in enumerate(occs):
-                if o > 0:
+                if o > OCC_THRESHOLD:
                     homo_idx = i
 
             # Lists
@@ -755,7 +784,7 @@ class EnergyDiagramDialog(QDialog):
             ) in enumerate(energies):
                 if min_e <= e <= max_e:
                     item = (i, e, occs[i])
-                    if occs[i] > 0:
+                    if occs[i] > OCC_THRESHOLD:
                         occupied_items.append(item)
                     else:
                         virtual_items.append(item)
@@ -785,7 +814,7 @@ class EnergyDiagramDialog(QDialog):
                 for i_orig, e, occ_val in items:
                     y = val_to_y(e)
 
-                    is_occ = occ_val > 0
+                    is_occ = occ_val > OCC_THRESHOLD
                     color = col_occ if is_occ else col_vir
                     pen = QPen(color, 2)
 
@@ -864,13 +893,13 @@ class EnergyDiagramDialog(QDialog):
 
                     # Store Hit Zone
                     r = QRect(int(x1), int(y) - 7, int(level_w + 80), 14)
-                    gen_label = label_txt if label_txt else f"MO_{i_orig}"
+                    gen_label = label_txt if label_txt else f"MO_{ids[i_orig]}"
 
                     spin_suffix = ""
                     if self.is_uhf:
                         spin_suffix = "_A" if is_alpha_col else "_B"
 
-                    self.hit_zones.append((r, i_orig, gen_label, spin_suffix))
+                    self.hit_zones.append((r, ids[i_orig], gen_label, spin_suffix))
 
                 return new_last_y
 
@@ -878,7 +907,7 @@ class EnergyDiagramDialog(QDialog):
             process_list(virtual_items, 10000)
 
         if self.is_uhf:
-            draw_levels(self.energies_a, self.occ_a, 0, "Alpha")
-            draw_levels(self.energies_b, self.occ_b, 1, "Beta")
+            draw_levels(self.energies_a, self.occ_a, 0, "Alpha", self.ids_a)
+            draw_levels(self.energies_b, self.occ_b, 1, "Beta", self.ids_b)
         else:
-            draw_levels(self.energies_a, self.occ_a, 0, "Orbitals")
+            draw_levels(self.energies_a, self.occ_a, 0, "Orbitals", self.ids_a)

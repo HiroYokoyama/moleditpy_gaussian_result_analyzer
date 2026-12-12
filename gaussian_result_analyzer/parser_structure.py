@@ -726,10 +726,15 @@ class _StructureParsingMixin:
             current.update(energy=None, geometry=None, grads=[], conv={})
 
         point = 1
+        # Point whose "Step number" line was read; its convergence table follows
+        closed = None
         for i in range(start, end):
             line = self.lines[i]
             header = _GEOMETRY_HEADER.match(line)
             if header:
+                if closed is not None:
+                    flush(closed)
+                    closed = None
                 if header.group(1) != "Standard" or current["geometry"] is None:
                     current["geometry"] = self._input_geometry(i)
                 continue
@@ -754,8 +759,10 @@ class _StructureParsingMixin:
                 # names that same point, so it is read before flushing.
                 if step.group(2):
                     point = int(step.group(2))
-                flush(point)
-        flush(point)
+                if closed is not None:
+                    flush(closed)
+                closed = point
+        flush(point if closed is None else closed)
 
     def parse_scan_results_table(self):
         """Attach the scanned coordinate from the end-of-job summary table."""
@@ -775,7 +782,9 @@ class _StructureParsingMixin:
                 if not row or row_line.strip().startswith("---"):
                     break
                 if row[0] == scan_names[0]:
-                    values.extend(float(v) for v in row[1:])
+                    # F10.5 columns touch past -100: "161.22710-180.00605".
+                    rest = row_line.split(None, 1)[1]
+                    values.extend(float(v) for v in re.findall(r"-?\d+\.\d+", rest))
             break
         for step in self.data["scan_steps"]:
             idx = step.get("scan_step_id", 0) - 1

@@ -14,7 +14,7 @@ from unittest.mock import MagicMock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import gui_harness
-from claimed_features import BUTTONS, DISABLED
+from claimed_features import BUTTONS, DISABLED, RESULTS
 
 _ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 _SAMPLES = os.path.join(_ROOT, "tests", "sample_outputs")
@@ -62,6 +62,20 @@ class TestButtonsFollowTheOutput(unittest.TestCase):
 
 
 class TestClaimedResults(unittest.TestCase):
+    def test_every_claimed_value_is_read(self):
+        for name, section, key in RESULTS:
+            with self.subTest(fixture=name, section=section, key=key):
+                entries = _parse(name)[section]
+                self.assertTrue(entries)
+                self.assertTrue(
+                    all(e.get(key) not in (None, "") for e in entries), entries
+                )
+
+    def test_triplets_of_a_td_50_50_job_are_offered(self):
+        shown, every = G.tddft_window_states(_parse("h2co_tddft"))
+        self.assertEqual({s["mult"] for s in shown}, {1})
+        self.assertEqual({s["mult"] for s in every}, {1, 3})
+
     def test_velocity_gauge_and_rotatory_strengths_are_read(self):
         state = next(s for s in _parse("h2co_tddft")["tddft"] if s["osc_len"] > 0.01)
         self.assertGreater(state["osc_vel"], 0.0)

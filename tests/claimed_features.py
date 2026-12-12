@@ -91,3 +91,14 @@ DISABLED = [
     ("water_6d_mo", "btn_traj"),
     ("water_6d_mo", "btn_therm"),
 ]
+
+# (fixture, section, key): every entry of that section carries the value.
+RESULTS = [
+    ("h2co_tddft", "tddft", "mult"),
+    ("h2co_tddft", "tddft", "label"),
+    ("h2co_fk_tddft.fchk", "tddft", "mult"),
+    ("water_raman", "frequencies", "depolar_p"),
+    ("water_raman", "frequencies", "depolar_u"),
+    ("water_fk_raman.fchk", "frequencies", "depolar_p"),
+    ("water_fk_raman.fchk", "frequencies", "depolar_u"),
+]

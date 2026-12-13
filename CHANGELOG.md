@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.0.0 — 2026-12-13
+
+Verified correctness milestone release. Code and behaviour are identical to `1.10.0` (no new breaking changes); the major version marks the completion of the full correctness audit and `s`–`i` reference verification across the `1.8.0`–`1.10.0` series.
+
+Users upgrading from `1.x` versions earlier than `1.8.3` should review the **Wrong results** entries below (especially 1-based MO numbering/cube filenames, `.fchk` TD=(50-50) triplet handling and velocity oscillator strengths, multi-step frequency animation geometry, open-shell NBO alpha/beta separation, NMR `J` coupling signs, double-hybrid MP2 correlation, and rigid-scan population matching) and regenerate affected figures or exports.
+
 ## 1.10.0 — 2026-12-12
 
 - **Spherical and Cartesian h (`l=5`) and i (`l=6`) shells, plus Cartesian g (`l=4`) shells, in the MO window.** Basis sets such as `cc-pV5Z` and `cc-pV6Z` (both default spherical and `6D 10F` Cartesian) and mixed settings (`5D 10F`, `6D 7F`) are now evaluated from `.fchk` files and from `.log` files alone (`Pop=Full GFInput IOp(6/7=3)`). Cartesian g (15), h (21) and i (28) shells follow Gaussian's `ZZZZ…XXXX` ordering and are detected per angular momentum from the MO table labels; shells beyond i (`l >= 7`) continue to raise `UnsupportedBasisError`.

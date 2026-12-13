@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.0.1 — 2026-12-14
+
+- Metadata release: added CITATION.cff so Zenodo records list the
+  correct author. No code or behaviour changes.
+
 ## 2.0.0 — 2026-12-13
 
 Verified correctness milestone release. Code and behaviour are identical to `1.10.0` (no new breaking changes); the major version marks the completion of the full correctness audit and `s`–`i` reference verification across the `1.8.0`–`1.10.0` series.

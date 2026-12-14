@@ -332,6 +332,8 @@ def _grid(centers, n_rad=90, n_ang=194):
 @unittest.skipIf(np is None, "numpy is not installed")
 class TestOrthonormalOnAGrid(unittest.TestCase):
     def _overlap(self, name, spin, count):
+        from test_mo_orthonormality import canonical_coefficients
+
         engine_module = gui_harness.load_isolated("mo_engine")
         data = _parse(name)
         shells = [
@@ -351,8 +353,12 @@ class TestOrthonormalOnAGrid(unittest.TestCase):
                 engine.evaluate_mo_on_grid(
                     i,
                     points,
-                    np.array(
-                        [c["coeff"] for c in data["mo_coeffs"][f"{i}_{spin}"]["coeffs"]]
+                    canonical_coefficients(
+                        engine,
+                        [
+                            c["coeff"]
+                            for c in data["mo_coeffs"][f"{i}_{spin}"]["coeffs"]
+                        ],
                     ),
                 )
                 for i in range(count)

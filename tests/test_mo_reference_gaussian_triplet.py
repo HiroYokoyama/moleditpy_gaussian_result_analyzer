@@ -317,7 +317,8 @@ class TestCheckpointAlone(_Triplet, unittest.TestCase):
         ).run()
         with open(out, encoding="utf-8") as handle:
             self.assertEqual(
-                handle.readline().strip(), "Gaussian Analyzer Cube File: MO 3_beta"
+                handle.readline().strip(),
+                "Gaussian Result Analyzer Cube File: MO 3_beta"
             )
         self.assertEqual(self.dialog.cached_cube_path("3 (b)"), out)
         # The beta cube under the alpha row's name is not taken for alpha 3.

@@ -308,7 +308,7 @@ class _HI:
         with open(out, encoding="utf-8") as handle:
             lines = handle.read().splitlines()
         self.assertEqual(
-            lines[0].strip(), "Gaussian Analyzer Cube File: MO 14_restricted"
+            lines[0].strip(), "Gaussian Result Analyzer Cube File: MO 14_restricted"
         )
         atoms = [lines[6 + i].split() for i in range(int(lines[2].split()[0]))]
         self.assertEqual(len(atoms), 2)

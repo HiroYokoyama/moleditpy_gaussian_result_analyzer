@@ -17,8 +17,10 @@ Measured when written (tolerances are in the tests):
 
 (a) Functions. The log's MO table labels each d shell XX, YY, ZZ, XY, XZ, YZ
     and the f shell XXX, YYY, ZZZ, XYY, XXY, XXZ, XZZ, YZZ, YYZ, XYZ; the
-    checkpoint reader gives the same 65 labels in the same order, and every
-    function the MO dialog's engine builds is the monomial its label names.
+    checkpoint reader gives the same 65 labels in the same order; the dialog
+    permutes the f coefficients into the shared engine's canonical order
+    (XXX, YYY, ZZZ, XXY, XXZ, XYY, YYZ, XZZ, YZZ, XYZ), and every function
+    the engine builds is the monomial its canonical-order label names.
     The same 22 shells from the log's GFInput block and from the checkpoint:
     exponents identical, contraction coefficients within 1.1e-9 relative,
     centres within 4.6e-7 Angstrom.
@@ -123,6 +125,11 @@ _CUBES = {
 _N_BASIS = 65
 _D_ORDER = ("XX", "YY", "ZZ", "XY", "XZ", "YZ")
 _F_ORDER = ("XXX", "YYY", "ZZZ", "XYY", "XXY", "XXZ", "XZZ", "YZZ", "YYZ", "XYZ")
+# The shared engine's canonical (GAMESS print) Cartesian f order, which the
+# dialog permutes Gaussian's coefficients into; d is already canonical.
+_F_ORDER_CANONICAL = (
+    "XXX", "YYY", "ZZZ", "XXY", "XXZ", "XYY", "YYZ", "XZZ", "YZZ", "XYZ",
+)
 # Shells per atom as (l, cartesian): O 4s3p2d1f, H 3s2p1d (cc-pVTZ).
 _O_SHELLS = [(0, False)] * 4 + [(1, False)] * 3 + [(2, True)] * 2 + [(3, True)]
 _H_SHELLS = [(0, False)] * 3 + [(1, False)] * 2 + [(2, True)]
@@ -206,6 +213,22 @@ class _Cartesian:
     def _labels(self):
         return [c["orb"] for c in self.data["mo_coeffs"]["0_restricted"]["coeffs"]]
 
+    def _canonical_labels(self):
+        """The labels in the order the worker's coefficient vector carries them."""
+        labels = self._labels()
+        out = []
+        i = 0
+        while i < len(labels):
+            if _letters(labels[i]) == _F_ORDER[0]:
+                block = labels[i : i + len(_F_ORDER)]
+                by_letters = {_letters(x): x for x in block}
+                out.extend(by_letters[name] for name in _F_ORDER_CANONICAL)
+                i += len(_F_ORDER)
+            else:
+                out.append(labels[i])
+                i += 1
+        return out
+
     def test_65_cartesian_functions_in_gaussians_order(self):
         self.assertEqual(len(self.data["mo_coeffs"]), _N_BASIS)
         shells = self.data["basis_set_shells"]
@@ -237,7 +260,7 @@ class _Cartesian:
                 functions.extend(d for d in shell["defs"])
             else:
                 functions.extend([None] * len(shell["defs"]))
-        for label, definition in zip(self._labels(), functions):
+        for label, definition in zip(self._canonical_labels(), functions):
             letters = _letters(label)
             if definition is None:
                 self.assertIsNone(re.fullmatch("[XYZ]{2,3}", letters), label)
@@ -272,10 +295,53 @@ class _Cartesian:
                 self.assertEqual(
                     os.path.basename(worker["out_path"]), f"h2o_cart_MO_{number}.cube"
                 )
-                coeffs = [
-                    c["coeff"] for c in self.data["mo_coeffs"][worker["key"]]["coeffs"]
-                ]
+                coeffs = R._overlap.canonical_coefficients(
+                    worker["engine"],
+                    [
+                        c["coeff"]
+                        for c in self.data["mo_coeffs"][worker["key"]]["coeffs"]
+                    ],
+                )
                 np.testing.assert_array_equal(worker["coeffs"], coeffs)
+
+    def test_the_written_cube_holds_the_parsed_orbital(self):
+        """End to end: parse -> dialog -> CalcWorker -> cube file -> values."""
+        worker = self.workers[49]
+        out = worker["out_path"]
+        self.addCleanup(lambda: os.path.exists(out) and os.remove(out))
+        R.M.CalcWorker(
+            worker["engine"],
+            worker["key"],
+            9,
+            2.0,
+            self.data["atoms"],
+            self.data["coords"],
+            worker["coeffs"],
+            out,
+        ).run()
+        with open(out, encoding="utf-8") as handle:
+            lines = handle.read().splitlines()
+        self.assertEqual(
+            lines[0].strip(), "Gaussian Result Analyzer Cube File: MO 49_restricted"
+        )
+        n_atoms = int(lines[2].split()[0])
+        origin = np.array([float(x) for x in lines[2].split()[1:4]])
+        axes, counts = [], []
+        for row in lines[3:6]:
+            fields = row.split()
+            counts.append(int(fields[0]))
+            axes.append([float(x) for x in fields[1:4]])
+        values = np.array(
+            " ".join(lines[6 + n_atoms :]).split(), dtype=float
+        )
+        self.assertEqual(counts, [9, 9, 9])
+        self.assertEqual(values.size, 9**3)
+        grid = R.points(origin, np.array(axes), counts)
+        expected = worker["engine"].evaluate_mo_on_grid(
+            worker["mo_idx"], grid, worker["coeffs"]
+        )
+        # The cube stores six significant digits (13.5E).
+        self.assertLess(np.abs(values - expected).max(), 1e-5)
 
     def test_on_the_printed_grid(self):
         for number, (name, _) in _CUBES.items():
@@ -328,16 +394,18 @@ class _Cartesian:
     def test_a_wrong_cartesian_convention_would_be_seen(self):
         """(f): the tolerances above tell Gaussian's 6D/10F from its look-alikes."""
         worker = self.workers[49]
-        labels = self._labels()
+        labels = self._canonical_labels()
         pyscf_f = ("XXX", "XXY", "XXZ", "XYY", "XYZ", "XZZ", "YYY", "YYZ", "YZZ", "ZZZ")
-        swapped_f = tuple({"XYY": "XXY", "XXY": "XYY"}.get(x, x) for x in _F_ORDER)
+        swapped_f = tuple(
+            {"XYY": "XXY", "XXY": "XYY"}.get(x, x) for x in _F_ORDER_CANONICAL
+        )
         pyscf_d = ("XX", "XY", "XZ", "YY", "YZ", "ZZ")
         wrong = {
             "f in PySCF's order": _wrong_order(
-                worker["coeffs"], labels, _F_ORDER, pyscf_f
+                worker["coeffs"], labels, _F_ORDER_CANONICAL, pyscf_f
             ),
             "XYY and XXY swapped": _wrong_order(
-                worker["coeffs"], labels, _F_ORDER, swapped_f
+                worker["coeffs"], labels, _F_ORDER_CANONICAL, swapped_f
             ),
             "f normalized as XXX": _shared_norm(worker["coeffs"], labels, 3),
             "d in PySCF's order": _wrong_order(

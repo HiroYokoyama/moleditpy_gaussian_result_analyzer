@@ -103,9 +103,9 @@ class TestGaussianReferenceHighL(unittest.TestCase):
                         else ("alpha" if "_amo" in fn else "restricted")
                     )
                     key = f"{mo_num - 1}_{spin}"
-                    coeffs = np.array(
+                    coeffs = _ref._overlap.canonical_coefficients(
+                        eng,
                         [x["coeff"] for x in parser.data["mo_coeffs"][key]["coeffs"]],
-                        dtype=float,
                     )
                     pts = _ref.points(cube["origin"], cube["axes"], cube["counts"])
                     # Stride 8 gives 64,000 points from an 80^3 cube (fast & thorough)
@@ -150,9 +150,9 @@ class TestGaussianReferenceHighL(unittest.TestCase):
                     else ("alpha" if "_amo" in fn else "restricted")
                 )
                 key = f"{mo_num - 1}_{spin}"
-                coeffs = np.array(
+                coeffs = _ref._overlap.canonical_coefficients(
+                    eng,
                     [x["coeff"] for x in parser.data["mo_coeffs"][key]["coeffs"]],
-                    dtype=float,
                 )
                 pts = _ref.points(cube["origin"], cube["axes"], cube["counts"])
                 vals = eng.evaluate_mo_on_grid(mo_num - 1, pts[::16], coeffs)

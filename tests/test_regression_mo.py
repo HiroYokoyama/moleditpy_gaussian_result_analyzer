@@ -128,7 +128,11 @@ class TestCheckpointOrbitalsAreExactlyOrthonormal(unittest.TestCase):
         mos = list(data["mo_coeffs"].values())
         for spin in {mo["spin"] for mo in mos}:
             c = np.array(
-                [_overlap._coefficients(mo) for mo in mos if mo["spin"] == spin]
+                [
+                    _overlap.canonical_coefficients(engine, _overlap._coefficients(mo))
+                    for mo in mos
+                    if mo["spin"] == spin
+                ]
             ).T
             self.assertEqual(c.shape[0], engine.n_basis)
             worst = max(worst, np.abs(c.T @ overlap @ c - np.eye(c.shape[1])).max())
@@ -261,7 +265,7 @@ def _cube(path, number, spin="restricted"):
     """A cube whose comment names orbital *number*, as CalcWorker writes it."""
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
-        fh.write(f"Gaussian Analyzer Cube File: MO {number}_{spin}\n")
+        fh.write(f"Gaussian Result Analyzer Cube File: MO {number}_{spin}\n")
     return path
 
 

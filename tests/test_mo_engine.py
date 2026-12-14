@@ -75,6 +75,10 @@ def _load_mo_engine():
         mod.__package__ = "gaussian_result_analyzer"
         sys.modules["mo_engine_standalone"] = mod
         spec.loader.exec_module(mod)
+        # The vendored engine is byte-identical across the analyzers and
+        # defaults to a generic ANALYZER_NAME; mo_analysis assigns this
+        # plugin's name at import, mirrored here for the stamp tests.
+        mod.ANALYZER_NAME = "Gaussian Result Analyzer"
         return mod
     finally:
         for k, v in saved.items():

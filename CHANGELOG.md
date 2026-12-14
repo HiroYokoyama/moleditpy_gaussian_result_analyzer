@@ -1,5 +1,14 @@
 # Changelog
 
+## 2.0.3 — 2026-12-15
+
+- `mo_engine.py` is now byte-identical to the canonical engine shared by
+  the MoleditPy analyzers (ORCA / Gaussian / GAMESS Result Analyzer,
+  Molden Analyzer), with no per-repository edits: the MO dialog assigns
+  `mo_engine.ANALYZER_NAME = "Gaussian Result Analyzer"` at import, so
+  cube comment lines and the generation-settings stamp are unchanged.
+  No behaviour or orbital-value changes.
+
 ## 2.0.2 — 2026-12-15
 
 - The MO cube engine (`mo_engine.py`) is now the canonical engine shared by

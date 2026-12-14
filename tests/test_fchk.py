@@ -227,6 +227,7 @@ class TestOrbitalsFromACheckpointAreOrthonormal(unittest.TestCase):
 
     def _assert_orthonormal(self, name, spin, count):
         from test_gaussian_parser import _grid
+        from test_mo_orthonormality import canonical_coefficients
 
         data = _fchk(name).data
         engine_module = gui_harness.load_isolated("mo_engine")
@@ -247,11 +248,12 @@ class TestOrbitalsFromACheckpointAreOrthonormal(unittest.TestCase):
                 engine.evaluate_mo_on_grid(
                     index,
                     points,
-                    np.array(
+                    canonical_coefficients(
+                        engine,
                         [
                             c["coeff"]
                             for c in data["mo_coeffs"][f"{index}_{spin}"]["coeffs"]
-                        ]
+                        ],
                     ),
                 )
                 for index in range(count)

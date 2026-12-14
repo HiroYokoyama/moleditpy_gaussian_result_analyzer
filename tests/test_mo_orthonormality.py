@@ -138,6 +138,35 @@ def _coefficients(mo):
     return [c["coeff"] if isinstance(c, dict) else c for c in mo["coeffs"]]
 
 
+# The shared engine evaluates Cartesian shells in canonical (GAMESS print)
+# order; Gaussian prints Cartesian f in its own order and Cartesian g/h/i in
+# lx-then-ly ascending order. canonical = native[perm] per shell slice;
+# spherical shells, p and Cartesian d are already canonical. Kept here, not
+# imported from mo_analysis, so the dialog-path reference tests cross-check
+# the production permutation against this one.
+_CARTESIAN_PERMUTATIONS = {
+    3: (0, 1, 2, 4, 5, 3, 8, 6, 7, 9),
+    4: (14, 4, 0, 13, 12, 8, 3, 5, 1, 11, 9, 2, 10, 7, 6),
+    5: (20, 5, 0, 19, 18, 10, 4, 6, 1, 17, 15, 14, 3, 11, 2, 16, 9, 7, 13, 12, 8),
+    6: (
+        27, 6, 0, 26, 25, 12, 5, 7, 1, 24, 22, 17, 4, 13, 2, 23, 11, 8, 21,
+        18, 3, 20, 19, 16, 10, 14, 9, 15,
+    ),
+}
+
+
+def canonical_coefficients(engine, coeffs):
+    """Gaussian-order *coeffs* permuted into *engine*'s component order."""
+    out = np.array(coeffs, dtype=float)
+    for shell in engine.shells:
+        perm = _CARTESIAN_PERMUTATIONS.get(shell["type"])
+        if perm is None or not shell.get("cartesian"):
+            continue
+        start = shell["start_idx"]
+        out[start : start + len(perm)] = out[start : start + len(perm)][list(perm)]
+    return out
+
+
 ENGINE = _load_engine()
 
 
@@ -164,7 +193,9 @@ class TestRealOrbitalsAreOrthonormal(unittest.TestCase):
         self.assertTrue(mos)
         for spin in sorted({mo.get("spin", "") for mo in mos}):
             orbitals = [mo for mo in mos if mo.get("spin", "") == spin]
-            c = np.array([_coefficients(mo) for mo in orbitals]).T
+            c = np.array(
+                [canonical_coefficients(engine, _coefficients(mo)) for mo in orbitals]
+            ).T
             self.assertEqual(c.shape[0], engine.n_basis, f"{sample} {spin}")
             deviation = np.abs(c.T @ overlap @ c - np.eye(c.shape[1])).max()
             self.assertLess(deviation, _TOLERANCE, f"{sample} {spin}")

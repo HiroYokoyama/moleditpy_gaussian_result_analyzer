@@ -273,7 +273,12 @@ def ctsc_deviation(engine, mos):
     """max |C^T S C - I| over *mos*, with analytic overlaps of the engine's functions."""
     overlap = _overlap._overlap_matrix(_overlap._basis_functions(engine))
     ordered = sorted(mos, key=lambda mo: mo["id"])
-    c = np.array([_overlap._coefficients(mo) for mo in ordered]).T
+    c = np.array(
+        [
+            _overlap.canonical_coefficients(engine, _overlap._coefficients(mo))
+            for mo in ordered
+        ]
+    ).T
     assert c.shape == (engine.n_basis, len(ordered))
     return float(np.abs(c.T @ overlap @ c - np.eye(c.shape[1])).max())
 
@@ -430,7 +435,12 @@ class TestOrbitalsAreOrthonormal(_Reference):
         engine = self._engine(_BOHR)
         overlap = _overlap._overlap_matrix(_overlap._basis_functions(engine))
         mos = sorted(self.data["mo_coeffs"].values(), key=lambda mo: mo["id"])
-        c = np.array([_overlap._coefficients(mo) for mo in mos]).T
+        c = np.array(
+            [
+                _overlap.canonical_coefficients(engine, _overlap._coefficients(mo))
+                for mo in mos
+            ]
+        ).T
         self.assertEqual(c.shape, (engine.n_basis, 117))
         # Measured 5.1e-8.
         deviation = np.abs(c.T @ overlap @ c - np.eye(c.shape[1])).max()
@@ -558,7 +568,7 @@ class TestAgainstCubegen(_CubegenChecks, unittest.TestCase):
         with open(out, encoding="utf-8") as handle:
             self.assertEqual(
                 handle.readline().strip(),
-                "Gaussian Analyzer Cube File: MO 93_restricted",
+                "Gaussian Result Analyzer Cube File: MO 93_restricted",
             )
         # The dialog reuses it for row 93.
         self.assertEqual(self.dialog.cached_cube_path("93"), out)

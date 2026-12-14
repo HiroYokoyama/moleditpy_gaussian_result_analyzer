@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.0.2 — 2026-12-15
+
+- The MO cube engine (`mo_engine.py`) is now the canonical engine shared by
+  the MoleditPy result analyzers, replacing this plugin's own copy. It
+  evaluates Cartesian shells in the canonical (GAMESS print) component
+  order, so the MO dialog permutes Gaussian's Cartesian f/g/h/i
+  coefficients into that order when building the coefficient vector;
+  spherical shells, p and Cartesian d were already in canonical order.
+  Orbital values are unchanged. The first comment line of a written cube
+  now reads "Gaussian Result Analyzer Cube File: ..." (it was "Gaussian
+  Analyzer Cube File: ..."); the generation-settings stamp on the second
+  line is unchanged, so cubes written by earlier versions are still
+  recognised and reused.
+
 ## 2.0.1 — 2026-12-14
 
 - Metadata release: added CITATION.cff so Zenodo records list the

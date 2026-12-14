@@ -87,6 +87,39 @@ except ImportError:
 
 HARTREE_TO_EV = 27.211386245988
 
+# The shared mo_engine evaluates Cartesian shells in the canonical (GAMESS
+# print) component order; Gaussian prints Cartesian f in its own order and
+# Cartesian g/h/i in lx-then-ly ascending order (ZZZZ, YZZZ, ..., XXXX).
+# canonical_coeffs = native_coeffs[perm] within each such shell's slice.
+# Spherical shells, p and Cartesian d are already canonical.
+_CARTESIAN_PERMUTATIONS = {
+    3: (0, 1, 2, 4, 5, 3, 8, 6, 7, 9),
+    4: (14, 4, 0, 13, 12, 8, 3, 5, 1, 11, 9, 2, 10, 7, 6),
+    5: (20, 5, 0, 19, 18, 10, 4, 6, 1, 17, 15, 14, 3, 11, 2, 16, 9, 7, 13, 12, 8),
+    6: (
+        27, 6, 0, 26, 25, 12, 5, 7, 1, 24, 22, 17, 4, 13, 2, 23, 11, 8, 21,
+        18, 3, 20, 19, 16, 10, 14, 9, 15,
+    ),
+}
+
+
+def canonical_mo_coeffs(engine, raw_coeffs) -> np.ndarray:
+    """Gaussian-order MO coefficients permuted into the engine's order.
+
+    Only Cartesian f/g/h/i shell slices move; every other coefficient keeps
+    its place, so the vector still lines up shell by shell with *engine*.
+    """
+    dense_vec = np.array(raw_coeffs, dtype=float)
+    for shell in engine.shells:
+        perm = _CARTESIAN_PERMUTATIONS.get(shell["type"])
+        if perm is None or not shell.get("cartesian"):
+            continue
+        start = shell["start_idx"]
+        dense_vec[start : start + len(perm)] = dense_vec[start : start + len(perm)][
+            list(perm)
+        ]
+    return dense_vec
+
 
 def _orbital_ids(mos):
     """Orbital numbers of *mos*, or None when any is not numeric."""
@@ -978,7 +1011,7 @@ class MODialog(QDialog):
             self.process_generation_queue()
             return
 
-        dense_vec = np.array(raw_coeffs, dtype=float)
+        dense_vec = canonical_mo_coeffs(engine, raw_coeffs)
 
         if np.sum(np.abs(dense_vec)) < 1e-9:
             QMessageBox.warning(

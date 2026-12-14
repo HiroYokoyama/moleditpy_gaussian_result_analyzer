@@ -44,7 +44,9 @@ from .utils import (
 from .settings import load_section, save_section
 import logging
 
+mo_engine = None
 try:
+    from . import mo_engine
     from .mo_engine import (
         CANCELLED,
         BasisSetEngine,
@@ -55,6 +57,7 @@ try:
     from .vis import CubeVisualizer
 except ImportError:
     try:
+        import mo_engine
         from mo_engine import (
             CANCELLED,
             BasisSetEngine,
@@ -64,6 +67,7 @@ except ImportError:
         )
         from vis import CubeVisualizer
     except ImportError:
+        mo_engine = None
         CANCELLED = "Cancelled"
         BasisSetEngine = None
         CalcWorker = None
@@ -72,6 +76,13 @@ except ImportError:
 
         class UnsupportedBasisError(ValueError):
             """Stand-in so the except clause stays valid without the engine."""
+
+
+# mo_engine.py is the canonical copy shared byte-identically by the
+# analyzers; its default ANALYZER_NAME is generic, so stamp this plugin's
+# name (read at call time) for the cube comment lines.
+if mo_engine is not None:
+    mo_engine.ANALYZER_NAME = "Gaussian Result Analyzer"
 
 
 try:

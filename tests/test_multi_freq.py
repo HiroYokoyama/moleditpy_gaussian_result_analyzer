@@ -124,6 +124,36 @@ class TestMultiFrequencyBlocks(unittest.TestCase):
         self.assertEqual(parser.data["frequency_sets"], [])
         self.assertEqual(parser.data["frequencies"], [])
 
+    def test_real_g16_multi_freq_output(self):
+        import os
+
+        path = os.path.join(
+            os.path.dirname(__file__),
+            "sample_outputs",
+            "water_multi_freq.out",
+        )
+        with open(path, encoding="utf-8") as fh:
+            content = fh.read()
+        parser = GaussianParser()
+        parser.load_from_memory(content)
+
+        sets = parser.data["frequency_sets"]
+        self.assertEqual(len(sets), 2)
+        self.assertEqual(len(sets[0]["frequencies"]), 3)
+        self.assertEqual(len(sets[1]["frequencies"]), 3)
+        self.assertEqual(len(sets[0]["frequencies"][0]["vector"]), 3)
+        self.assertEqual(len(sets[1]["frequencies"][0]["vector"]), 3)
+        self.assertNotAlmostEqual(
+            sets[0]["coords"][1][1], sets[1]["coords"][1][1], places=2
+        )
+        self.assertNotAlmostEqual(
+            sets[0]["frequencies"][0]["freq"],
+            sets[1]["frequencies"][0]["freq"],
+            places=1,
+        )
+        self.assertIs(parser.data["frequencies"], sets[-1]["frequencies"])
+        self.assertEqual(parser.data["freq_coords"], sets[-1]["coords"])
+
 
 if __name__ == "__main__":
     unittest.main()

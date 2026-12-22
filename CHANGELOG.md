@@ -4,6 +4,11 @@
 
 - Support selecting among multiple harmonic frequency blocks within a single Gaussian job (e.g. `Opt=(TS, CalcFC)` + `Freq`, `Opt=(CalcAll)`, or `Opt=(RecalcFC=N)`). `GaussianParser.parse_frequencies()` now collects every `Harmonic frequencies` block into `data["frequency_sets"]` paired with its preceding orientation geometry, step/final label, and isolated IR/Raman/normal-mode data while keeping `data["frequencies"]` and `data["freq_coords"]` pointing to the last block for backward compatibility.
 - Add a `Frequency Set` selector (`QComboBox`) to `FrequencyDialog` when a job contains multiple frequency blocks; switching blocks updates the mode list, IR/Raman spectrum window, and maps 3D displacement vectors and animation onto that block's matching geometry (restoring the original geometry when the dialog closes).
+- Text that only mentions the frequency header, such as a job title, is no longer read as an empty frequency block, and a running job whose last block has only its header shows the finished blocks instead of "No frequency data".
+- IR and Raman columns show "-" when the block has no such spectrum, instead of 0.00.
+- Frequency window: Play stays disabled in manual displacement mode when another mode is selected, and closing the window while it records a GIF stops the export instead of continuing to draw.
+- **Wrong results** (up to 2.2.0): "Optimization converged: Yes" was shown when an earlier scan point or job step had converged but the last optimization stopped or was still running.
+- Closing the trajectory window while it records a GIF stops the export instead of continuing to draw into the closed window.
 
 ## 2.2.0 — 2026-12-20
 

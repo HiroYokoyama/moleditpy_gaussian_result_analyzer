@@ -1,6 +1,7 @@
 """Regression tests for wrong results found by checking the parser against real logs."""
 
 import os
+import re
 import sys
 import unittest
 
@@ -113,6 +114,24 @@ class OverflowedOrbitalEnergy(unittest.TestCase):
     def test_cli_frontier_orbitals(self):
         homo, lumo = CLI._frontier(self.orbitals)
         self.assertEqual((homo, lumo), (-0.5, 0.1))
+
+
+class ConvergedMeansTheLastOptimization(unittest.TestCase):
+    def test_finished_jobs_are_converged(self):
+        for name in ("benzene_opt_freq.out", "ethane_scan.out", "water_raman.out"):
+            with self.subTest(name):
+                self.assertTrue(_parse_text(_text(name))["converged"])
+
+    def test_a_later_scan_point_still_running_is_not_converged(self):
+        text = _text("ethane_scan.out")
+        done = [m.start() for m in re.finditer("Optimization completed", text)]
+        step = text.rindex("Step number", 0, done[3])
+        self.assertTrue(_parse_text(text[: done[2] + 60])["converged"])
+        self.assertFalse(_parse_text(text[: text.index("\n", step) + 1])["converged"])
+
+    def test_a_later_optimization_that_stops_is_not_converged(self):
+        good, bad = _text("benzene_opt_freq.out"), _text("tetratriacontane_opt.out")
+        self.assertFalse(_parse_text(good + bad)["converged"])
 
 
 if __name__ == "__main__":

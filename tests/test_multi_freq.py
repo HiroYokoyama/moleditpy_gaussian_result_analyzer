@@ -1,5 +1,6 @@
 """Tests for multiple Harmonic frequencies blocks within a single Gaussian job."""
 
+import os
 import unittest
 
 from gaussian_result_analyzer.parser import GaussianParser
@@ -11,7 +12,6 @@ _MULTI_FREQ_LOG = """\
  # opt=(ts,calcall) freq b3lyp/6-31g(d)
  --------------------------------------------------
  Charge =  0 Multiplicity = 1
- Step number   1 out of a maximum of  20
                          Standard orientation:
  ---------------------------------------------------------------------
  Center     Atomic      Atomic             Coordinates (Angstroms)
@@ -34,8 +34,8 @@ _MULTI_FREQ_LOG = """\
      1   8     0.10   0.00   0.00     0.20   0.00   0.00
      2   1    -0.10   0.00   0.00    -0.20   0.00   0.00
  - Thermochemistry -
+ Step number   1 out of a maximum of  20
 
- Step number   2 out of a maximum of  20
                          Standard orientation:
  ---------------------------------------------------------------------
  Center     Atomic      Atomic             Coordinates (Angstroms)
@@ -58,6 +58,7 @@ _MULTI_FREQ_LOG = """\
      1   8     0.40   0.00   0.00     0.50   0.00   0.00
      2   1    -0.40   0.00   0.00    -0.50   0.00   0.00
  - Thermochemistry -
+ Step number   2 out of a maximum of  20
 
  Optimization completed.
     -- Stationary point found.
@@ -125,8 +126,6 @@ class TestMultiFrequencyBlocks(unittest.TestCase):
         self.assertEqual(parser.data["frequencies"], [])
 
     def test_real_g16_multi_freq_output(self):
-        import os
-
         path = os.path.join(
             os.path.dirname(__file__),
             "sample_outputs",
@@ -153,6 +152,58 @@ class TestMultiFrequencyBlocks(unittest.TestCase):
         )
         self.assertIs(parser.data["frequencies"], sets[-1]["frequencies"])
         self.assertEqual(parser.data["freq_coords"], sets[-1]["coords"])
+
+
+def _sample(name):
+    path = os.path.join(os.path.dirname(__file__), "sample_outputs", name)
+    with open(path, encoding="utf-8") as fh:
+        return fh.read()
+
+
+def _parse(text):
+    parser = GaussianParser()
+    parser.load_from_memory(text)
+    return parser.data
+
+
+class TestBlockSelection(unittest.TestCase):
+    def test_a_block_with_only_its_header_does_not_hide_the_finished_ones(self):
+        text = _sample("water_multi_freq.out")
+        header = "Harmonic frequencies (cm**-1), IR intensities"
+        cut = text[: text.rindex(header) + len(header)] + "\n"
+        whole, data = _parse(text), _parse(cut)
+        self.assertEqual(
+            len(data["frequency_sets"]), len(whole["frequency_sets"]) - 1
+        )
+        self.assertTrue(data["frequencies"])
+        self.assertIs(data["frequencies"], data["frequency_sets"][-1]["frequencies"])
+        self.assertNotIn("Final", data["frequency_sets"][-1]["label"])
+
+    def test_labels_of_a_real_freq_then_opt_freq_file(self):
+        sets = _parse(_sample("water_multi_freq.out"))["frequency_sets"]
+        self.assertEqual(
+            [s["label"] for s in sets],
+            ["#1: Freq 1 (0 imag)", "#2: Final Freq (0 imag)"],
+        )
+
+    def test_the_header_text_in_a_title_adds_no_set(self):
+        text = _sample("water_raman.out")
+        data = _parse(" Harmonic frequencies (cm**-1) of water\n" + text)
+        self.assertEqual(len(data["frequency_sets"]), 1)
+
+    def test_blocks_of_another_molecule_are_left_out(self):
+        water, benzene = _sample("water_raman.out"), _sample("benzene_opt_freq.out")
+        data = _parse(benzene + water)
+        self.assertEqual([len(s["frequencies"]) for s in data["frequency_sets"]], [3])
+        for mode in data["frequencies"]:
+            self.assertEqual(len(mode["vector"]), len(data["atoms"]))
+
+    def test_a_repeated_block_is_listed_once(self):
+        sets = _parse(_sample("water_freq_anharm.out"))["frequency_sets"]
+        self.assertEqual(len(sets), 1)
+
+    def test_a_job_without_frequencies_gets_no_frequency_geometry(self):
+        self.assertNotIn("freq_coords", _parse(_sample("water_mp2.out")))
 
 
 if __name__ == "__main__":

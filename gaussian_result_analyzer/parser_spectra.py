@@ -67,6 +67,9 @@ def _float_d(text):
     return float(text.replace("D", "E").replace("d", "e"))
 
 
+_FREQUENCY_HEADER = "Harmonic frequencies (cm**-1), IR intensities"
+
+
 class _SpectraParsingMixin:
     """Parsing of spectra and thermochemistry."""
 
@@ -129,76 +132,109 @@ class _SpectraParsingMixin:
         """
         self.data["frequencies"] = []
         self.data["frequency_sets"] = []
-        starts = []
-        opt_steps = []
-        converged_line = None
-        for i, line in enumerate(self.lines):
-            if "Harmonic frequencies (cm**-1)" in line:
-                starts.append(i)
-            else:
-                step_m = _STEP.match(line)
-                if step_m:
-                    opt_steps.append((i, int(step_m.group(1))))
+        blocks = self._frequency_block_starts()
+        if not blocks:
+            return
+        self.data["freq_coords"] = []
+        n_atoms = len(self.data.get("atoms", []))
+        frequency_sets = []
+        fallback = []  # modes of another molecule, when the file has no others
+        for idx, (start, opt_step, is_final) in enumerate(blocks):
+            block_end = blocks[idx + 1][0] if idx + 1 < len(blocks) else len(self.lines)
+            modes, has_ir, has_raman = self._parse_frequency_block(
+                start, block_end, n_atoms
+            )
+            if not modes:
+                continue  # the job is still running
+            coords = self._frequency_geometry(start)
+            if coords is None:
+                fallback = modes
+                continue
+            fset = {
+                "opt_step": opt_step,
+                "is_final": is_final,
+                "coords": coords or self.data.get("coords", []),
+                "frequencies": modes,
+                "has_ir": has_ir,
+                "has_raman": has_raman,
+            }
+            if frequency_sets and self._same_modes(frequency_sets[-1], fset):
+                frequency_sets.pop()  # Freq=Anharmonic prints the block again
+            frequency_sets.append(fset)
+            self.data["freq_coords"] = coords
+
+        for index, fset in enumerate(frequency_sets):
+            fset["index"] = index
+            fset["label"] = self._format_frequency_set_label(
+                index,
+                len(frequency_sets),
+                fset["opt_step"],
+                fset["is_final"],
+                fset["frequencies"],
+            )
+        self.data["frequency_sets"] = frequency_sets
+        self.data["frequencies"] = (
+            frequency_sets[-1]["frequencies"] if frequency_sets else fallback
+        )
+
+    @staticmethod
+    def _same_modes(first, second):
+        """Whether two blocks list the same frequencies at the same geometry."""
+        return first["coords"] == second["coords"] and [
+            m["freq"] for m in first["frequencies"]
+        ] == [m["freq"] for m in second["frequencies"]]
+
+    def _frequency_block_starts(self):
+        """(line, optimization step or None, after convergence) of each block.
+
+        Gaussian prints "Step number N" after the forces, so a block belongs to the
+        next one. The Freq step of Opt Freq also prints a step 1; it is not a cycle.
+        """
+        blocks = []
+        converged = False
+        for job_start, job_end in self._job_ranges():
+            job = self.lines[job_start:job_end]
+            starts, steps = [], []
+            located = None
+            for i, line in enumerate(job, job_start):
+                if line.strip().startswith(_FREQUENCY_HEADER):
+                    starts.append(i)
+                    continue
+                step = _STEP.match(line)
+                if step:
+                    steps.append((i, int(step.group(1))))
                 elif (
                     "Stationary point found." in line
                     or "Optimization completed." in line
                 ):
-                    converged_line = i
-        if not starts:
-            return
-
-        n_atoms = len(self.data.get("atoms", []))
-        default_coords = self.data.get("coords", [])
-        total = len(starts)
-        frequency_sets = []
-        last_freq_coords = []
-
-        for idx, start in enumerate(starts):
-            block_end = starts[idx + 1] if idx + 1 < total else len(self.lines)
-            modes, has_ir, has_raman = self._parse_frequency_block(
-                start, block_end, n_atoms
-            )
-            freq_coords = self._frequency_geometry(start)
-            if idx == total - 1:
-                last_freq_coords = freq_coords
-            coords = freq_coords if freq_coords else default_coords
-
-            opt_step = None
-            for step_line, step_num in opt_steps:
-                if step_line < start:
-                    opt_step = step_num
+                    located = i
+            if not self._optimizes(job):
+                blocks += [(i, None, converged) for i in starts]
+                continue
+            if not starts and not steps:
+                continue  # the "internal job step" line between two jobs
+            for i in starts:
+                following = next((n for line, n in steps if line > i), None)
+                if following is not None:
+                    blocks.append((i, following, False))
+                elif located is not None and i > located:
+                    blocks.append((i, None, True))
                 else:
-                    break
-            is_final = converged_line is not None and start > converged_line
-
-            label = self._format_frequency_set_label(
-                idx, total, opt_step, is_final, modes
-            )
-            frequency_sets.append(
-                {
-                    "index": idx,
-                    "label": label,
-                    "opt_step": opt_step,
-                    "is_final": is_final,
-                    "coords": coords,
-                    "frequencies": modes,
-                    "has_ir": has_ir,
-                    "has_raman": has_raman,
-                }
-            )
-
-        self.data["freq_coords"] = last_freq_coords
-        self.data["frequency_sets"] = frequency_sets
-        self.data["frequencies"] = frequency_sets[-1]["frequencies"]
+                    blocks.append((i, steps[-1][1] + 1 if steps else 1, False))
+            converged = located is not None and not (steps and steps[-1][0] > located)
+        return blocks
 
     def _frequency_geometry(self, start):
-        """Coordinates of the last orientation table above line start, the modes' frame."""
+        """Coordinates of the last orientation table above line start, the modes' frame.
+
+        Empty when there is no table; None when it holds another molecule.
+        """
         for i in range(start - 1, -1, -1):
             if _GEOMETRY_HEADER.match(self.lines[i]):
                 atoms, coords, _lattice = self._read_geometry(i)
                 if atoms == self.data.get("atoms"):
                     return coords
-                return []
+                return None
         return []
 
     @staticmethod

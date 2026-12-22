@@ -218,6 +218,25 @@ class _StructureParsingMixin:
             coords.append(list(xyz))
         return atoms, coords, lattice
 
+    def _optimization_converged(self):
+        """Whether the last optimization reached a stationary point.
+
+        Each scan point and each job step decides anew. The Freq step of Opt Freq
+        prints a "Step number" too, but does not optimize.
+        """
+        converged = False
+        for start, end in self._job_ranges():
+            job = self.lines[start:end]
+            optimizes = self._optimizes(job)
+            for line in job:
+                if optimizes and _STEP.match(line):
+                    converged = False
+                elif "Stationary point found" in line or "Optimization completed." in line:
+                    converged = True
+                elif line.strip() == "Optimization stopped.":
+                    converged = False
+        return converged
+
     def parse_basic(self):
         """Version, charge/multiplicity, final energy and geometry, job status."""
         last_standard = last_any = None
@@ -254,10 +273,10 @@ class _StructureParsingMixin:
             if scf:
                 self.data["scf_energy"] = float(scf.group(1))
                 continue
-            if "Stationary point found" in line or "Optimization completed." in line:
-                self.data["converged"] = True
             if "on scan point" in line:
                 self.data["is_scan"] = True
+
+        self.data["converged"] = self._optimization_converged()
 
         # MO coefficients, normal modes and the dipole are all in the standard
         # orientation; it is only absent under NoSymm, where input is used.

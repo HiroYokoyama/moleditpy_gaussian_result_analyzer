@@ -79,6 +79,7 @@ def real_atoms(data):
 #: Summary line prefix -> how to tell whether a job produced that value.
 _FROM_JOB = {
     "SCF energy:": lambda j: j.get("scf_energy") is not None,
+    "ONIOM energy": lambda j: j.get("scf_energy") is not None,
     "<S**2>:": lambda j: j.get("spin_s2") is not None,
     "Frequencies:": lambda j: bool(j.get("n_frequencies")),
     "Gibbs:": lambda j: (j.get("thermal") or {}).get("gibbs") is not None,
@@ -181,7 +182,8 @@ def summary_lines(path, data):
             f"multiplicity {data.get('mult', 1)}"
         )
     if data.get("scf_energy") is not None:
-        lines.append(f"SCF energy:  {data['scf_energy']:.10f} Eh")
+        label = data.get("energy_label", "SCF energy") + ":"
+        lines.append(f"{label:<12} {data['scf_energy']:.10f} Eh")
     s2 = data.get("spin_s2")
     if isinstance(s2, dict) and s2.get("actual") is not None:
         lines.append(f"<S**2>:      {s2['actual']:.4f} (ideal {s2.get('ideal')})")

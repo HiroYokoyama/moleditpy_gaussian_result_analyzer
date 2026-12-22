@@ -146,8 +146,8 @@ _SCF_DONE = re.compile(
 )
 #: The total energy of the method itself, printed after the SCF one it starts from.
 _METHOD_ENERGY = re.compile(
-    r"(?:EUMP2\s*=|E2\(\w+\)\s*=.*\bE\(\w+\)\s*=|\bE\(TD-HF/TD-DFT\)\s*="
-    r"|Wavefunction amplitudes converged\. E\(Corr\)=|^\s*CCSD\(T\)=)"
+    r"(?:EUMP[23]\s*=|\bUMP4\(\w+\)\s*=|E2\(\w+\)\s*=.*\bE\(\w+\)\s*=|\bE\(TD-HF/TD-DFT\)\s*="
+    r"|Wavefunction amplitudes converged\. E\(Corr\)=|^\s*(?:CCSD|QCISD|BD)\(T\)=\s)"
     r"\s*(-?\d*\.\d+(?:[DE][-+]\d+)?)"
 )
 #: An ONIOM job's own energy; the SCF and method ones above it are its layers'.
@@ -187,12 +187,23 @@ _IRC_POINT = re.compile(r"^\s*Point Number:\s+(\d+)\s+Path Number:\s+(\d+)")
 _IRC_DIRECTION = re.compile(r"^\s*Point Number\s+\d+\s+in\s+(FORWARD|REVERSE)\s+path")
 _IRC_NET = re.compile(r"NET REACTION COORDINATE UP TO THIS POINT\s*=\s*(-?\d+\.\d+)")
 _IRC_CHK_ENERGY = re.compile(r"^\s*Energy From Chk\s*=\s*(-?\d+\.\d+)")
+#: "! D1  D(3,1,2,4)  114.94  Scan !", or "! d  90.0  Scan !" of a Z-matrix.
+_SCANNED = re.compile(r"^\s*!\s+(\S+)\s+(?:(\S*\(\S+\))\s+)?-?\d+\.\d+\s+Scan\b")
 _RIGID_SCAN = "Scan the potential surface."
 
 
 def _float_d(text):
     """Float from Fortran notation, which may write the exponent with a D."""
     return float(text.replace("D", "E"))
+
+
+def _printed_energy(line, oniom):
+    """The total energy on *line*, or None; those of ONIOM layers do not count."""
+    if oniom:
+        match = _ONIOM_ENERGY.match(line)
+    else:
+        match = _SCF_DONE.match(line) or _METHOD_ENERGY.search(line)
+    return _float_d(match.group(1)) if match else None
 
 
 def symbol_for(atomic_number):
@@ -256,6 +267,7 @@ class _StructureParsingMixin:
     def parse_basic(self):
         """Version, charge/multiplicity, final energy and geometry, job status."""
         last_standard = last_any = None
+        oniom = self._oniom_ranges()
         new_job = False
         charge_above = False
         for i, line in enumerate(self.lines):
@@ -285,7 +297,9 @@ class _StructureParsingMixin:
             if version:
                 self.data["version"] = f"{version.group(1)} {version.group(2)}"
                 continue
-            scf = _ONIOM_ENERGY.match(line) or _SCF_DONE.match(line)
+            scf = _ONIOM_ENERGY.match(line)
+            if not scf and not any(start <= i < end for start, end in oniom):
+                scf = _SCF_DONE.match(line)
             if scf:
                 self.data["scf_energy"] = _float_d(scf.group(1))
                 continue
@@ -320,17 +334,54 @@ class _StructureParsingMixin:
 
     def _drop_oniom_layer_results(self):
         """Leave out what an ONIOM job prints for one layer, not for the molecule."""
-        if not any(_ONIOM_ENERGY.match(line) for line in self.lines):
+        oniom = self._oniom_ranges()
+        if not oniom:
             return
-        for key in ("orbital_energies", "mos", "energy_components"):
-            if key in self.data:
-                self.data[key] = []
-        for key in ("mo_coeffs", "charges"):
-            self.data[key] = {}
-        self.data["basis_set_shells"] = []
-        self.data["spin_s2"] = None
-        for key in [k for k in self.data if k.startswith("nbo_")]:
-            self.data[key] = None if key.startswith("nbo_totals") else []
+        keys = {
+            "mo_coeffs": {},
+            "charges": {},
+            "orbital_energies": [],
+            "mos": [],
+            "basis_set_shells": [],
+            "energy_components": [],
+            "spin_s2": None,
+            "dispersion": None,
+        }
+        for key in self.data:
+            if key.startswith("nbo_"):
+                keys[key] = None if key.startswith("nbo_totals") else []
+        start, end = oniom[-1]
+        energies = [i for i in range(start, end) if _ONIOM_ENERGY.match(self.lines[i])]
+        tables = [
+            i for i in range(start, end) if "Magnetic shielding tensor" in self.lines[i]
+        ]
+        if not energies or not tables or tables[-1] < energies[-1]:
+            keys.update({"nmr_shielding": [], "nmr_couplings": [], "nics": []})
+        # The states of the only layer that has any are the molecule's.
+        since = energies[-2] if len(energies) > 1 else start
+        states = [
+            line
+            for line in self.lines[since:end]
+            if "Excitation energies and oscillator strengths:" in line
+        ]
+        if len(states) != 1:
+            keys["tddft"] = []
+        # The extrapolation takes the excited state's energy of a TD layer.
+        self.data["energy_label"] = "ONIOM energy" + (
+            " (excited state)" if states else ""
+        )
+        results = {}
+        if any(line.startswith(" #") for line in self.lines[end:]):
+            later = type(self)()
+            later.lines = self.lines[end:]
+            later.parse_all()
+            results = later.data
+            if results["scf_energy"] is not None:
+                self.data.pop("energy_label")
+            keys.update({"nmr_shielding": [], "nmr_couplings": [], "nics": []})
+            keys["tddft"] = []
+        for key, empty in keys.items():
+            self.data[key] = results.get(key, empty)
 
     def _drop_population_of_another_geometry(self):
         """Leave out a population analysis printed only at an earlier geometry.
@@ -596,6 +647,21 @@ class _StructureParsingMixin:
         starts = sorted(set(s for s in starts if s < len(self.lines)))
         return list(zip(starts, starts[1:] + [len(self.lines)]))
 
+    @staticmethod
+    def _is_oniom(job):
+        """Whether the lines of a job step belong to an ONIOM calculation."""
+        return bool(
+            re.search(r"\boniom\b", _route_text(job) or "", re.IGNORECASE)
+        ) or any(_ONIOM_ENERGY.match(line) for line in job)
+
+    def _oniom_ranges(self):
+        """(start, end) line ranges of the job steps that are ONIOM calculations."""
+        return [
+            (start, end)
+            for start, end in self._job_ranges()
+            if self._is_oniom(self.lines[start:end])
+        ]
+
     def parse_trajectory(self):
         """One entry per optimization point in data["scan_steps"].
 
@@ -645,9 +711,10 @@ class _StructureParsingMixin:
         grads_at = {g["line"]: g["grads"] for g in self.data["all_gradients"]}
         geometry, points = None, []
         offset = self._scan_offset(start)
+        oniom = self._is_oniom(self.lines[start:end])
         for i in range(start, end):
             line = self.lines[i]
-            method = _ONIOM_ENERGY.match(line) or _METHOD_ENERGY.search(line)
+            method = None if oniom else _METHOD_ENERGY.search(line)
             if method and points:
                 points[-1]["energy"] = _float_d(method.group(1))
                 continue
@@ -660,7 +727,7 @@ class _StructureParsingMixin:
                 if points:
                     points[-1]["gradients"] = grads_at[i]
                 continue
-            scf = _SCF_DONE.match(line)
+            scf = _ONIOM_ENERGY.match(line) if oniom else _SCF_DONE.match(line)
             if scf and geometry is not None:
                 atoms, coords = geometry
                 points.append(
@@ -690,7 +757,7 @@ class _StructureParsingMixin:
         for i in range(start, end):
             if "Summary of the potential surface scan:" not in self.lines[i]:
                 continue
-            head = self.lines[i + 1].split()
+            head = "".join(self.lines[i + 1 : i + 2]).split()
             names = head[1 : head.index("SCF")] if "SCF" in head else head[1:2]
             values = []
             for line in self.lines[i + 3 : end]:
@@ -755,18 +822,15 @@ class _StructureParsingMixin:
         grads_at = {g["line"]: g["grads"] for g in self.data["all_gradients"]}
         energy, grads, geometry, direction = None, [], None, 1.0
         ts, path = None, []
+        oniom = self._is_oniom(self.lines[start:end])
         for i in range(start, end):
             line = self.lines[i]
             if _GEOMETRY_HEADER.match(line):
                 geometry = self._input_geometry(i)
                 continue
-            scf = _ONIOM_ENERGY.match(line) or _SCF_DONE.match(line)
-            if scf:
-                energy = _float_d(scf.group(1))
-                continue
-            method = _METHOD_ENERGY.search(line)
-            if method:
-                energy = _float_d(method.group(1))
+            printed = _printed_energy(line, oniom)
+            if printed is not None:
+                energy = printed
                 continue
             if i in grads_at:
                 grads = grads_at[i]
@@ -780,7 +844,7 @@ class _StructureParsingMixin:
                 continue
             if int(match.group(1)) == 0:
                 if ts is None:
-                    ts = self._irc_ts(start, i, geometry)
+                    ts = self._irc_ts(start, i, geometry, oniom)
                 continue
             if i + 1 >= end or "CURRENT STRUCTURE" not in self.lines[i + 1]:
                 continue
@@ -815,7 +879,7 @@ class _StructureParsingMixin:
                 }
             )
 
-    def _irc_ts(self, start, point_line, geometry):
+    def _irc_ts(self, start, point_line, geometry, oniom):
         """(0.0, energy, atoms, coords, []) of the transition state, or None."""
         chk_energy = None
         for line in self.lines[start:point_line]:
@@ -824,13 +888,8 @@ class _StructureParsingMixin:
                 chk_energy = float(found.group(1))
         energy = None
         for line in reversed(self.lines[:point_line]):
-            scf = (
-                _ONIOM_ENERGY.match(line)
-                or _METHOD_ENERGY.search(line)
-                or _SCF_DONE.match(line)
-            )
-            if scf:
-                energy = _float_d(scf.group(1))
+            energy = _printed_energy(line, oniom)
+            if energy is not None:
                 break
         if chk_energy is not None and (
             energy is None or abs(energy - chk_energy) > 1e-6
@@ -849,6 +908,7 @@ class _StructureParsingMixin:
         current = {"energy": None, "geometry": None, "grads": [], "conv": {}}
         counts = {}
         scan = any("on scan point" in line for line in self.lines[start:end])
+        oniom = self._is_oniom(self.lines[start:end])
         offset = self._scan_offset(start)
 
         def flush(point):
@@ -883,13 +943,9 @@ class _StructureParsingMixin:
                 if header.group(1) != "Standard" or current["geometry"] is None:
                     current["geometry"] = self._input_geometry(i)
                 continue
-            scf = _ONIOM_ENERGY.match(line) or _SCF_DONE.match(line)
-            if scf:
-                current["energy"] = _float_d(scf.group(1))
-                continue
-            method = _METHOD_ENERGY.search(line)
-            if method:
-                current["energy"] = _float_d(method.group(1))
+            energy = _printed_energy(line, oniom)
+            if energy is not None:
+                current["energy"] = energy
                 continue
             if i in grads_at:
                 current["grads"] = grads_at[i]
@@ -923,9 +979,10 @@ class _StructureParsingMixin:
         """The scanned coordinate of one job's points, numbered from offset + 1."""
         scan_names = {}
         for line in lines:
-            match = re.match(r"^\s*!\s+([RADL]\d+)\s+(\S+).*\bScan\b", line)
+            match = _SCANNED.match(line)
             if match:
-                scan_names.setdefault(match.group(1), match.group(2))
+                name = match.group(1)
+                scan_names.setdefault(name, match.group(2) or name)
         if not scan_names:
             return
         # A map needs exactly two; further coordinates have no axis.

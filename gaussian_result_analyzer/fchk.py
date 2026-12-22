@@ -62,6 +62,8 @@ _WANTED = {
     "Polarizability Derivatives",
     "Optimization Num results per geometry",
     "Optimization Num geometry variables",
+    "Optimization Reference Energy",
+    "Unrelaxed Scan Reference Energy",
     "Optimization Number of geometries",
     "ETran scalars",
     "ETran spin",
@@ -487,6 +489,8 @@ def optimization_steps(sections, atoms):
     if not per_point or not n_results or not n_variables or sum(per_point) < 2:
         return [], False
     scan = len(per_point) > 1
+    # Newer files store the energies relative to this.
+    reference = sections.get("Optimization Reference Energy", 0.0)
     steps = []
     for point, count in enumerate(per_point, 1):
         prefix = f"Opt point {point:7d}"
@@ -503,7 +507,7 @@ def optimization_steps(sections, atoms):
                     "type": "scan_step" if scan else "opt_cycle",
                     "scan_step_id": point,
                     "step": len(steps) + 1,
-                    "energy": results[n_results * k],
+                    "energy": reference + results[n_results * k],
                     "atoms": list(atoms),
                     "coords": _triples(geometry, BOHR_TO_ANGSTROM),
                     "convergence": {},
@@ -536,6 +540,9 @@ def excited_states(sections):
     if not scalars or not values or reference is None or len(scalars) < 2:
         return []
     n_states, stride = scalars[0], scalars[1]
+    # EOM-CCSD stores a left and a right row per state, relative to the CCSD energy.
+    if len(scalars) > 2 and scalars[2] == 2:
+        return []
     if len(values) < n_states * stride or stride < 4:
         return []
     states = []

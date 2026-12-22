@@ -388,6 +388,53 @@ class TestAnOniomCheckpoint(unittest.TestCase):
         self.assertEqual(parser.data["mo_coeffs"], {})
 
 
+class TestEnergiesRelativeToAnother(unittest.TestCase):
+    def test_step_energies_are_added_to_their_reference(self):
+        """Values of an H2O2 scan; its log prints them in full."""
+        steps, scan = _module("fchk").optimization_steps(
+            {
+                "Optimization Num results per geometry": 2,
+                "Optimization Num geometry variables": 3,
+                "Optimization Reference Energy": -149.0,
+                "Optimization Number of geometries": [2],
+                "Opt point       1 Results for each geome": [
+                    -9.44129614e-01,
+                    0.0,
+                    -9.44271450e-01,
+                    0.0,
+                ],
+                "Opt point       1 Geometries": [0.0] * 6,
+                "Opt point       1 Gradient at each geome": [0.0] * 6,
+            },
+            ["H"],
+        )
+        self.assertFalse(scan)
+        self.assertAlmostEqual(steps[0]["energy"], -149.944129614)
+        self.assertAlmostEqual(steps[1]["energy"], -149.94427145)
+
+    def test_eom_ccsd_states_are_not_measured_from_the_scf_energy(self):
+        """Formaldehyde: 4.1713 eV in the log, -4.40 eV from the SCF energy."""
+        left = [-1.14027264e02] + [0.0] * 15
+        sections = {
+            "SCF Energy": -1.138655012654488e02,
+            "ETran scalars": [1, 16, 2, 10, 1, 0],
+            "ETran state values": left + left,
+        }
+        self.assertEqual(_module("fchk").excited_states(sections), [])
+
+    def test_a_rigid_scan_does_not_show_the_first_points_energy(self):
+        """The file holds the last point's geometry and orbitals."""
+        text = _text("water_fk_mp2.fchk").rstrip("\n")
+        text += (
+            f"\n{'Unrelaxed Scan Reference Energy':<43}R     -7.600000000000000E+01\n"
+        )
+        parser = _module("parser").GaussianParser()
+        parser.load_fchk(text, "scan.fchk")
+        self.assertIsNone(parser.data["scf_energy"])
+        self.assertEqual(parser.data["energy_components"], [])
+        self.assertTrue(parser.data["mo_coeffs"])
+
+
 class TestDamagedAndForeignFiles(unittest.TestCase):
     def test_incomplete_coordinate_array_is_rejected(self):
         sections = _module("fchk").read_sections(_text("water_fk_mo.fchk"))

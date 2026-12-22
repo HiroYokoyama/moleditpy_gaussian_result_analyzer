@@ -222,16 +222,26 @@ class GaussianParser(
                     "dimensionless": False,
                 }
             ]
+        if "Unrelaxed Scan Reference Energy" in sections:
+            # The geometry and orbitals are the last point's, the energies the first's.
+            data["scf_energy"] = None
+            data["energy_components"] = []
         if sections.get("ONIOM"):
             logging.warning(
                 "Checkpoint %s: orbitals and charges left out, they belong to one "
                 "ONIOM layer",
                 filename,
             )
-            data["scf_energy"] = sections.get("Total Energy")
+            if "Unrelaxed Scan Reference Energy" not in sections:
+                data["scf_energy"] = sections.get("Total Energy")
+            excited = "ETran scalars" in sections
+            data["energy_label"] = "ONIOM energy" + (
+                " (excited state)" if excited else ""
+            )
             data["charges"] = {}
             data["energy_components"] = []
             data["spin_s2"] = None
+            data["tddft"] = []
         else:
             self._take_orbitals(sections)
         if progress is not None:

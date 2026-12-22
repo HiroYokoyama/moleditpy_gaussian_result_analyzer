@@ -7,6 +7,11 @@ import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
+try:
+    import numpy as np
+except ImportError:  # the pytest-only CI job has no numpy
+    np = None
+
 sys.path.insert(0, os.path.dirname(__file__))
 import gui_harness
 from _parser_loader import load_standalone_parser
@@ -347,6 +352,173 @@ class OniomJobsReportTheWholeMolecule(unittest.TestCase):
         )
 
 
+class OniomJobsBesideOthersOrUnfinished(unittest.TestCase):
+    """What a layer prints must not stand in for the molecule's own results."""
+
+    def _data(self, text):
+        parser = _P.GaussianParser()
+        parser.load_from_memory(text, "job.out")
+        return parser.data
+
+    def test_nothing_of_a_layer_is_shown_before_the_first_extrapolation(self):
+        text = _text("ethanol_oniom.out")
+        data = self._data(text[: text.index(" ONIOM: calculating energy.")])
+        self.assertIsNone(data["scf_energy"])
+        self.assertIsNone(data["dipole"])
+        self.assertEqual(data["charges"], {})
+        self.assertEqual(data["orbital_energies"], [])
+
+    def test_an_unfinished_step_does_not_get_the_energy_of_a_layer(self):
+        parser = _P.GaussianParser()
+        parser.lines = [
+            " #p ONIOM(B3LYP/6-31G(d):PM6) Opt",
+            "                          Input orientation:",
+            " SCF Done:  E(RPM6) = -0.759815599424E-01 A.U. after   12 cycles",
+            " ONIOM: extrapolated energy =    -115.726628887012",
+            " Step number   1 out of a maximum of   43",
+            "                          Input orientation:",
+            " SCF Done:  E(RPM6) = -0.900536684857E-01 A.U. after   11 cycles",
+        ]
+        parser.data = {"all_gradients": [], "scan_steps": []}
+        parser._scan_offsets = {}
+        with patch.object(parser, "_input_geometry", return_value=(["H"], [[0, 0, 0]])):
+            parser._read_optimization(0, len(parser.lines))
+        self.assertEqual(
+            [step["energy"] for step in parser.data["scan_steps"]], [-115.726628887012]
+        )
+
+    def test_a_rigid_scan_has_one_point_for_each_extrapolated_energy(self):
+        parser = _P.GaussianParser()
+        point = [
+            "                          Input orientation:",
+            " SCF Done:  E(RPM6) = -0.892994980664E-01 A.U. after   12 cycles",
+            " SCF Done:  E(RB3LYP) =  -115.713310949     A.U. after   11 cycles",
+            " SCF Done:  E(RPM6) = -0.759815599424E-01 A.U. after   12 cycles",
+            " ONIOM: extrapolated energy =    -115.726628887012",
+        ]
+        parser.lines = [" #p ONIOM(B3LYP/6-31G(d):PM6) Scan"] + 2 * point + point[:3]
+        parser.data = {"all_gradients": [], "scan_steps": []}
+        parser._scan_offsets = {}
+        with patch.object(parser, "_input_geometry", return_value=(["H"], [[0, 0, 0]])):
+            parser._read_rigid_scan(0, len(parser.lines))
+        self.assertEqual(
+            [step["energy"] for step in parser.data["scan_steps"]],
+            2 * [-115.726628887012],
+        )
+
+    def test_a_plain_job_after_it_keeps_its_own_results(self):
+        data = self._data(_text("ethanol_oniom.out") + _text("water_mp2.out"))
+        alone = _parse("water_mp2.out")
+        for key in ("charges", "orbital_energies", "energy_components", "dipole"):
+            with self.subTest(key=key):
+                self.assertTrue(alone[key])
+                self.assertEqual(data[key], alone[key])
+
+    def test_a_plain_job_before_it_does_not_lend_its_results(self):
+        data = self._data(_text("water_mp2.out") + _text("ethanol_oniom.out"))
+        self.assertAlmostEqual(data["scf_energy"], -115.726628887012)
+        self.assertEqual(data["charges"], {})
+        self.assertEqual(data["energy_components"], [])
+
+    @unittest.skipIf(np is None, "numpy is needed to rotate the dipole")
+    def test_the_dipole_of_a_job_with_forces_is_turned_onto_the_structure(self):
+        """The first step of the optimization of ethanol_oniom.out's structure.
+
+        The same dipole is printed in the input orientation there.
+        """
+        forces = """\
+ -------------------------------------------------------------------
+ Center     Atomic             Integrated Forces (Hartrees/Bohr)
+ Number     Number              X              Y              Z
+ -------------------------------------------------------------------
+      1        6          -0.007927498   -0.001719699    0.002759157
+      2        6           0.007827057    0.003340127    0.005302461
+      3        8           0.007078622    0.003454567   -0.001305268
+      4        1          -0.002358609    0.001138751    0.000779241
+      5        1          -0.001865315    0.001674339   -0.000621521
+      6        1          -0.002976624    0.000263764    0.001239344
+      7        1          -0.003648492   -0.010382235    0.000374957
+      8        1           0.003249777    0.001638899   -0.004437228
+      9        1           0.000621082    0.000591487   -0.004091144
+ -------------------------------------------------------------------
+"""
+        text = _text("ethanol_oniom.out")
+        title = " ONIOM: Dipole moment (Debye):\n"
+        begin = text.index(title) + len(title)
+        end = text.index("\n", begin) + 1
+        printed = (
+            "    X=    -1.1623    Y=    -0.6404    Z=     1.1806  Tot=     1.7762\n"
+        )
+        dipole = self._data(text[:begin] + printed + forces + text[end:])["dipole"]
+        for value, expected in zip(dipole["vector"], (1.2502, -0.3195, 1.2205)):
+            self.assertAlmostEqual(value, expected, delta=2e-4)
+        self.assertEqual(dipole["magnitude"], 1.7762)
+
+
+class OniomExcitedStatesAndShieldings(unittest.TestCase):
+    def test_the_shieldings_are_the_combined_ones(self):
+        # O: 319.3339 (low, real) + 312.8857 (high, model) - 350.0145 (low, model)
+        shieldings = _parse("ethanol_oniom_nmr.out")["nmr_shielding"]
+        self.assertEqual(
+            [(n["atom_sym"], n["shielding"]) for n in shieldings],
+            [
+                ("C", 194.5055),
+                ("C", 135.6983),
+                ("O", 282.2051),
+                ("H", 32.5118),
+                ("H", 31.7988),
+                ("H", 32.6449),
+                ("H", 28.6707),
+                ("H", 28.8330),
+                ("H", 32.8143),
+            ],
+        )
+
+    def test_shieldings_of_a_layer_are_not_shown_before_that(self):
+        text = _text("ethanol_oniom_nmr.out")
+        parser = _P.GaussianParser()
+        parser.load_from_memory(
+            text[: text.index(" ONIOM Magnetic shielding tensor")], "running.out"
+        )
+        self.assertEqual(parser.data["nmr_shielding"], [])
+
+    def test_the_energy_of_an_excited_state_is_named_as_one(self):
+        # -153.220839621 - 115.437438063 (first excited state) + 114.395957119
+        data = _parse("ethanol_oniom_td.out")
+        self.assertAlmostEqual(data["scf_energy"], -154.262320565136)
+        self.assertEqual(data["energy_label"], "ONIOM energy (excited state)")
+        self.assertEqual(
+            [(s["energy_ev"], s["osc"]) for s in data["tddft"]],
+            [(7.5069, 0.0003), (9.5145, 0.0236), (9.5151, 0.0249)],
+        )
+        self.assertIn(
+            "ONIOM energy (excited state): -154.2623205651 Eh",
+            CLI.summary_lines("td.out", data),
+        )
+
+    def test_other_energies_keep_their_names(self):
+        self.assertEqual(
+            _parse("ethanol_oniom_nmr.out")["energy_label"], "ONIOM energy"
+        )
+        self.assertNotIn("energy_label", _parse("water_mp2.out"))
+
+    def test_three_layers_have_one_charge_and_energy(self):
+        """1-Propanol, ONIOM(B3LYP/6-31G(d):HF/3-21G:PM6)."""
+        parser = _P.GaussianParser()
+        parser.lines = [
+            " Charge =  0 Multiplicity = 1 for low   level calculation on real  system.",
+            " Charge =  0 Multiplicity = 1 for med   level calculation on mid   system.",
+            " Charge =  0 Multiplicity = 1 for low   level calculation on mid   system.",
+            " Charge =  1 Multiplicity = 2 for high  level calculation on model system.",
+            " ONIOM: gridpoint  5 method:  med   system:  mid   energy:  -153.220871696323",
+            " ONIOM: gridpoint  6 method:  low   system:  real  energy:    -0.093262423099",
+            " ONIOM: extrapolated energy =    -154.546260057684",
+        ]
+        parser.parse_basic()
+        self.assertEqual((parser.data["charge"], parser.data["mult"]), (0, 1))
+        self.assertEqual(parser.data["scf_energy"], -154.546260057684)
+
+
 class FrozenAtomsKeepTheirPlaceInTheModes(unittest.TestCase):
     """methanol_frozen_freq.out: only atoms 2, 4, 5 and 6 move and are listed."""
 
@@ -370,6 +542,87 @@ class CompositeMethodsHaveNoDoubleHybridEnergy(unittest.TestCase):
         }
         self.assertNotIn("Double-Hybrid Correlation", components)
         self.assertAlmostEqual(components["MP2 Total"], -76.314918, places=5)
+
+
+class CorrelatedEnergiesCarryTheirMethod(unittest.TestCase):
+    def test_mp4_and_qcisd_t_totals_are_listed(self):
+        for name, expected in (
+            ("water_mp4_rigid_scan2d.out", {"MP4 Total": -76.20625306}),
+            (
+                "water_qcisdt_rigid_scan.out",
+                {"QCISD Total": -76.205889937, "QCISD(T) Total": -76.207681378},
+            ),
+        ):
+            with self.subTest(job=name):
+                listed = {
+                    c["label"]: c["value"]
+                    for c in _parse(name)["energy_components"]
+                    if not c["label"].startswith("MP2")
+                }
+                self.assertEqual(listed, expected)
+
+    def test_the_archive_entry_does_not_replace_the_ccsd_t_energy(self):
+        # The archive repeats it rounded and may break it across two lines.
+        parser = _P.GaussianParser()
+        parser.lines = [
+            " CCSD(T)= -0.76220673473D+02",
+            " MP4DQ=-76.2162398\\MP4SDQ=-76.217617\\CCSD=-76.2179004\\CCSD(T)=-76.22067",
+            " 35\\RMSD=6.451e-09\\PG=C02V [C2(O1),SGV(H2)]\\\\@",
+        ]
+        parser.parse_energy_components()
+        self.assertEqual(
+            parser.data["energy_components"],
+            [
+                {
+                    "label": "CCSD(T) Total",
+                    "value": -76.220673473,
+                    "dimensionless": False,
+                }
+            ],
+        )
+
+    def test_other_methods_are_not_listed_as_ccsd(self):
+        parser = _P.GaussianParser()
+        parser.lines = [
+            " #p CISD/6-31G(d)",
+            " ----------------",
+            " Wavefunction amplitudes converged. E(Corr)=     -76.198067725    ",
+            " Normal termination of Gaussian 16",
+            " #p BD(T)/6-31G(d)",
+            " -----------------",
+            " Wavefunction amplitudes converged. E(Corr)=     -76.205552544    ",
+        ]
+        parser.parse_energy_components()
+        self.assertEqual(
+            [(c["label"], c["value"]) for c in parser.data["energy_components"]],
+            [("CISD Total", -76.198067725), ("BD Total", -76.205552544)],
+        )
+
+    def test_the_energy_of_a_step_is_that_of_the_method(self):
+        mp4 = [
+            " SCF Done:  E(RHF) =  -76.0105049953     A.U. after   10 cycles",
+            " E2 =    -0.1861195369D+00 EUMP2 =    -0.76196624532172D+02",
+            " E3=       -0.59321557D-02        EUMP3=      -0.76202556688D+02",
+            " E4(DQ)=   -0.21097075D-02        UMP4(DQ)=   -0.76204666395D+02",
+            " E4(SDQ)=  -0.27072770D-02        UMP4(SDQ)=  -0.76205263965D+02",
+            " E4(SDTQ)= -0.44855713D-02        UMP4(SDTQ)= -0.76207042259D+02",
+        ]
+        bdt = [
+            " Wavefunction amplitudes converged. E(Corr)=     -76.205552544    ",
+            " BD(T)= -0.76207481209D+02",
+            " 4DQ=-76.2046664\\BDRef=-76.0097329\\BD=-76.2055525\\BD(T)=-76.2074812\\RMS",
+        ]
+        for lines, energy in ((mp4, -76.207042259), (bdt, -76.207481209)):
+            with self.subTest(energy=energy):
+                parser = _P.GaussianParser()
+                parser.lines = ["                          Input orientation:"] + lines
+                parser.data = {"all_gradients": [], "scan_steps": []}
+                parser._scan_offsets = {}
+                with patch.object(
+                    parser, "_input_geometry", return_value=(["H"], [[0, 0, 0]])
+                ):
+                    parser._read_optimization(0, len(parser.lines))
+                self.assertEqual(parser.data["scan_steps"][0]["energy"], energy)
 
 
 class ScansCarryEveryScannedCoordinate(unittest.TestCase):
@@ -400,6 +653,59 @@ class ScansCarryEveryScannedCoordinate(unittest.TestCase):
         self.assertAlmostEqual(points[0]["energy"], -149.94436, places=5)
         self.assertAlmostEqual(points[-1]["energy"], -149.94155, places=5)
 
+    def _scanned(self, lines, n_points):
+        parser = _P.GaussianParser()
+        parser.data = {"scan_steps": [{"scan_step_id": n + 1} for n in range(n_points)]}
+        parser._attach_scan_values(lines, 0)
+        return parser.data["scan_steps"]
+
+    def test_a_scan_over_a_variable_of_a_symbolic_z_matrix(self):
+        steps = self._scanned(
+            [
+                " !       oo          1.45     estimate D2E/DX2                          !",
+                " !        d         90.0      Scan                                      !",
+                " Summary of Optimized Potential Surface Scan (add -149.0 to energies):",
+                "                           1         2         3         4",
+                "     Eigenvalues --    -0.94199  -0.94376  -0.94486  -0.94545",
+                "           oo           1.46411   1.46492   1.46706   1.46940",
+                "           d           90.00000 105.00000 120.00000 135.00000",
+            ],
+            4,
+        )
+        self.assertEqual([s["scan_coord"] for s in steps], [90.0, 105.0, 120.0, 135.0])
+        self.assertNotIn("scan_coord2", steps[0])
+
+    def test_a_bond_variable_named_b1_is_scanned_like_d1(self):
+        steps = self._scanned(
+            [
+                " !       B1          1.45     Scan                                      !",
+                " !       D1         90.0      Scan                                      !",
+                " Summary of Optimized Potential Surface Scan (add -149.0 to energies):",
+                "                           1         2         3         4         5",
+                "           B1           1.45000   1.50000   1.55000   1.55000   1.50000",
+                "           D1          90.00000  90.00000  90.00000 110.00000 110.00000",
+                "                           6         7         8         9",
+                "           B1           1.45000   1.45000   1.50000   1.55000",
+                "           D1         110.00000 130.00000 130.00000 130.00000",
+            ],
+            9,
+        )
+        self.assertEqual(
+            [(s["scan_coord"], s["scan_coord2"]) for s in steps],
+            [
+                (1.45, 90.0),
+                (1.5, 90.0),
+                (1.55, 90.0),
+                (1.55, 110.0),
+                (1.5, 110.0),
+                (1.45, 110.0),
+                (1.45, 130.0),
+                (1.5, 130.0),
+                (1.55, 130.0),
+            ],
+        )
+        self.assertEqual(steps[0]["scan_labels"], ("B1", "D1"))
+
     def test_an_mp2_rigid_scan_over_one(self):
         points = self._points("water_mp2_rigid_scan.out")
         self.assertEqual(
@@ -410,6 +716,33 @@ class ScansCarryEveryScannedCoordinate(unittest.TestCase):
             points, (-76.18226, -76.19306, -76.19671, -76.19526, -76.19024)
         ):
             self.assertAlmostEqual(point["energy"], energy, places=5)
+
+    def test_an_mp4_rigid_scan_over_two(self):
+        points = self._points("water_mp4_rigid_scan2d.out")
+        self.assertEqual(points[0]["scan_labels"], ("r", "a"))
+        # N, r, a and MP4SDTQ of the summary; the SCF column ends at -76.00973.
+        printed = (
+            (0.86, 100.0, -76.19149),
+            (0.91, 100.0, -76.20260),
+            (0.96, 100.0, -76.20661),
+            (0.86, 105.0, -76.19254),
+            (0.91, 105.0, -76.20339),
+            (0.96, 105.0, -76.20712),
+            (0.86, 110.0, -76.19217),
+            (0.91, 110.0, -76.20277),
+            (0.96, 110.0, -76.20625),
+        )
+        self.assertEqual(len(points), len(printed))
+        for point, (r, a, energy) in zip(points, printed):
+            self.assertEqual((point["scan_coord"], point["scan_coord2"]), (r, a))
+            self.assertAlmostEqual(point["energy"], energy, places=5)
+
+    def test_a_qcisd_t_rigid_scan(self):
+        points = self._points("water_qcisdt_rigid_scan.out")
+        self.assertEqual(
+            [(p["scan_coord"], p["energy"]) for p in points],
+            [(0.86, -76.192959097), (0.91, -76.203873977), (0.96, -76.207681378)],
+        )
 
     def test_a_rigid_scan_over_two_variables(self):
         parser = _P.GaussianParser()

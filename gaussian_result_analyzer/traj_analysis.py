@@ -330,6 +330,11 @@ class TrajectoryResultDialog(QDialog):
         groups = {}
         has_scan_ids = False
 
+        # A plain optimization beside a scan in the file is not a scan point.
+        points = {s.get("scan_step_id") for s in steps if s.get("type") == "scan_step"}
+        if points:
+            steps = [s for s in steps if s.get("scan_step_id") in points]
+
         for s in steps:
             sid = s.get("scan_step_id", None)
             if sid is not None:

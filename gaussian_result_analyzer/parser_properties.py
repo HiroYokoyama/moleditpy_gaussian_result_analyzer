@@ -701,9 +701,10 @@ class _PropertyParsingMixin:
             rows.append(row)
         return rows
 
-    def _esp_scheme(self):
-        """Display name of the electrostatic-potential charges this job requested."""
-        route = (_route_text(self.lines[:400]) or "").upper()
+    def _esp_scheme(self, line):
+        """Display name of the electrostatic-potential charges printed at *line*."""
+        start, end = next((r for r in self._job_ranges() if r[0] <= line < r[1]))
+        route = (_route_text(self.lines[start:end]) or "").upper()
         if "CHELPG" in route:
             return "CHELPG"
         if re.search(r"\bMK\b", route):
@@ -714,7 +715,6 @@ class _PropertyParsingMixin:
         """Every charge scheme the job printed; the last print of each wins."""
         self.data["charges"] = {}
         charges = self.data["charges"]
-        esp_name = self._esp_scheme()
         npa_read = False
         for i, line in enumerate(self.lines):
             text = line.strip()
@@ -729,7 +729,7 @@ class _PropertyParsingMixin:
             elif text == "ESP charges:":
                 rows = self._charge_rows(i + 1)
                 if rows:
-                    charges[esp_name] = rows
+                    charges[self._esp_scheme(i)] = rows
             elif text in ("APT charges:", "APT atomic charges:"):
                 rows = self._charge_rows(i + 1)
                 if rows:

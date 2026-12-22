@@ -8,6 +8,12 @@
 - IR and Raman columns show "-" when the block has no such spectrum, instead of 0.00.
 - Frequency window: Play stays disabled in manual displacement mode when another mode is selected, and closing the window while it records a GIF stops the export instead of continuing to draw.
 - **Wrong results** (up to 2.2.0): "Optimization converged: Yes" was shown when an earlier scan point or job step had converged but the last optimization stopped or was still running.
+- **Wrong results** (up to 2.2.0): after rerunning a calculation under the same file name, the orbital cubes of the earlier run were shown. A cube older than the output (or the checkpoint the orbitals come from) is now computed again. Redo orbital pictures made after such a rerun.
+- **Wrong results** (up to 2.2.0): optimization, scan and IRC energies of MP2, CCSD, CCSD(T), double-hybrid and TD-DFT jobs were the SCF energies. They are now the energies of the method. An MP2 reaction path also mixed the two, giving a false well at the saddle point.
+- **Wrong results** (up to 2.2.0): gradient arrows could point the wrong way for more than 50 atoms when the structure came from the checkpoint file (`Geom=AllCheck`), and in a running optimization the arrows of the previous step were drawn on the new structure; they are now left out there.
+- **Wrong results** (up to 2.2.0): an SCF energy printed with an exponent (`-0.865E-01`, semiempirical methods) lost it.
+- **Wrong results** (up to 2.2.0): a scan followed by another scan or optimization in the same file lost scan points to the later job. Points of a second scan are now numbered on from the first.
+- **Wrong results** (up to 2.2.0): in files with several jobs, ESP charges were listed under the first job's scheme name (CHELPG or Merz-Kollman).
 - Closing the trajectory window while it records a GIF stops the export instead of continuing to draw into the closed window.
 
 ## 2.2.0 — 2026-12-20

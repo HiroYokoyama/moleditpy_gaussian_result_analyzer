@@ -142,7 +142,13 @@ _STEP = re.compile(
 #: The converged energy: SCF Done, or an MCSCF (CASSCF) iteration, which prints none.
 _SCF_DONE = re.compile(
     r"^\s*(?:SCF Done:\s+E\(\S+\)\s*=|ITN=\s*\d+\s+MaxIt=\s*\d+\s+E=)"
-    r"\s*(-?\d+\.\d+)"
+    r"\s*(-?\d+\.\d+(?:[DE][-+]\d+)?)"
+)
+#: The total energy of the method itself, printed after the SCF one it starts from.
+_METHOD_ENERGY = re.compile(
+    r"(?:EUMP2\s*=|E2\(\w+\)\s*=.*\bE\(\w+\)\s*=|\bE\(TD-HF/TD-DFT\)\s*="
+    r"|Wavefunction amplitudes converged\. E\(Corr\)=|^\s*CCSD\(T\)=)"
+    r"\s*(-?\d*\.\d+(?:[DE][-+]\d+)?)"
 )
 _CONVERGED_ROW = re.compile(
     r"^\s*((?:Maximum|RMS)\s+(?:Force|Displacement))\s+"
@@ -180,6 +186,11 @@ _IRC_DIRECTION = re.compile(r"^\s*Point Number\s+\d+\s+in\s+(FORWARD|REVERSE)\s+
 _IRC_NET = re.compile(r"NET REACTION COORDINATE UP TO THIS POINT\s*=\s*(-?\d+\.\d+)")
 _IRC_CHK_ENERGY = re.compile(r"^\s*Energy From Chk\s*=\s*(-?\d+\.\d+)")
 _RIGID_SCAN = "Scan the potential surface."
+
+
+def _float_d(text):
+    """Float from Fortran notation, which may write the exponent with a D."""
+    return float(text.replace("D", "E"))
 
 
 def symbol_for(atomic_number):
@@ -271,7 +282,7 @@ class _StructureParsingMixin:
                 continue
             scf = _SCF_DONE.match(line)
             if scf:
-                self.data["scf_energy"] = float(scf.group(1))
+                self.data["scf_energy"] = _float_d(scf.group(1))
                 continue
             if "on scan point" in line:
                 self.data["is_scan"] = True
@@ -381,12 +392,13 @@ class _StructureParsingMixin:
         return rotation
 
     def _input_section_coords(self):
-        """Cartesian coordinates as typed in the input, or None for a Z-matrix."""
+        """Coordinates typed in the input or read from the checkpoint; None for a Z-matrix."""
         start = next(
             (i for i, l in enumerate(self.lines) if "Symbolic Z-matrix:" in l), None
         )
         if start is None:
-            return None
+            found = self._checkpoint_structure(0, len(self.lines))
+            return found[1] if found else None
         coords = []
         for line in self.lines[start + 2 :]:
             parts = line.split()
@@ -522,6 +534,12 @@ class _StructureParsingMixin:
             if rotation is not None:
                 for g in grads:
                     g["vector"] = [float(v) for v in rotation @ np.array(g["vector"])]
+            elif np is not None and len(input_coords) > 1:
+                logging.info(
+                    "Gaussian: the last forces belong to an earlier geometry than "
+                    "the final structure; they are left out"
+                )
+                return
         self.data["gradients"] = grads
 
     def _input_geometry(self, header_idx):
@@ -569,6 +587,7 @@ class _StructureParsingMixin:
         orientation may be rotated from one point to the next.
         """
         self.data["scan_steps"] = []
+        self._scan_offsets = {}
         ranges = self._job_ranges()
         irc = [
             r for r in ranges if any(_IRC_BANNER in l for l in self.lines[r[0] : r[1]])
@@ -595,13 +614,24 @@ class _StructureParsingMixin:
         route = _route_text(job)
         return route is None or bool(_OPT_KEYWORD.search(route))
 
+    def _scan_offset(self, start):
+        """Points read from the jobs before line *start*, whose numbering goes on."""
+        offset = max((s["scan_step_id"] for s in self.data["scan_steps"]), default=0)
+        self._scan_offsets[start] = offset
+        return offset
+
     def _read_rigid_scan(self, start, end):
         """Append one point per single-point energy of a rigid (Scan) job."""
         self.data["is_scan"] = True
         grads_at = {g["line"]: g["grads"] for g in self.data["all_gradients"]}
         geometry, points = None, []
+        offset = self._scan_offset(start)
         for i in range(start, end):
             line = self.lines[i]
+            method = _METHOD_ENERGY.search(line)
+            if method and points:
+                points[-1]["energy"] = _float_d(method.group(1))
+                continue
             header = _GEOMETRY_HEADER.match(line)
             if header:
                 if header.group(1) != "Standard" or geometry is None:
@@ -617,9 +647,9 @@ class _StructureParsingMixin:
                 points.append(
                     {
                         "type": "scan_step",
-                        "scan_step_id": len(points) + 1,
+                        "scan_step_id": offset + len(points) + 1,
                         "step": 1,
-                        "energy": float(scf.group(1)),
+                        "energy": _float_d(scf.group(1)),
                         "atoms": atoms,
                         "coords": coords,
                         "convergence": {},
@@ -708,7 +738,11 @@ class _StructureParsingMixin:
                 continue
             scf = _SCF_DONE.match(line)
             if scf:
-                energy = float(scf.group(1))
+                energy = _float_d(scf.group(1))
+                continue
+            method = _METHOD_ENERGY.search(line)
+            if method:
+                energy = _float_d(method.group(1))
                 continue
             if i in grads_at:
                 grads = grads_at[i]
@@ -766,9 +800,9 @@ class _StructureParsingMixin:
                 chk_energy = float(found.group(1))
         energy = None
         for line in reversed(self.lines[:point_line]):
-            scf = _SCF_DONE.match(line)
+            scf = _METHOD_ENERGY.search(line) or _SCF_DONE.match(line)
             if scf:
-                energy = float(scf.group(1))
+                energy = _float_d(scf.group(1))
                 break
         if chk_energy is not None and (
             energy is None or abs(energy - chk_energy) > 1e-6
@@ -786,7 +820,8 @@ class _StructureParsingMixin:
         grads_at = {g["line"]: g["grads"] for g in self.data["all_gradients"]}
         current = {"energy": None, "geometry": None, "grads": [], "conv": {}}
         counts = {}
-        scan = bool(self.data.get("is_scan"))
+        scan = any("on scan point" in line for line in self.lines[start:end])
+        offset = self._scan_offset(start)
 
         def flush(point):
             if current["geometry"] is None or current["energy"] is None:
@@ -796,7 +831,7 @@ class _StructureParsingMixin:
             steps.append(
                 {
                     "type": "scan_step" if scan else "opt_cycle",
-                    "scan_step_id": point,
+                    "scan_step_id": offset + point,
                     "step": counts[point],
                     "energy": current["energy"],
                     "atoms": atoms,
@@ -822,7 +857,11 @@ class _StructureParsingMixin:
                 continue
             scf = _SCF_DONE.match(line)
             if scf:
-                current["energy"] = float(scf.group(1))
+                current["energy"] = _float_d(scf.group(1))
+                continue
+            method = _METHOD_ENERGY.search(line)
+            if method:
+                current["energy"] = _float_d(method.group(1))
                 continue
             if i in grads_at:
                 current["grads"] = grads_at[i]
@@ -847,19 +886,25 @@ class _StructureParsingMixin:
         flush(point if closed is None else closed)
 
     def parse_scan_results_table(self):
-        """Attach the scanned coordinate from the end-of-job summary table."""
+        """Attach the scanned coordinate from each scan's end-of-job summary table."""
+        offsets = getattr(self, "_scan_offsets", {})
+        for start, end in self._job_ranges():
+            self._attach_scan_values(self.lines[start:end], offsets.get(start, 0))
+
+    def _attach_scan_values(self, lines, offset):
+        """The scanned coordinate of one job's points, numbered from offset + 1."""
         scan_names = []
-        for line in self.lines:
+        for line in lines:
             match = re.match(r"^\s*!\s+([RADL]\d+)\s+\S+.*\bScan\b", line)
             if match and match.group(1) not in scan_names:
                 scan_names.append(match.group(1))
         if not scan_names:
             return
         values = []
-        for i, line in enumerate(self.lines):
+        for i, line in enumerate(lines):
             if "Summary of Optimized Potential Surface Scan" not in line:
                 continue
-            for row_line in self.lines[i + 1 :]:
+            for row_line in lines[i + 1 :]:
                 row = row_line.split()
                 if not row or row_line.strip().startswith("---"):
                     break
@@ -869,6 +914,6 @@ class _StructureParsingMixin:
                     values.extend(float(v) for v in re.findall(r"-?\d+\.\d+", rest))
             break
         for step in self.data["scan_steps"]:
-            idx = step.get("scan_step_id", 0) - 1
+            idx = step.get("scan_step_id", 0) - 1 - offset
             if 0 <= idx < len(values):
                 step["scan_coord"] = values[idx]

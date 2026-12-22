@@ -20,7 +20,12 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QRect
 from PySide6.QtGui import QPainter, QPen, QColor, QFont, QAction
 
-from .utils import cube_holds_other_orbital, mo_number
+from .utils import (
+    cube_holds_other_orbital,
+    cube_is_current,
+    mo_number,
+    orbital_source,
+)
 
 #: CODATA 2018 Hartree energy in eV.
 HARTREE_TO_EV = 27.211386245988
@@ -385,12 +390,13 @@ class EnergyDiagramDialog(QDialog):
 
         # 1. Try to find the exact _cubes subfolder from parser filename
         own_cube_dir_name = None
-        base = None
+        base = source = None
         parent_dlg = self.parent()
         if parent_dlg and hasattr(parent_dlg, "parent_dlg") and parent_dlg.parent_dlg:
             main_dlg = parent_dlg.parent_dlg
             if hasattr(main_dlg, "parser") and main_dlg.parser:
                 if hasattr(main_dlg.parser, "filename") and main_dlg.parser.filename:
+                    source = orbital_source(main_dlg.parser)
                     res_dir = os.path.dirname(main_dlg.parser.filename)
                     base = os.path.splitext(os.path.basename(main_dlg.parser.filename))[
                         0
@@ -440,7 +446,8 @@ class EnergyDiagramDialog(QDialog):
                 files = [
                     f
                     for f in sorted(glob.glob(full_p))
-                    if not cube_holds_other_orbital(f, number, spin)
+                    if cube_is_current(f, source)
+                    and not cube_holds_other_orbital(f, number, spin)
                 ]
                 if files:
                     break

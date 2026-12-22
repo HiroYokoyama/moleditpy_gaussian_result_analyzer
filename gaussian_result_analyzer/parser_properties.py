@@ -3,6 +3,11 @@
 import re
 import logging
 
+try:
+    import numpy as np
+except ImportError:  # the pytest-only CI job has no numpy
+    np = None
+
 from .parser_structure import _route_text
 
 #: Debye per atomic unit of dipole moment
@@ -15,6 +20,8 @@ _DIPOLE = re.compile(
     r"X=\s*(-?\d+\.\d+)\s+Y=\s*(-?\d+\.\d+)\s+Z=\s*(-?\d+\.\d+)\s+Tot=\s*(-?\d+\.\d+)"
 )
 _S2 = re.compile(r"^\s*<Sx>=.*<S\*\*2>=\s*(-?\d+\.\d+)")
+#: The method whose amplitudes a job converges, as its route names it.
+_CLUSTER_METHOD = re.compile(r"QCISD|CISD|CCSD|CCD|CID|\bBD\b")
 _DISPERSION = re.compile(r"Dispersion energy=\s*(-?\d+\.\d+)\s+Hartrees")
 _NBO_ROW = re.compile(
     r"^\s*(\d+)\.\s+((?:BD|CR|LP|LV|RY|3C|3Cn)\*?\s*\(\s*\d+\))\s*(.+?)\s+"
@@ -35,7 +42,7 @@ _NBO_TOTAL = re.compile(
 )
 _NPA_ROW = re.compile(
     r"^\s*([A-Z][a-z]?)\s*(\d+)\s+(-?\d+\.\d+)\s+(\d+\.\d+)\s+"
-    r"(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s*$"
+    r"(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)(?:\s+-?\d+\.\d+)?\s*$"
 )
 _CONFIG_ORBITAL = re.compile(r"(\d+[a-z][a-z0-9]*)\(\s*(\d+\.\d+)\)", re.IGNORECASE)
 _NAO_ROW = re.compile(
@@ -64,13 +71,6 @@ def _split_atom_label(line):
 
 class _PropertyParsingMixin:
     """Parsing of scalar and per-atom properties."""
-
-    def _last_index(self, predicate):
-        """Index of the last line satisfying *predicate*, or None."""
-        for i in range(len(self.lines) - 1, -1, -1):
-            if predicate(self.lines[i]):
-                return i
-        return None
 
     def _nbo_run_start(self):
         """Line where the last NBO analysis begins: its first table after an SCF.
@@ -120,13 +120,26 @@ class _PropertyParsingMixin:
         """The last dipole moment, printed in Debye in the standard orientation."""
         self.data["dipoles"] = None
         self.data["dipole"] = None
-        i = self._last_index(lambda l: "Dipole moment (field-independent basis" in l)
+        # An ONIOM job prints its own dipole after those of its layers.
+        oniom = self._oniom_ranges()
+        i = None
+        for n, line in enumerate(self.lines):
+            if "ONIOM: Dipole moment (Debye)" in line or (
+                "Dipole moment (field-independent basis" in line
+                and not any(start <= n < end for start, end in oniom)
+            ):
+                i = n
         if i is None or i + 1 >= len(self.lines):
             return
         match = _DIPOLE.search(self.lines[i + 1])
         if not match:
             return
         x, y, z, total = (float(match.group(k)) for k in (1, 2, 3, 4))
+        if "ONIOM" in self.lines[i]:
+            vector = self._oniom_dipole_in_final_frame(i, (x, y, z))
+            if vector is None:
+                return
+            x, y, z = vector
         self.data["dipoles"] = {
             "vector_au": (x / AU_TO_DEBYE, y / AU_TO_DEBYE, z / AU_TO_DEBYE),
             "vector_debye": (x, y, z),
@@ -136,6 +149,31 @@ class _PropertyParsingMixin:
             "magnitude": total,
         }
         self.data["dipole"] = self.data["dipoles"]
+
+    def _oniom_dipole_in_final_frame(self, line, vector):
+        """An ONIOM dipole in the frame of data["coords"], or None.
+
+        A job with forces prints it in the input orientation.
+        """
+        end = next(e for s, e in self._job_ranges() if s <= line < e)
+        forces = next(
+            (g for g in self.data.get("all_gradients") or [] if line < g["line"] < end),
+            None,
+        )
+        if forces is None:
+            return vector
+        rotation = None
+        if forces["geometry_line"] is not None:
+            coords = self._input_geometry(forces["geometry_line"])[1]
+            rotation = self._rotation_between(coords, self.data.get("coords") or [])
+        if rotation is None:
+            logging.info(
+                "Gaussian: the ONIOM dipole at line %d has no known orientation; "
+                "it is left out",
+                line + 1,
+            )
+            return None
+        return tuple(round(float(v), 4) for v in rotation @ np.array(vector))
 
     def parse_spin_contamination(self):
         """<S**2> of the final wavefunction against the ideal S(S+1)."""
@@ -171,7 +209,7 @@ class _PropertyParsingMixin:
             ("MP2 Total", re.compile(r"EUMP2\s*=\s*" + _D_FLOAT), False),
             (
                 "Double-Hybrid Correlation",
-                re.compile(r"\bE2\(\w+\)\s*=\s*" + _D_FLOAT),
+                re.compile(r"\bE2\(\w+\)\s*=\s*" + _D_FLOAT + r".*\bE\(\w+\)\s*="),
                 False,
             ),
             (
@@ -179,6 +217,7 @@ class _PropertyParsingMixin:
                 re.compile(r"\bE2\(\w+\)\s*=.*\bE\(\w+\)\s*=\s*" + _D_FLOAT),
                 False,
             ),
+            ("MP4 Total", re.compile(r"\bUMP4\(\w+\)\s*=\s*" + _D_FLOAT), False),
             (
                 "CCSD Total",
                 re.compile(
@@ -186,7 +225,11 @@ class _PropertyParsingMixin:
                 ),
                 False,
             ),
-            ("CCSD(T) Total", re.compile(r"CCSD\(T\)=\s*" + _D_FLOAT), False),
+            (
+                "CCSD(T) Total",
+                re.compile(r"^\s*(?:CCSD|QCISD|BD)\(T\)=\s+" + _D_FLOAT),
+                False,
+            ),
             ("T1 Diagnostic", re.compile(r"T1 Diagnostic\s*=\s*" + _D_FLOAT), True),
             (
                 "Counterpoise Corrected",
@@ -195,15 +238,25 @@ class _PropertyParsingMixin:
             ),
             ("BSSE", re.compile(r"BSSE energy\s*=\s*" + _D_FLOAT), False),
         )
-        for line in self.lines:
-            for label, pattern, dimensionless in patterns:
-                match = pattern.search(line)
-                if match:
-                    found[label] = (_float_d(match.group(1)), dimensionless)
+        for start, end in self._job_ranges():
+            job = self.lines[start:end]
+            route = (_route_text(job) or "").upper()
+            method = _CLUSTER_METHOD.search(route)
+            for line in job:
+                for rank, (label, pattern, dimensionless) in enumerate(patterns):
+                    match = pattern.search(line)
+                    if not match:
+                        continue
+                    if label == "MP4 Total" and not re.search(r"\bMP4", route):
+                        continue  # a step on the way to a coupled-cluster energy
+                    if label.startswith("CCSD") and method:
+                        label = label.replace("CCSD", method.group())
+                    found[label] = (rank, _float_d(match.group(1)), dimensionless)
         self.data["energy_components"] = [
-            {"label": label, "value": found[label][0], "dimensionless": found[label][1]}
-            for label, _p, _d in patterns
-            if label in found
+            {"label": label, "value": value, "dimensionless": dimensionless}
+            for label, (_rank, value, dimensionless) in sorted(
+                found.items(), key=lambda item: item[1][0]
+            )
         ]
 
     def parse_nbo_orbitals(self):
@@ -558,8 +611,8 @@ class _PropertyParsingMixin:
         Each entry is {"index", "element", "atom", "lang", "kind",
         "ao", "occupancy", "energy"} where kind is Cor/Val/Ryd and ao
         the orbital label inside the parentheses (e.g. "2p"). The first
-        table is the spin-summed one in open-shell jobs; NBO 3.1 prints
-        no Energy column there, so energy is None for its rows.
+        table is the spin-summed one in open-shell jobs, which has no Energy
+        column (NBO 7 prints the spin density there), so energy is None.
         [] when no table was printed.
         """
         rows = []
@@ -574,7 +627,10 @@ class _PropertyParsingMixin:
         )
         if start is not None:
             gap = 0
+            has_energy = True
             for line in self.lines[start + 1 :]:
+                if not rows and "Occupancy" in line:
+                    has_energy = "Energy" in line
                 if rows and "natural atomic orbital occupancies" in line.lower():
                     break  # the next (per-spin) NAO table begins
                 match = _NAO_ROW.match(line)
@@ -590,7 +646,9 @@ class _PropertyParsingMixin:
                             "ao": match.group(6).strip(),
                             "occupancy": float(match.group(7)),
                             "energy": (
-                                float(match.group(8)) if match.group(8) else None
+                                float(match.group(8))
+                                if match.group(8) and has_energy
+                                else None
                             ),
                         }
                     )

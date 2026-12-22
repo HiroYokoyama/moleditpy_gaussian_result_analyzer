@@ -1,5 +1,31 @@
 # Changelog
 
+## 2.4.0 — 2026-12-23
+
+### Added
+
+- Energy map for scans over two coordinates. The trajectory window reads both scanned coordinates of a relaxed or rigid scan and draws the energy as a filled contour map; clicking a point shows its structure. The CSV export and the command line list the second coordinate as well.
+- `Graph Settings` in the trajectory window: title, axis labels, font and marker size, line and point colors, grid, energy limit, and for the map its colors, contour levels, line labels and swapped axes. Absolute/relative energy, log scale, unit and X axis moved there. The graph options and the unit are remembered; the title and axis labels are not.
+- `Unselect` hides the mark of the current step, so that the graph can be saved without it.
+
+### Wrong results
+
+- (up to 2.3.0) ONIOM jobs: the energy, and that of every optimization, scan and IRC step, was the one of the last layer calculated (for ethanol, -0.076 instead of -115.727 Eh). It is now the extrapolated ONIOM energy, and the dipole moment is the combined one. Orbitals, charges, NBO results, `<S**2>` and post-HF energies, which Gaussian prints for single layers only, are no longer shown as the molecule's; the same holds for an ONIOM checkpoint file. The energy is named "ONIOM energy", with "(excited state)" for a TD job, where Gaussian extrapolates the excited state.
+- (up to 2.3.0) Frequencies of a job with frozen atoms: Gaussian lists only the moving atoms, and their displacements were drawn on the wrong atoms.
+- (up to 2.3.0) CBS-QB3 and MP4 jobs: the CBS extrapolation term, or the MP2 energy of the MP4 step, was listed as "Double-Hybrid Correlation".
+- (up to 2.3.0) Scans over two coordinates were plotted against the first one only, so that points with the same value lay on top of each other.
+- (up to 2.3.0) Open-shell jobs with a linked NBO 7: the population table was read from the alpha set instead of the whole molecule, and spin densities were listed as the energies of the natural atomic orbitals.
+- (up to 2.3.0) Checkpoint files of optimizations and relaxed scans: the energies of the steps lacked their whole-number part (-0.944 instead of -149.944 Eh) in files that store them relative to a reference energy.
+- (up to 2.3.0) Checkpoint files of rigid scans showed the energy of the first point with the structure of the last one. No energy is shown now.
+- (up to 2.3.0) Checkpoint files of EOM-CCSD jobs gave wrong excitation energies. They are no longer read; the output file has the correct ones.
+- (up to 2.3.0) Optimizations and scans with MP3, MP4, QCISD(T) or BD(T) used the energies of MP2, QCISD or BD.
+- (up to 2.3.0) The CCSD(T) energy lost its last digits, and could be cut after any digit, where the archive entry broke it across two lines. CISD, QCISD and BD energies were listed as "CCSD Total". MP4, QCISD(T) and BD(T) totals were missing from the energy components.
+- (up to 2.3.0) Scans over a named variable of a Z-matrix had no coordinate values.
+
+### Fixed
+
+- Trajectory window: switching between scan points and the full trajectory with the log scale on raised an error, and on the log scale the lowest point had no mark.
+
 ## 2.3.0 — 2026-12-22
 
 - Support selecting among multiple harmonic frequency blocks within a single Gaussian job (e.g. `Opt=(TS, CalcFC)` + `Freq`, `Opt=(CalcAll)`, or `Opt=(RecalcFC=N)`). `GaussianParser.parse_frequencies()` now collects every `Harmonic frequencies` block into `data["frequency_sets"]` paired with its preceding orientation geometry, step/final label, and isolated IR/Raman/normal-mode data while keeping `data["frequencies"]` and `data["freq_coords"]` pointing to the last block for backward compatibility.

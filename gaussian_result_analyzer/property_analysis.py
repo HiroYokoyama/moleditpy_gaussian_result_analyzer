@@ -29,7 +29,8 @@ def property_rows(data):
     rows = []
     energy = data.get("scf_energy")
     if energy is not None:
-        rows.append(["SCF Energy (Eh)", f"{energy:.8f}"])
+        label = data.get("energy_label", "SCF Energy")
+        rows.append([f"{label} (Eh)", f"{energy:.8f}"])
     rows.append(["Charge", str(data.get("charge", 0))])
     rows.append(["Multiplicity", str(data.get("mult", 1))])
     if data.get("version"):

@@ -1,5 +1,7 @@
 """GaussianParser: assembles the parsing mixins and drives parse_all's step order."""
 
+import logging
+
 from .parser_structure import _StructureParsingMixin, _route_text
 from . import fchk
 from .parser_electronic import _ElectronicParsingMixin
@@ -220,7 +222,28 @@ class GaussianParser(
                     "dimensionless": False,
                 }
             ]
-        self._take_orbitals(sections)
+        if "Unrelaxed Scan Reference Energy" in sections:
+            # The geometry and orbitals are the last point's, the energies the first's.
+            data["scf_energy"] = None
+            data["energy_components"] = []
+        if sections.get("ONIOM"):
+            logging.warning(
+                "Checkpoint %s: orbitals and charges left out, they belong to one "
+                "ONIOM layer",
+                filename,
+            )
+            if "Unrelaxed Scan Reference Energy" not in sections:
+                data["scf_energy"] = sections.get("Total Energy")
+            excited = "ETran scalars" in sections
+            data["energy_label"] = "ONIOM energy" + (
+                " (excited state)" if excited else ""
+            )
+            data["charges"] = {}
+            data["energy_components"] = []
+            data["spin_s2"] = None
+            data["tddft"] = []
+        else:
+            self._take_orbitals(sections)
         if progress is not None:
             progress(1, 1, "Finished")
 
@@ -260,6 +283,7 @@ class GaussianParser(
                 progress(done, total, label)
             getattr(self, method)()
         self._drop_population_of_another_geometry()
+        self._drop_oniom_layer_results()
         if progress is not None:
             progress(total, total, "Finished")
 

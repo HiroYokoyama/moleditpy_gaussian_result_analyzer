@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 — 2026-12-22
+
+- Support selecting among multiple harmonic frequency blocks within a single Gaussian job (e.g. `Opt=(TS, CalcFC)` + `Freq`, `Opt=(CalcAll)`, or `Opt=(RecalcFC=N)`). `GaussianParser.parse_frequencies()` now collects every `Harmonic frequencies` block into `data["frequency_sets"]` paired with its preceding orientation geometry, step/final label, and isolated IR/Raman/normal-mode data while keeping `data["frequencies"]` and `data["freq_coords"]` pointing to the last block for backward compatibility.
+- Add a `Frequency Set` selector (`QComboBox`) to `FrequencyDialog` when a job contains multiple frequency blocks; switching blocks updates the mode list, IR/Raman spectrum window, and maps 3D displacement vectors and animation onto that block's matching geometry (restoring the original geometry when the dialog closes).
+
 ## 2.2.0 — 2026-12-20
 
 - Switch multi-orbital MO cube generation (`mo_engine.BatchCalcWorker`) to shared-basis evaluation (`BasisSetEngine.evaluate_mos_on_grid`) with chunk-level parallelism and memory-bounded orbital batching, and optimize `CubeWriter.write` bulk float formatting (100% byte-identical `.cube` output, ~3–3.5× faster than per-orbital threading and lower peak memory).

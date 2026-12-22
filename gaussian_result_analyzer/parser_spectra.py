@@ -3,7 +3,7 @@
 import re
 import logging
 
-from .parser_structure import _GEOMETRY_HEADER
+from .parser_structure import _GEOMETRY_HEADER, _STEP
 
 #: Imaginary vibrations smaller than this (cm^-1) are counted but marked "soft":
 #: often numerical noise (methyl rotors, grid, loose convergence), but not always.
@@ -70,25 +70,26 @@ def _float_d(text):
 class _SpectraParsingMixin:
     """Parsing of spectra and thermochemistry."""
 
-    def parse_frequencies(self):
-        """Normal modes from the last Harmonic frequencies section.
+    @staticmethod
+    def _format_frequency_set_label(index, total, opt_step, is_final, modes):
+        """Human-readable label for a frequency block in a multi-block job."""
+        if is_final and index == total - 1:
+            kind = "Final Freq"
+        elif opt_step is not None:
+            kind = f"Opt Step {opt_step}"
+        else:
+            kind = f"Freq {index + 1}"
+        imaginary, _soft = classify_imaginary([m.get("freq", 0.0) for m in modes])
+        return f"#{index + 1}: {kind} ({len(imaginary)} imag)"
 
-        Only the 3-per-row table is read. Freq=HPModes prints a higher-precision
-        table first and this one after it, so the two never need merging.
-        """
-        self.data["frequencies"] = []
-        start = None
-        for i, line in enumerate(self.lines):
-            if "Harmonic frequencies (cm**-1)" in line:
-                start = i
-        if start is None:
-            return
-        self.data["freq_coords"] = self._frequency_geometry(start)
-        n_atoms = len(self.data.get("atoms", []))
+    def _parse_frequency_block(self, start, block_end, n_atoms):
+        """Parse one Harmonic frequencies section within [start, block_end)."""
         modes = []
         current = []
+        has_ir = False
+        has_raman = False
         i = start
-        while i < len(self.lines):
+        while i < block_end:
             stripped = self.lines[i].strip()
             if stripped.startswith("Frequencies ---"):
                 current = []  # the HPModes table; the 3-per-row one follows it
@@ -103,8 +104,10 @@ class _SpectraParsingMixin:
             elif stripped.startswith("Frc consts  --"):
                 self._column(current, "force_constant", stripped)
             elif stripped.startswith("IR Inten    --"):
+                has_ir = True
                 self._column(current, "ir", stripped)
             elif stripped.startswith("Raman Activ --"):
+                has_raman = True
                 self._column(current, "raman", stripped)
             elif stripped.startswith("Depolar (P) --"):
                 self._column(current, "depolar_p", stripped)
@@ -116,7 +119,77 @@ class _SpectraParsingMixin:
             elif stripped.startswith("- Thermochemistry -"):
                 break
             i += 1
-        self.data["frequencies"] = modes
+        return modes, has_ir, has_raman
+
+    def parse_frequencies(self):
+        """Normal modes from all Harmonic frequencies sections with their geometries.
+
+        Only the 3-per-row table is read. Freq=HPModes prints a higher-precision
+        table first and this one after it, so the two never need merging.
+        """
+        self.data["frequencies"] = []
+        self.data["frequency_sets"] = []
+        starts = []
+        opt_steps = []
+        converged_line = None
+        for i, line in enumerate(self.lines):
+            if "Harmonic frequencies (cm**-1)" in line:
+                starts.append(i)
+            else:
+                step_m = _STEP.match(line)
+                if step_m:
+                    opt_steps.append((i, int(step_m.group(1))))
+                elif (
+                    "Stationary point found." in line
+                    or "Optimization completed." in line
+                ):
+                    converged_line = i
+        if not starts:
+            return
+
+        n_atoms = len(self.data.get("atoms", []))
+        default_coords = self.data.get("coords", [])
+        total = len(starts)
+        frequency_sets = []
+        last_freq_coords = []
+
+        for idx, start in enumerate(starts):
+            block_end = starts[idx + 1] if idx + 1 < total else len(self.lines)
+            modes, has_ir, has_raman = self._parse_frequency_block(
+                start, block_end, n_atoms
+            )
+            freq_coords = self._frequency_geometry(start)
+            if idx == total - 1:
+                last_freq_coords = freq_coords
+            coords = freq_coords if freq_coords else default_coords
+
+            opt_step = None
+            for step_line, step_num in opt_steps:
+                if step_line < start:
+                    opt_step = step_num
+                else:
+                    break
+            is_final = converged_line is not None and start > converged_line
+
+            label = self._format_frequency_set_label(
+                idx, total, opt_step, is_final, modes
+            )
+            frequency_sets.append(
+                {
+                    "index": idx,
+                    "label": label,
+                    "opt_step": opt_step,
+                    "is_final": is_final,
+                    "coords": coords,
+                    "frequencies": modes,
+                    "has_ir": has_ir,
+                    "has_raman": has_raman,
+                }
+            )
+
+        self.data["freq_coords"] = last_freq_coords
+        self.data["frequency_sets"] = frequency_sets
+        self.data["frequencies"] = frequency_sets[-1]["frequencies"]
 
     def _frequency_geometry(self, start):
         """Coordinates of the last orientation table above line start, the modes' frame."""

@@ -13,7 +13,7 @@ import re
 import sys
 
 _WINDOWS_PATH = re.compile(r"[A-Za-z]:\\[^\s\"]*")
-_UNIX_HOME = re.compile(r"/(?:home|Users|scratch|work|tmp)/[^\s\"]*")
+_UNIX_HOME = re.compile(r"/(?:home|Users|mnt|scratch|work|tmp)/[^\s\"]*")
 _SCRATCH_NAME = re.compile(r"Gau-\d+")
 _ARCHIVE_START = re.compile(r"^ 1[\\|]1[\\|]")
 _DROPPED_LINE = re.compile(

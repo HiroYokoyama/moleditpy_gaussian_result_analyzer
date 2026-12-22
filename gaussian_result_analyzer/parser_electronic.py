@@ -16,7 +16,7 @@ _MO_ROW = re.compile(
 )
 _ELECTRONS = re.compile(r"(\d+)\s+alpha electrons\s+(\d+)\s+beta electrons")
 _CYCLE = re.compile(r"^\s*Cycle\s+(\d+)\s+Pass")
-_CYCLE_ENERGY = re.compile(r"^\s*E=\s*(-?\d+\.\d+)")
+_CYCLE_ENERGY = re.compile(r"^\s*E=\s*(-?\d+\.\d+(?:[DE][-+]\d+)?)")
 
 
 def _float_d(text):
@@ -305,7 +305,7 @@ class _ElectronicParsingMixin:
             if cycle is not None:
                 energy = _CYCLE_ENERGY.match(line)
                 if energy:
-                    trace.append({"iter": cycle, "energy": float(energy.group(1))})
+                    trace.append({"iter": cycle, "energy": _float_d(energy.group(1))})
                     continue
             if line.startswith(" SCF Done:"):
                 finish()

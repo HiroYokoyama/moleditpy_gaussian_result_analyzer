@@ -37,9 +37,11 @@ from PySide6.QtGui import QColor, QBrush
 from .utils import (
     BOHR_TO_ANGSTROM,
     cube_holds_other_orbital,
+    cube_is_current,
     get_default_export_path,
     mo_number,
     notify,
+    orbital_source,
 )
 from .settings import load_section, save_section
 import logging
@@ -252,12 +254,16 @@ class MODialog(QDialog):
             return True
         return False
 
+    def _output_path(self):
+        """Path of the file the orbitals were read from, or None."""
+        return orbital_source(getattr(self.parent_dlg, "parser", None))
+
     def cached_cube_path(self, display_id):
         """The cube file already written for the row *display_id*, or None."""
         path = self.get_cube_path(display_id)
-        if not path or not os.path.exists(path) or self._stale_cube(path, display_id):
+        if not cube_is_current(path, self._output_path()):
             return None
-        return path
+        return None if self._stale_cube(path, display_id) else path
 
     def setup_ui(self):
         """Build the orbital tree, visualization controls and action buttons."""
@@ -785,7 +791,7 @@ class MODialog(QDialog):
         spin-box values, which may have nothing to do with the file.
         """
         path = self.get_cube_path(item.text(0))
-        if not path or not os.path.exists(path):
+        if not cube_is_current(path, self._output_path()):
             return "Not generated yet"
         if self._stale_cube(path, item.text(0)):
             return (
@@ -1089,8 +1095,8 @@ class MODialog(QDialog):
     def _is_cube_cached(self, out_path, display_id):
         """Whether *out_path* can be reused without recomputing."""
         return (
-            os.path.exists(out_path)
-            and not getattr(self, "generation_force", False)
+            not getattr(self, "generation_force", False)
+            and cube_is_current(out_path, self._output_path())
             and not self._stale_cube(out_path, display_id)
         )
 

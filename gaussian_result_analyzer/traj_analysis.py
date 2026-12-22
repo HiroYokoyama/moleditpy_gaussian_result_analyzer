@@ -330,6 +330,11 @@ class TrajectoryResultDialog(QDialog):
         groups = {}
         has_scan_ids = False
 
+        # A plain optimization beside a scan in the file is not a scan point.
+        points = {s.get("scan_step_id") for s in steps if s.get("type") == "scan_step"}
+        if points:
+            steps = [s for s in steps if s.get("scan_step_id") in points]
+
         for s in steps:
             sid = s.get("scan_step_id", None)
             if sid is not None:
@@ -971,6 +976,8 @@ class TrajectoryResultDialog(QDialog):
                 self.slider.setValue(i)
                 # Force update
                 QApplication.processEvents()
+                if getattr(self, "_is_closing", False) is True:
+                    return
                 mw.plotter.render()
 
                 img_array = mw.plotter.screenshot(
@@ -992,9 +999,10 @@ class TrajectoryResultDialog(QDialog):
             self._gif_saving = False
             self.btn_save_gif.setEnabled(True)
             self.setCursor(Qt.CursorShape.ArrowCursor)
-            self.slider.setValue(original_idx)
-            if was_playing:
-                self.toggle_play()
+            if getattr(self, "_is_closing", False) is not True:
+                self.slider.setValue(original_idx)
+                if was_playing:
+                    self.toggle_play()
 
     # pylint: enable=duplicate-code
 

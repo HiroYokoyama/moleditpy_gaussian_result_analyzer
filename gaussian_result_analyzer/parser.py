@@ -51,6 +51,7 @@ class GaussianParser(
             "charge": 0,
             "mult": 1,
             "frequencies": [],  # List of dicts: {freq, ir, raman, vector}
+            "frequency_sets": [],  # All harmonic frequency blocks in this job
             "excitation_energies": [],  # TDDFT
             "dipole": None,
             "dipoles": None,

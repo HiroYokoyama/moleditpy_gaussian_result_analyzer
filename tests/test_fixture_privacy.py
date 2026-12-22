@@ -8,7 +8,7 @@ SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs")
 
 _FORBIDDEN = {
     "Windows path": re.compile(r"[A-Za-z]:\\[A-Za-z0-9_.]"),
-    "Unix home": re.compile(r"/(?:home|Users|scratch)/"),
+    "Unix home": re.compile(r"/(?:home|Users|mnt|scratch)/"),
     "scratch file": re.compile(r"Gau-[1-9]"),
     "job path echo": re.compile(
         r"^\s*(?:Input=|Output=|Initial command)", re.MULTILINE
@@ -22,6 +22,12 @@ _ARCHIVE = re.compile(r"^ 1[\\|]1[\\|]")
 
 def _samples():
     return sorted(f for f in os.listdir(SAMPLES) if f.endswith((".log", ".out")))
+
+
+def _job_outputs(extension):
+    """The outputs in job_outputs, as paths below SAMPLES."""
+    names = sorted(os.listdir(os.path.join(SAMPLES, "job_outputs")))
+    return [f"job_outputs/{name}" for name in names if name.endswith(extension)]
 
 
 _SAFE_MOLECULES = {
@@ -52,7 +58,7 @@ class TestFixturePrivacy(unittest.TestCase):
         self.assertGreater(len(_samples()), 10)
 
     def test_no_identifying_text(self):
-        for name in _samples():
+        for name in _samples() + _job_outputs(".out"):
             text = _read(name)
             for label, pattern in _FORBIDDEN.items():
                 with self.subTest(fixture=name, kind=label):
@@ -61,14 +67,15 @@ class TestFixturePrivacy(unittest.TestCase):
     def test_checkpoints_hold_no_identifying_text(self):
         self.assertGreater(len(_checkpoints()), 10)
         for name in _checkpoints():
-            text = _read(name)
             self.assertIn(name.split("_")[0], _SAFE_MOLECULES)
+        for name in _checkpoints() + _job_outputs(".fchk"):
+            text = _read(name)
             for label, pattern in _FORBIDDEN.items():
                 with self.subTest(fixture=name, kind=label):
                     self.assertIsNone(pattern.search(text))
 
     def test_archive_entries_carry_placeholders(self):
-        for name in _samples():
+        for name in _samples() + _job_outputs(".out"):
             lines = _read(name).splitlines()
             for i, line in enumerate(lines):
                 if not _ARCHIVE.match(line):

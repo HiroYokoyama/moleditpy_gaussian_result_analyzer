@@ -1,0 +1,6920 @@
+{
+ "c2h4_twist_bs.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 1760586501
+  },
+  "basis_set_shells": {
+   "abs_sum": 7524.278449,
+   "entries": 20,
+   "sum": 7496.497701,
+   "text": 3124044490
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 16.354577,
+   "entries": 1,
+   "sum": 15.0,
+   "text": 741358530
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 10.390001,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 5354.754057,
+   "entries": 76,
+   "sum": 4730.906713,
+   "text": 284886778
+  },
+  "mos": {
+   "abs_sum": 6459.971238,
+   "entries": 76,
+   "sum": 3745.178618,
+   "text": 3551467225
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 6459.971238,
+   "entries": 76,
+   "sum": 3745.178618,
+   "text": 3551467225
+  },
+  "scf_energy": -78.43697920785628,
+  "spin_s2": {
+   "abs_sum": 2.001054,
+   "entries": 3,
+   "sum": 2.001054,
+   "text": 3954006329
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "c2h4_twist_bs.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 1760586501
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 16.354576,
+   "entries": 1,
+   "sum": 15.0,
+   "text": 982152613
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 10.39,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 80.437479,
+   "entries": 1,
+   "sum": -76.436479,
+   "text": 2406455748
+  },
+  "mo_coeffs": {
+   "abs_sum": 5354.75384,
+   "entries": 76,
+   "sum": 4730.90704,
+   "text": 284886778
+  },
+  "mos": {
+   "abs_sum": 6459.970005,
+   "entries": 76,
+   "sum": 3745.177108,
+   "text": 3551467225
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 6459.970005,
+   "entries": 76,
+   "sum": 3745.177108,
+   "text": 3551467225
+  },
+  "scf_energy": -78.4369792079,
+  "scf_traces": {
+   "abs_sum": 1390.904538,
+   "entries": 1,
+   "sum": -1118.904538,
+   "text": 2299732478
+  },
+  "spin_s2": {
+   "abs_sum": 2.001,
+   "entries": 3,
+   "sum": 2.001,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "cation_after_neutral.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.424135,
+   "entries": 10,
+   "sum": 6679.124127,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 1,
+  "charges": {
+   "abs_sum": 4.217151,
+   "entries": 1,
+   "sum": 4.0,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.5701,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.9639,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.9639,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 802.135564,
+   "entries": 38,
+   "sum": 557.460706,
+   "text": 1017114200
+  },
+  "mos": {
+   "abs_sum": 2941.285034,
+   "entries": 38,
+   "sum": 101.933727,
+   "text": 3005734489
+  },
+  "mult": 2,
+  "orbital_energies": {
+   "abs_sum": 2941.285034,
+   "entries": 38,
+   "sum": 101.933727,
+   "text": 3005734489
+  },
+  "scf_energy": -75.95294276815632,
+  "spin_s2": {
+   "abs_sum": 1.504672,
+   "entries": 3,
+   "sum": 1.504672,
+   "text": 3954006329
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "cation_after_neutral.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 1,
+  "charges": {
+   "abs_sum": 5.3187,
+   "entries": 1,
+   "sum": 5.0,
+   "text": 2005976364
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.5701,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.963825,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.963825,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 156.113974,
+   "entries": 2,
+   "sum": -148.609374,
+   "text": 1795881551
+  },
+  "mo_coeffs": {
+   "abs_sum": 802.13569,
+   "entries": 38,
+   "sum": 557.46067,
+   "text": 1017114200
+  },
+  "mos": {
+   "abs_sum": 2941.284694,
+   "entries": 38,
+   "sum": 101.934446,
+   "text": 3005734489
+  },
+  "mult": 2,
+  "orbital_energies": {
+   "abs_sum": 2941.284694,
+   "entries": 38,
+   "sum": 101.934446,
+   "text": 3005734489
+  },
+  "scf_energy": -75.9529427682,
+  "scf_traces": {
+   "abs_sum": 1634.01609,
+   "entries": 2,
+   "sum": -1412.01609,
+   "text": 2634082178
+  },
+  "spin_s2": {
+   "abs_sum": 1.5046,
+   "entries": 3,
+   "sum": 1.5046,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ch2_casscf_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "basis_set_shells": {
+   "abs_sum": 10389.080067,
+   "entries": 16,
+   "sum": 10369.11589,
+   "text": 3233288814
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.722009,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.259601,
+   "entries": 4,
+   "sum": -2.060611,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.270594,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.270594,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.000023,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1612.782768,
+   "entries": 34,
+   "sum": 1421.341787,
+   "text": 832878956
+  },
+  "mos": {
+   "abs_sum": 1154.0,
+   "entries": 34,
+   "sum": 1154.0,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1154.0,
+   "entries": 34,
+   "sum": 1154.0,
+   "text": 1425581427
+  },
+  "scan_steps": {
+   "abs_sum": 514.75395,
+   "entries": 4,
+   "sum": -425.873638,
+   "text": 647064218
+  },
+  "scf_energy": -113.9016667033076,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ch2_casscf_opt.out": {
+  "all_gradients": {
+   "abs_sum": 4568.068917,
+   "entries": 4,
+   "sum": 4568.0,
+   "text": 1636937351
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.722009,
+   "entries": 1,
+   "sum": 6.000001,
+   "text": 3307024384
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.2596,
+   "entries": 4,
+   "sum": -2.06061,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.270663,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.270663,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.000023,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "jobs": {
+   "abs_sum": 114.901667,
+   "entries": 1,
+   "sum": -112.901667,
+   "text": 2813027702
+  },
+  "mos": {
+   "abs_sum": 1154.0,
+   "entries": 34,
+   "sum": 1154.0,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1154.0,
+   "entries": 34,
+   "sum": 1154.0,
+   "text": 1425581427
+  },
+  "scan_steps": {
+   "abs_sum": 514.785412,
+   "entries": 4,
+   "sum": -425.936568,
+   "text": 3543950969
+  },
+  "scf_energy": -113.9016667029,
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ch3_nbo_hirsh.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "basis_set_shells": {
+   "abs_sum": 3776.3029,
+   "entries": 12,
+   "sum": 3767.68876,
+   "text": 592223081
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 14.048388,
+   "entries": 2,
+   "sum": 12.0,
+   "text": 981369365
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 4.026883,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1179.625765,
+   "entries": 42,
+   "sum": 956.81982,
+   "text": 957878522
+  },
+  "mos": {
+   "abs_sum": 2692.201481,
+   "entries": 42,
+   "sum": 1312.701999,
+   "text": 2338837949
+  },
+  "mult": 2,
+  "orbital_energies": {
+   "abs_sum": 2692.201481,
+   "entries": 42,
+   "sum": 1312.701999,
+   "text": 2338837949
+  },
+  "scf_energy": -39.8382633693763,
+  "spin_s2": {
+   "abs_sum": 1.507439,
+   "entries": 3,
+   "sum": 1.507439,
+   "text": 3954006329
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ch3_nbo_hirsh.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 47.083647,
+   "entries": 4,
+   "sum": 43.999999,
+   "text": 3659115645
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 4.026882,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 41.591963,
+   "entries": 1,
+   "sum": -38.084563,
+   "text": 3185336899
+  },
+  "mos": {
+   "abs_sum": 2692.200469,
+   "entries": 42,
+   "sum": 1312.700933,
+   "text": 2338837949
+  },
+  "mult": 2,
+  "nbo_bending": {
+   "abs_sum": 6.0,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3045623695
+  },
+  "nbo_configurations": {
+   "abs_sum": 16.99,
+   "entries": 4,
+   "sum": 16.99,
+   "text": 674906768
+  },
+  "nbo_nao": {
+   "abs_sum": 273.00001,
+   "entries": 21,
+   "sum": 273.00001,
+   "text": 1399450733
+  },
+  "nbo_orbitals": {
+   "abs_sum": 7205.74803,
+   "entries": 42,
+   "sum": 7158.56591,
+   "text": 562150208
+  },
+  "nbo_perturbation": {
+   "abs_sum": 66.339,
+   "entries": 6,
+   "sum": 66.339,
+   "text": 1382219162
+  },
+  "nbo_population": {
+   "abs_sum": 29.0713,
+   "entries": 4,
+   "sum": 28.0,
+   "text": 114016241
+  },
+  "nbo_totals": {
+   "abs_sum": 105.01886,
+   "entries": 9,
+   "sum": 105.01886,
+   "text": 2762554104
+  },
+  "nbo_totals_beta": {
+   "abs_sum": 104.00729,
+   "entries": 9,
+   "sum": 104.00729,
+   "text": 267357941
+  },
+  "orbital_energies": {
+   "abs_sum": 2692.200469,
+   "entries": 42,
+   "sum": 1312.700933,
+   "text": 2338837949
+  },
+  "scf_energy": -39.8382633694,
+  "scf_traces": {
+   "abs_sum": 453.315158,
+   "entries": 1,
+   "sum": -343.315158,
+   "text": 1648916404
+  },
+  "spin_s2": {
+   "abs_sum": 1.5074,
+   "entries": 3,
+   "sum": 1.5074,
+   "text": 3954006329
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ch3_utd.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "basis_set_shells": {
+   "abs_sum": 3779.3905,
+   "entries": 14,
+   "sum": 3770.77636,
+   "text": 345852210
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.190955,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 1908186578
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 4.026883,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1495.887086,
+   "entries": 50,
+   "sum": 1237.629392,
+   "text": 1289311637
+  },
+  "mos": {
+   "abs_sum": 3106.192201,
+   "entries": 50,
+   "sum": 1719.400311,
+   "text": 928118200
+  },
+  "mult": 2,
+  "orbital_energies": {
+   "abs_sum": 3106.192201,
+   "entries": 50,
+   "sum": 1719.400311,
+   "text": 928118200
+  },
+  "scf_energy": -39.84260499594117,
+  "spin_s2": {
+   "abs_sum": 1.506908,
+   "entries": 3,
+   "sum": 1.506908,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 268934.767319,
+   "entries": 5,
+   "sum": 268934.767319,
+   "text": 2778897885
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ch3_utd.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 2991299904
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 8.497536,
+   "entries": 1,
+   "sum": 7.0,
+   "text": 3695662542
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 4.026882,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 46.596105,
+   "entries": 1,
+   "sum": -33.089105,
+   "text": 3940359362
+  },
+  "mos": {
+   "abs_sum": 3106.192167,
+   "entries": 50,
+   "sum": 1719.4003,
+   "text": 928118200
+  },
+  "mult": 2,
+  "orbital_energies": {
+   "abs_sum": 3106.192167,
+   "entries": 50,
+   "sum": 1719.4003,
+   "text": 928118200
+  },
+  "scf_energy": -39.8426049959,
+  "scf_traces": {
+   "abs_sum": 354.674716,
+   "entries": 1,
+   "sum": -282.674716,
+   "text": 2660119780
+  },
+  "spin_s2": {
+   "abs_sum": 1.507,
+   "entries": 3,
+   "sum": 1.507,
+   "text": 3954006329
+  },
+  "tddft": {
+   "abs_sum": 268939.07474,
+   "entries": 5,
+   "sum": 268939.07474,
+   "text": 259819697
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_embed.out": {
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "energy_label": "ONIOM energy",
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 890822871
+  },
+  "mult": 1,
+  "termination_status": "ERROR",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_embed_run1.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.567477,
+   "entries": 9,
+   "sum": 3.948983,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.044045,
+   "entries": 6,
+   "sum": 8.530917,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.044045,
+   "entries": 6,
+   "sum": 8.530917,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "frequencies": {
+   "abs_sum": 36231.259859,
+   "entries": 21,
+   "sum": 36174.398041,
+   "text": 272776269
+  },
+  "gradients": {
+   "abs_sum": 36.001931,
+   "entries": 9,
+   "sum": 36.0,
+   "text": 3715736572
+  },
+  "is_scan": false,
+  "mult": 1,
+  "scf_energy": -115.713618024713,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_embed_run1.out": {
+  "all_gradients": {
+   "abs_sum": 49226.153376,
+   "entries": 7,
+   "sum": 49226.0,
+   "text": 3845696742
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 19.567474,
+   "entries": 9,
+   "sum": 3.948982,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.044055,
+   "entries": 6,
+   "sum": 8.530904,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.044055,
+   "entries": 6,
+   "sum": 8.530904,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "freq_coords": {
+   "abs_sum": 19.567474,
+   "entries": 9,
+   "sum": 3.948982,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 36231.1099,
+   "entries": 21,
+   "sum": 36174.4899,
+   "text": 272776269
+  },
+  "frequency_sets": {
+   "abs_sum": 36250.677374,
+   "entries": 1,
+   "sum": 36178.438882,
+   "text": 1014658254
+  },
+  "gradients": {
+   "abs_sum": 36.001931,
+   "entries": 9,
+   "sum": 36.0,
+   "text": 3715736572
+  },
+  "jobs": {
+   "abs_sum": 1016.662664,
+   "entries": 2,
+   "sum": -371.445946,
+   "text": 477821213
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 1049.498111,
+   "entries": 6,
+   "sum": -451.145065,
+   "text": 33705293
+  },
+  "scf_energy": -115.713618024713,
+  "scf_traces": {
+   "abs_sum": 7850.283845,
+   "entries": 12,
+   "sum": -7192.283845,
+   "text": 599363408
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 761.235428,
+   "entries": 22,
+   "sum": -164.01871,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_mp2_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.573216,
+   "entries": 9,
+   "sum": 3.880996,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.663199,
+   "entries": 6,
+   "sum": 9.824451,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.663199,
+   "entries": 6,
+   "sum": 9.824451,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "gradients": {
+   "abs_sum": 36.000269,
+   "entries": 9,
+   "sum": 36.0,
+   "text": 3715736572
+  },
+  "is_scan": false,
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 1503.255459,
+   "entries": 7,
+   "sum": -765.121372,
+   "text": 3129684659
+  },
+  "scf_energy": -154.171512192005,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_mp2_opt.out": {
+  "all_gradients": {
+   "abs_sum": 68377.169109,
+   "entries": 7,
+   "sum": 68377.0,
+   "text": 3845696742
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 19.573213,
+   "entries": 9,
+   "sum": 3.880995,
+   "text": 0
+  },
+  "energy_label": "ONIOM energy",
+  "gradients": {
+   "abs_sum": 36.000269,
+   "entries": 9,
+   "sum": 36.0,
+   "text": 3715736572
+  },
+  "jobs": {
+   "abs_sum": 155.171512,
+   "entries": 1,
+   "sum": -153.171512,
+   "text": 2796959379
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 1496.246913,
+   "entries": 7,
+   "sum": -789.208312,
+   "text": 1585969829
+  },
+  "scf_energy": -154.171512192005,
+  "scf_traces": {
+   "abs_sum": 25069.539567,
+   "entries": 21,
+   "sum": -23147.539567,
+   "text": 2978944745
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_nmr.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.44632,
+   "entries": 9,
+   "sum": 3.809064,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.996548,
+   "entries": 6,
+   "sum": 8.910528,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.996548,
+   "entries": 6,
+   "sum": 8.910528,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "is_scan": false,
+  "mult": 1,
+  "scf_energy": -154.5381934514641,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_nmr.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.446319,
+   "entries": 9,
+   "sum": 3.809065,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.99664,
+   "entries": 6,
+   "sum": 8.910502,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.99664,
+   "entries": 6,
+   "sum": 8.910502,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "jobs": {
+   "abs_sum": 164.538193,
+   "entries": 1,
+   "sum": -144.538193,
+   "text": 1535000344
+  },
+  "mult": 1,
+  "nmr_shielding": {
+   "abs_sum": 1063.3906,
+   "entries": 9,
+   "sum": 1063.3906,
+   "text": 2628855387
+  },
+  "scf_energy": -154.538193451464,
+  "scf_traces": {
+   "abs_sum": 4288.840277,
+   "entries": 3,
+   "sum": -3914.840277,
+   "text": 3622545377
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.664849,
+   "entries": 9,
+   "sum": 3.865454,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.926615,
+   "entries": 6,
+   "sum": 9.006175,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.926615,
+   "entries": 6,
+   "sum": 9.006175,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "frequencies": {
+   "abs_sum": 34911.941326,
+   "entries": 21,
+   "sum": 34863.172099,
+   "text": 272776269
+  },
+  "gradients": {
+   "abs_sum": 36.000411,
+   "entries": 9,
+   "sum": 36.0,
+   "text": 3715736572
+  },
+  "is_scan": false,
+  "mult": 1,
+  "scf_energy": -115.7280204033948,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_opt.out": {
+  "all_gradients": {
+   "abs_sum": 93013.14121,
+   "entries": 11,
+   "sum": 93013.0,
+   "text": 3095482986
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 19.664847,
+   "entries": 9,
+   "sum": 3.865455,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.926967,
+   "entries": 6,
+   "sum": 9.006478,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.926967,
+   "entries": 6,
+   "sum": 9.006478,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "freq_coords": {
+   "abs_sum": 19.664847,
+   "entries": 9,
+   "sum": 3.865455,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 34911.7739,
+   "entries": 21,
+   "sum": 34863.1739,
+   "text": 272776269
+  },
+  "frequency_sets": {
+   "abs_sum": 34931.438747,
+   "entries": 1,
+   "sum": 34867.039355,
+   "text": 1014658254
+  },
+  "gradients": {
+   "abs_sum": 36.000411,
+   "entries": 9,
+   "sum": 36.0,
+   "text": 3715736572
+  },
+  "jobs": {
+   "abs_sum": 1016.742058,
+   "entries": 2,
+   "sum": -371.566578,
+   "text": 3074117993
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 1768.487806,
+   "entries": 10,
+   "sum": -728.00613,
+   "text": 3856655779
+  },
+  "scf_energy": -115.728020403395,
+  "scf_traces": {
+   "abs_sum": 11122.050436,
+   "entries": 33,
+   "sum": -8577.906888,
+   "text": 259505206
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 761.286017,
+   "entries": 22,
+   "sum": -164.110537,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_scan.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.585495,
+   "entries": 9,
+   "sum": 4.021421,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.157049,
+   "entries": 6,
+   "sum": 11.157049,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.157049,
+   "entries": 6,
+   "sum": 11.157049,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "gradients": {
+   "abs_sum": 36.016755,
+   "entries": 9,
+   "sum": 36.0,
+   "text": 3715736572
+  },
+  "is_scan": true,
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 3275.906626,
+   "entries": 18,
+   "sum": -1148.727581,
+   "text": 590069088
+  },
+  "scf_energy": -115.0460005361459,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_scan.out": {
+  "all_gradients": {
+   "abs_sum": 240505.663513,
+   "entries": 18,
+   "sum": 240505.0,
+   "text": 536590660
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 19.585495,
+   "entries": 9,
+   "sum": 4.021423,
+   "text": 0
+  },
+  "energy_label": "ONIOM energy",
+  "gradients": {
+   "abs_sum": 36.016755,
+   "entries": 9,
+   "sum": 36.0,
+   "text": 3715736572
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 116.046001,
+   "entries": 1,
+   "sum": -114.046001,
+   "text": 2440452205
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 4531.073819,
+   "entries": 18,
+   "sum": 61.242217,
+   "text": 615689554
+  },
+  "scf_energy": -115.046000536146,
+  "scf_traces": {
+   "abs_sum": 20956.926365,
+   "entries": 54,
+   "sum": -16134.782817,
+   "text": 243910596
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_sp.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.44632,
+   "entries": 9,
+   "sum": 3.809064,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.929386,
+   "entries": 6,
+   "sum": 9.399974,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.929386,
+   "entries": 6,
+   "sum": 9.399974,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "is_scan": false,
+  "mult": 1,
+  "scf_energy": -115.7266288870124,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_sp.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.446319,
+   "entries": 9,
+   "sum": 3.809065,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.92936,
+   "entries": 6,
+   "sum": 9.399958,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.92936,
+   "entries": 6,
+   "sum": 9.399958,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "jobs": {
+   "abs_sum": 116.726629,
+   "entries": 1,
+   "sum": -114.726629,
+   "text": 3898923444
+  },
+  "mult": 1,
+  "scf_energy": -115.726628887012,
+  "scf_traces": {
+   "abs_sum": 1496.55423,
+   "entries": 3,
+   "sum": -1052.410682,
+   "text": 3087321874
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_td.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.44632,
+   "entries": 9,
+   "sum": 3.809064,
+   "text": 0
+  },
+  "energy_label": "ONIOM energy",
+  "is_scan": false,
+  "mult": 1,
+  "scf_energy": -154.2623205651364,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "ethanol_oniom_td.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 1719757763
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 9,
+   "sum": 0.0,
+   "text": 3908620785
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 19.446319,
+   "entries": 9,
+   "sum": 3.809065,
+   "text": 0
+  },
+  "energy_label": "ONIOM energy (excited state)",
+  "jobs": {
+   "abs_sum": 158.262321,
+   "entries": 1,
+   "sum": -150.262321,
+   "text": 2967731815
+  },
+  "mult": 1,
+  "scf_energy": -154.262320565136,
+  "scf_traces": {
+   "abs_sum": 4288.840277,
+   "entries": 3,
+   "sum": -3914.840277,
+   "text": 3622545377
+  },
+  "tddft": {
+   "abs_sum": 214896.714784,
+   "entries": 3,
+   "sum": 214489.782584,
+   "text": 36273319
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2co_b2plyp_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "basis_set_shells": {
+   "abs_sum": 10389.247308,
+   "entries": 16,
+   "sum": 10369.058859,
+   "text": 3233288814
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.741093,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.328244,
+   "entries": 4,
+   "sum": -2.099639,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.708686,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.708686,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 114.387392,
+   "entries": 1,
+   "sum": -114.387392,
+   "text": 2253759493
+  },
+  "gradients": {
+   "abs_sum": 6.001092,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1687.968144,
+   "entries": 34,
+   "sum": 1427.645631,
+   "text": 832878956
+  },
+  "mos": {
+   "abs_sum": 3339.232196,
+   "entries": 34,
+   "sum": 1333.911552,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3339.232196,
+   "entries": 34,
+   "sum": 1333.911552,
+   "text": 1425581427
+  },
+  "scan_steps": {
+   "abs_sum": 386.174504,
+   "entries": 3,
+   "sum": -322.44503,
+   "text": 1038081513
+  },
+  "scf_energy": -114.2859720606595,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2co_b2plyp_opt.out": {
+  "all_gradients": {
+   "abs_sum": 4000.05047,
+   "entries": 3,
+   "sum": 4000.0,
+   "text": 2598605596
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.741092,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.328244,
+   "entries": 4,
+   "sum": -2.09964,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.79626,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.79626,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 114.488812,
+   "entries": 2,
+   "sum": -114.488812,
+   "text": 2966811135
+  },
+  "gradients": {
+   "abs_sum": 6.001092,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "jobs": {
+   "abs_sum": 115.285972,
+   "entries": 1,
+   "sum": -113.285972,
+   "text": 664095904
+  },
+  "mos": {
+   "abs_sum": 3339.231653,
+   "entries": 34,
+   "sum": 1333.910883,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3339.231653,
+   "entries": 34,
+   "sum": 1333.910883,
+   "text": 1425581427
+  },
+  "scan_steps": {
+   "abs_sum": 386.156856,
+   "entries": 3,
+   "sum": -322.409734,
+   "text": 3561828873
+  },
+  "scf_energy": -114.285972061,
+  "scf_traces": {
+   "abs_sum": 3349.92433,
+   "entries": 3,
+   "sum": -3049.92433,
+   "text": 244255476
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2co_ccsd_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "basis_set_shells": {
+   "abs_sum": 10389.271603,
+   "entries": 16,
+   "sum": 10369.058411,
+   "text": 3233288814
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.866224,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.33395,
+   "entries": 4,
+   "sum": -2.098365,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.155455,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.155455,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 114.167686,
+   "entries": 1,
+   "sum": -114.167686,
+   "text": 2253759493
+  },
+  "gradients": {
+   "abs_sum": 6.001243,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1693.800815,
+   "entries": 34,
+   "sum": 1429.542097,
+   "text": 832878956
+  },
+  "mos": {
+   "abs_sum": 3525.76862,
+   "entries": 34,
+   "sum": 1393.569908,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3525.76862,
+   "entries": 34,
+   "sum": 1393.569908,
+   "text": 1425581427
+  },
+  "scan_steps": {
+   "abs_sum": 385.579898,
+   "entries": 3,
+   "sum": -321.82451,
+   "text": 1038081513
+  },
+  "scf_energy": -113.8642244033887,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2co_ccsd_opt.out": {
+  "all_gradients": {
+   "abs_sum": 6086.063005,
+   "entries": 3,
+   "sum": 6086.0,
+   "text": 2598605596
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.866224,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.333949,
+   "entries": 4,
+   "sum": -2.098365,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 13.436239,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 13.436239,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 228.652072,
+   "entries": 3,
+   "sum": -228.652072,
+   "text": 236953339
+  },
+  "gradients": {
+   "abs_sum": 6.001243,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "jobs": {
+   "abs_sum": 114.864224,
+   "entries": 1,
+   "sum": -112.864224,
+   "text": 1200603500
+  },
+  "mos": {
+   "abs_sum": 3525.768263,
+   "entries": 34,
+   "sum": 1393.569589,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3525.768263,
+   "entries": 34,
+   "sum": 1393.569589,
+   "text": 1425581427
+  },
+  "scan_steps": {
+   "abs_sum": 385.56274,
+   "entries": 3,
+   "sum": -321.7902,
+   "text": 2041573418
+  },
+  "scf_energy": -113.864224403,
+  "scf_traces": {
+   "abs_sum": 3581.86038,
+   "entries": 3,
+   "sum": -3249.86038,
+   "text": 3111687083
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2co_ccsdt_opt.out": {
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "jobs": {
+   "abs_sum": 1.0,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 2036801223
+  },
+  "mult": 1,
+  "termination_status": "ERROR",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2co_ccsdt_sp.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "basis_set_shells": {
+   "abs_sum": 41457.98128,
+   "entries": 18,
+   "sum": 41431.678925,
+   "text": 1387816930
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.589745,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "energy_components": {
+   "abs_sum": 114.192677,
+   "entries": 1,
+   "sum": -114.192677,
+   "text": 2253759493
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 2478.760613,
+   "entries": 38,
+   "sum": 2228.107099,
+   "text": 1159079126
+  },
+  "mos": {
+   "abs_sum": 3973.502287,
+   "entries": 38,
+   "sum": 1841.363569,
+   "text": 1005166798
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3973.502287,
+   "entries": 38,
+   "sum": 1841.363569,
+   "text": 1005166798
+  },
+  "scf_energy": -113.8765703283055,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2co_ccsdt_sp.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.589746,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.305127,
+   "entries": 4,
+   "sum": -2.082451,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 12.727305,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 12.727305,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 342.935737,
+   "entries": 4,
+   "sum": -342.935737,
+   "text": 2417531015
+  },
+  "jobs": {
+   "abs_sum": 114.87657,
+   "entries": 1,
+   "sum": -112.87657,
+   "text": 3094814922
+  },
+  "mos": {
+   "abs_sum": 3973.50188,
+   "entries": 38,
+   "sum": 1841.363966,
+   "text": 1005166798
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3973.50188,
+   "entries": 38,
+   "sum": 1841.363966,
+   "text": 1005166798
+  },
+  "scf_energy": -113.876570328,
+  "scf_traces": {
+   "abs_sum": 1318.564638,
+   "entries": 1,
+   "sum": -1186.564638,
+   "text": 3636975206
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2co_cisd_like_td_triplets.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "basis_set_shells": {
+   "abs_sum": 10389.15454,
+   "entries": 16,
+   "sum": 10369.088958,
+   "text": 3233288814
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.64081,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1685.005306,
+   "entries": 34,
+   "sum": 1426.433436,
+   "text": 832878956
+  },
+  "mos": {
+   "abs_sum": 3213.835787,
+   "entries": 34,
+   "sum": 1296.75047,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3213.835787,
+   "entries": 34,
+   "sum": 1296.75047,
+   "text": 1425581427
+  },
+  "scf_energy": -114.500370923513,
+  "tddft": {
+   "abs_sum": 319391.38808,
+   "entries": 6,
+   "sum": 319391.38808,
+   "text": 3190554490
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2co_cisd_like_td_triplets.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.64081,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.305127,
+   "entries": 4,
+   "sum": -2.082451,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.356851,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.356851,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 121.500371,
+   "entries": 1,
+   "sum": -107.500371,
+   "text": 1528436183
+  },
+  "mos": {
+   "abs_sum": 3213.835643,
+   "entries": 34,
+   "sum": 1296.750202,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3213.835643,
+   "entries": 34,
+   "sum": 1296.750202,
+   "text": 1425581427
+  },
+  "scf_energy": -114.500370924,
+  "scf_traces": {
+   "abs_sum": 1325.399573,
+   "entries": 1,
+   "sum": -1193.399573,
+   "text": 3636975206
+  },
+  "tddft": {
+   "abs_sum": 319397.683576,
+   "entries": 6,
+   "sum": 319397.683576,
+   "text": 1399649746
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2co_eomccsd.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "basis_set_shells": {
+   "abs_sum": 10389.15454,
+   "entries": 16,
+   "sum": 10369.088958,
+   "text": 3233288814
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.847116,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.3052,
+   "entries": 4,
+   "sum": -2.0826,
+   "text": 0
+  },
+  "energy_components": {
+   "abs_sum": 114.167051,
+   "entries": 1,
+   "sum": -114.167051,
+   "text": 2253759493
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1695.157718,
+   "entries": 34,
+   "sum": 1429.517373,
+   "text": 832878956
+  },
+  "mos": {
+   "abs_sum": 3530.450091,
+   "entries": 34,
+   "sum": 1397.370359,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3530.450091,
+   "entries": 34,
+   "sum": 1397.370359,
+   "text": 1425581427
+  },
+  "scf_energy": -113.8655012654488,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2co_eomccsd.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.847117,
+   "entries": 1,
+   "sum": 6.000001,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.305127,
+   "entries": 4,
+   "sum": -2.082451,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 13.071959,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 13.071959,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 228.649159,
+   "entries": 3,
+   "sum": -228.649159,
+   "text": 236953339
+  },
+  "jobs": {
+   "abs_sum": 117.865501,
+   "entries": 1,
+   "sum": -109.865501,
+   "text": 1345707445
+  },
+  "mos": {
+   "abs_sum": 3530.449972,
+   "entries": 34,
+   "sum": 1397.369699,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3530.449972,
+   "entries": 34,
+   "sum": 1397.369699,
+   "text": 1425581427
+  },
+  "scf_energy": -113.865501265,
+  "scf_traces": {
+   "abs_sum": 1318.439284,
+   "entries": 1,
+   "sum": -1186.439284,
+   "text": 3636975206
+  },
+  "tddft": {
+   "abs_sum": 196133.659388,
+   "entries": 3,
+   "sum": 196133.659388,
+   "text": 2727648527
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2co_ghost_nmr.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 5,
+   "sum": 0.0,
+   "text": 3705338524
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 5,
+   "sum": 0.0,
+   "text": 1709576074
+  },
+  "basis_set_shells": {
+   "abs_sum": 10389.15454,
+   "entries": 16,
+   "sum": 10369.088958,
+   "text": 3233288814
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 10.64081,
+   "entries": 1,
+   "sum": 10.0,
+   "text": 333355489
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 7.305201,
+   "entries": 5,
+   "sum": -0.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.356932,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.356932,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1685.005306,
+   "entries": 34,
+   "sum": 1426.433436,
+   "text": 832878956
+  },
+  "mos": {
+   "abs_sum": 3213.835787,
+   "entries": 34,
+   "sum": 1296.75047,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3213.835787,
+   "entries": 34,
+   "sum": 1296.75047,
+   "text": 1425581427
+  },
+  "scf_energy": -114.5003709235129,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2co_ghost_nmr.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 5,
+   "sum": 0.0,
+   "text": 3705338524
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 5,
+   "sum": 0.0,
+   "text": 1709576074
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 10.64081,
+   "entries": 1,
+   "sum": 10.0,
+   "text": 3818804200
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 7.3052,
+   "entries": 5,
+   "sum": -0.0826,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.356851,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.356851,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 120.500371,
+   "entries": 1,
+   "sum": -108.500371,
+   "text": 2594150454
+  },
+  "mos": {
+   "abs_sum": 3213.835643,
+   "entries": 34,
+   "sum": 1296.750202,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "nics": {
+   "abs_sum": 9.3728,
+   "entries": 1,
+   "sum": 9.3728,
+   "text": 1847119447
+  },
+  "nmr_shielding": {
+   "abs_sum": 1776.8785,
+   "entries": 5,
+   "sum": 1023.7295,
+   "text": 852061698
+  },
+  "orbital_energies": {
+   "abs_sum": 3213.835643,
+   "entries": 34,
+   "sum": 1296.750202,
+   "text": 1425581427
+  },
+  "scf_energy": -114.500370924,
+  "scf_traces": {
+   "abs_sum": 1325.399573,
+   "entries": 1,
+   "sum": -1193.399573,
+   "text": 3636975206
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2co_td_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "basis_set_shells": {
+   "abs_sum": 10389.868561,
+   "entries": 16,
+   "sum": 10369.006451,
+   "text": 3233288814
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.729711,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.442685,
+   "entries": 4,
+   "sum": -2.089899,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 7.771042,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 7.771042,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.000163,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1676.932563,
+   "entries": 34,
+   "sum": 1423.805741,
+   "text": 832878956
+  },
+  "mos": {
+   "abs_sum": 3190.109433,
+   "entries": 34,
+   "sum": 1276.901647,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3190.109433,
+   "entries": 34,
+   "sum": 1276.901647,
+   "text": 1425581427
+  },
+  "scan_steps": {
+   "abs_sum": 782.087921,
+   "entries": 6,
+   "sum": -635.762158,
+   "text": 797160539
+  },
+  "scf_energy": -114.4864262622474,
+  "tddft": {
+   "abs_sum": 163404.649218,
+   "entries": 3,
+   "sum": 163404.649218,
+   "text": 3432102453
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2co_td_opt.out": {
+  "all_gradients": {
+   "abs_sum": 19536.421368,
+   "entries": 6,
+   "sum": 19536.0,
+   "text": 3085990974
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 7029072
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 6.729712,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 3307024384
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.442685,
+   "entries": 4,
+   "sum": -2.089899,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 12.33191,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 12.33191,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.000163,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 3986104001
+  },
+  "jobs": {
+   "abs_sum": 118.486426,
+   "entries": 1,
+   "sum": -110.486426,
+   "text": 4293395292
+  },
+  "mos": {
+   "abs_sum": 3190.109571,
+   "entries": 34,
+   "sum": 1276.90165,
+   "text": 1425581427
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3190.109571,
+   "entries": 34,
+   "sum": 1276.90165,
+   "text": 1425581427
+  },
+  "scan_steps": {
+   "abs_sum": 782.033625,
+   "entries": 6,
+   "sum": -635.653565,
+   "text": 3498739466
+  },
+  "scf_energy": -114.486426262,
+  "scf_traces": {
+   "abs_sum": 6583.889108,
+   "entries": 6,
+   "sum": -6009.889108,
+   "text": 1159479986
+  },
+  "tddft": {
+   "abs_sum": 163403.843667,
+   "entries": 3,
+   "sum": 163403.843667,
+   "text": 4087360180
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2o2_scan2d.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "basis_set_shells": {
+   "abs_sum": 864.408973,
+   "entries": 14,
+   "sum": 845.996714,
+   "text": 293498529
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.659652,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 429711523
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.974309,
+   "entries": 4,
+   "sum": 0.451015,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.10382,
+   "entries": 6,
+   "sum": 6.103811,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.10382,
+   "entries": 6,
+   "sum": 6.103811,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.121781,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "mo_coeffs": {
+   "abs_sum": 828.903961,
+   "entries": 22,
+   "sum": 650.964571,
+   "text": 1411333901
+  },
+  "mos": {
+   "abs_sum": 2463.381544,
+   "entries": 22,
+   "sum": -254.69628,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2463.381544,
+   "entries": 22,
+   "sum": -254.69628,
+   "text": 2886789999
+  },
+  "scan_steps": {
+   "abs_sum": 3359.78479,
+   "entries": 19,
+   "sum": -2441.858492,
+   "text": 4205492639
+  },
+  "scf_energy": -149.9415457499883,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2o2_scan2d.out": {
+  "all_gradients": {
+   "abs_sum": 113834.413086,
+   "entries": 19,
+   "sum": 113833.0,
+   "text": 329571703
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.659652,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 429711523
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.974309,
+   "entries": 4,
+   "sum": 0.451017,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.103726,
+   "entries": 6,
+   "sum": 6.103726,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.103726,
+   "entries": 6,
+   "sum": 6.103726,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.121781,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.941546,
+   "entries": 1,
+   "sum": -148.941546,
+   "text": 1154470508
+  },
+  "mos": {
+   "abs_sum": 2463.381502,
+   "entries": 22,
+   "sum": -254.69534,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2463.381502,
+   "entries": 22,
+   "sum": -254.69534,
+   "text": 2886789999
+  },
+  "scan_steps": {
+   "abs_sum": 5678.609172,
+   "entries": 19,
+   "sum": -49.650372,
+   "text": 4030695058
+  },
+  "scf_energy": -149.94154575,
+  "scf_traces": {
+   "abs_sum": 31950.250361,
+   "entries": 19,
+   "sum": -29526.250361,
+   "text": 1013930352
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2o2_scan_then_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "basis_set_shells": {
+   "abs_sum": 862.561794,
+   "entries": 14,
+   "sum": 844.782967,
+   "text": 293498529
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.668811,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 429711523
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.5515,
+   "entries": 4,
+   "sum": -0.321369,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 4.402018,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 4.402018,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.001191,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "mo_coeffs": {
+   "abs_sum": 828.779714,
+   "entries": 22,
+   "sum": 652.35602,
+   "text": 1411333901
+  },
+  "mos": {
+   "abs_sum": 2468.528608,
+   "entries": 22,
+   "sum": -251.47596,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2468.528608,
+   "entries": 22,
+   "sum": -251.47596,
+   "text": 2886789999
+  },
+  "scan_steps": {
+   "abs_sum": 1175.752185,
+   "entries": 7,
+   "sum": -961.936295,
+   "text": 871389279
+  },
+  "scf_energy": -149.9457539910156,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2o2_scan_then_opt.out": {
+  "all_gradients": {
+   "abs_sum": 82760.170135,
+   "entries": 16,
+   "sum": 82760.0,
+   "text": 2760270015
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.668812,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 429711523
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.5515,
+   "entries": 4,
+   "sum": -0.32137,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 4.401997,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 4.401997,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.001191,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 302.891536,
+   "entries": 2,
+   "sum": -296.891536,
+   "text": 2330688457
+  },
+  "mos": {
+   "abs_sum": 2468.528548,
+   "entries": 22,
+   "sum": -251.475661,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2468.528548,
+   "entries": 22,
+   "sum": -251.475661,
+   "text": 2886789999
+  },
+  "scan_steps": {
+   "abs_sum": 5066.783813,
+   "entries": 16,
+   "sum": -722.064386,
+   "text": 41690303
+  },
+  "scf_energy": -149.945753991,
+  "scf_traces": {
+   "abs_sum": 24120.375015,
+   "entries": 16,
+   "sum": -22362.375015,
+   "text": 4206557988
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2o2_scan_zmat.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "basis_set_shells": {
+   "abs_sum": 863.11473,
+   "entries": 14,
+   "sum": 846.181799,
+   "text": 293498529
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.657645,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 429711523
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.778492,
+   "entries": 4,
+   "sum": 0.568797,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 7.733561,
+   "entries": 6,
+   "sum": 7.733561,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 7.733561,
+   "entries": 6,
+   "sum": 7.733561,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.004626,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 832.357331,
+   "entries": 22,
+   "sum": 644.376155,
+   "text": 1411333901
+  },
+  "mos": {
+   "abs_sum": 2468.480101,
+   "entries": 22,
+   "sum": -251.951831,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2468.480101,
+   "entries": 22,
+   "sum": -251.951831,
+   "text": 2886789999
+  },
+  "scf_energy": -149.9454500179451,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2o2_scan_zmat.out": {
+  "all_gradients": {
+   "abs_sum": 27148.228016,
+   "entries": 9,
+   "sum": 27148.0,
+   "text": 3028016447
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.657644,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 429711523
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.778492,
+   "entries": 4,
+   "sum": 0.568798,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 7.733652,
+   "entries": 6,
+   "sum": 7.733652,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 7.733652,
+   "entries": 6,
+   "sum": 7.733652,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.004626,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.94545,
+   "entries": 1,
+   "sum": -148.94545,
+   "text": 2576500500
+  },
+  "mos": {
+   "abs_sum": 2468.480057,
+   "entries": 22,
+   "sum": -251.951806,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2468.480057,
+   "entries": 22,
+   "sum": -251.951806,
+   "text": 2886789999
+  },
+  "scan_steps": {
+   "abs_sum": 2478.603939,
+   "entries": 9,
+   "sum": -229.654873,
+   "text": 1649729178
+  },
+  "scf_energy": -149.945450018,
+  "scf_traces": {
+   "abs_sum": 14153.804961,
+   "entries": 9,
+   "sum": -13135.804961,
+   "text": 3145082833
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2o2_zmat_scan2d.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "basis_set_shells": {
+   "abs_sum": 863.699047,
+   "entries": 14,
+   "sum": 846.282231,
+   "text": 293498529
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.650273,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 429711523
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.936048,
+   "entries": 4,
+   "sum": 0.632708,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 8.506812,
+   "entries": 6,
+   "sum": 8.506812,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 8.506812,
+   "entries": 6,
+   "sum": 8.506812,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.113013,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 830.894744,
+   "entries": 22,
+   "sum": 645.158494,
+   "text": 1411333901
+  },
+  "mos": {
+   "abs_sum": 2463.224806,
+   "entries": 22,
+   "sum": -255.158073,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2463.224806,
+   "entries": 22,
+   "sum": -255.158073,
+   "text": 2886789999
+  },
+  "scf_energy": -149.9410127078264,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "h2o2_zmat_scan2d.out": {
+  "all_gradients": {
+   "abs_sum": 189487.990287,
+   "entries": 25,
+   "sum": 189486.0,
+   "text": 4228173708
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.650272,
+   "entries": 1,
+   "sum": 6.0,
+   "text": 429711523
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 5.936048,
+   "entries": 4,
+   "sum": 0.63271,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 8.50673,
+   "entries": 6,
+   "sum": 8.50673,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 8.50673,
+   "entries": 6,
+   "sum": 8.50673,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.113013,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.941013,
+   "entries": 1,
+   "sum": -148.941013,
+   "text": 2576500500
+  },
+  "mos": {
+   "abs_sum": 2463.224345,
+   "entries": 22,
+   "sum": -255.158048,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2463.224345,
+   "entries": 22,
+   "sum": -255.158048,
+   "text": 2886789999
+  },
+  "scan_steps": {
+   "abs_sum": 6976.924056,
+   "entries": 25,
+   "sum": -546.041745,
+   "text": 204030429
+  },
+  "scf_energy": -149.941012708,
+  "scf_traces": {
+   "abs_sum": 37269.979835,
+   "entries": 25,
+   "sum": -34701.979835,
+   "text": 1308134992
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "hcn_b3lyp_irc_nosymm.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1310766082
+  },
+  "basis_set_shells": {
+   "abs_sum": 8770.645328,
+   "entries": 14,
+   "sum": 8760.745107,
+   "text": 2597215285
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 3.600893,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 2865525131
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.33104,
+   "entries": 3,
+   "sum": 0.869091,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.180845,
+   "entries": 6,
+   "sum": 6.180845,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.180845,
+   "entries": 6,
+   "sum": 6.180845,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 3.061054,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 843625746
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1367.305199,
+   "entries": 32,
+   "sum": 1120.00198,
+   "text": 3160669882
+  },
+  "mos": {
+   "abs_sum": 2832.099964,
+   "entries": 32,
+   "sum": 1231.678165,
+   "text": 1074557974
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2832.099964,
+   "entries": 32,
+   "sum": 1231.678165,
+   "text": 1074557974
+  },
+  "scf_energy": -93.34857202201701,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "hcn_b3lyp_irc_nosymm.out": {
+  "all_gradients": {
+   "abs_sum": 57303.520524,
+   "entries": 13,
+   "sum": 57303.0,
+   "text": 3185278552
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1310766082
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.303834,
+   "entries": 2,
+   "sum": 5.999998,
+   "text": 3666396645
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.33104,
+   "entries": 3,
+   "sum": 0.869092,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.180555,
+   "entries": 6,
+   "sum": 6.180555,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.180555,
+   "entries": 6,
+   "sum": 6.180555,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 3.061054,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 843625746
+  },
+  "jobs": {
+   "abs_sum": 189.69147,
+   "entries": 2,
+   "sum": -183.69147,
+   "text": 1029468194
+  },
+  "mos": {
+   "abs_sum": 2832.099719,
+   "entries": 32,
+   "sum": 1231.677974,
+   "text": 1074557974
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2832.099719,
+   "entries": 32,
+   "sum": 1231.677974,
+   "text": 1074557974
+  },
+  "scan_steps": {
+   "abs_sum": 1166.329911,
+   "entries": 11,
+   "sum": -912.579933,
+   "text": 3632887775
+  },
+  "scf_energy": -93.348572022,
+  "scf_traces": {
+   "abs_sum": 13524.860882,
+   "entries": 13,
+   "sum": -11864.860882,
+   "text": 2998390358
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "hcn_mp2_irc.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1310766082
+  },
+  "basis_set_shells": {
+   "abs_sum": 8770.716801,
+   "entries": 14,
+   "sum": 8760.701888,
+   "text": 2597215285
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 3.729666,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 2865525131
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.351639,
+   "entries": 3,
+   "sum": 0.839491,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.724637,
+   "entries": 6,
+   "sum": 6.724637,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.724637,
+   "entries": 6,
+   "sum": 6.724637,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 93.074078,
+   "entries": 1,
+   "sum": -93.074078,
+   "text": 2253759493
+  },
+  "gradients": {
+   "abs_sum": 3.06392,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 843625746
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1376.299146,
+   "entries": 32,
+   "sum": 1127.435538,
+   "text": 3160669882
+  },
+  "mos": {
+   "abs_sum": 3119.992823,
+   "entries": 32,
+   "sum": 1330.652574,
+   "text": 1074557974
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3119.992823,
+   "entries": 32,
+   "sum": 1330.652574,
+   "text": 1074557974
+  },
+  "scf_energy": -92.80063283943748,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "hcn_mp2_irc.out": {
+  "all_gradients": {
+   "abs_sum": 82866.677785,
+   "entries": 13,
+   "sum": 82866.0,
+   "text": 3185278552
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 1310766082
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.475562,
+   "entries": 2,
+   "sum": 6.0,
+   "text": 3666396645
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.351639,
+   "entries": 3,
+   "sum": 0.839491,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 6.501993,
+   "entries": 6,
+   "sum": 5.822258,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 6.501993,
+   "entries": 6,
+   "sum": 5.822258,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 93.347524,
+   "entries": 2,
+   "sum": -93.347524,
+   "text": 703502482
+  },
+  "freq_coords": {
+   "abs_sum": 2.676382,
+   "entries": 3,
+   "sum": -0.55829,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 6532.172,
+   "entries": 3,
+   "sum": 3910.2042,
+   "text": 973206219
+  },
+  "frequency_sets": {
+   "abs_sum": 6534.848382,
+   "entries": 1,
+   "sum": 3909.64591,
+   "text": 1606951398
+  },
+  "gradients": {
+   "abs_sum": 3.06392,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 843625746
+  },
+  "jobs": {
+   "abs_sum": 3579.788122,
+   "entries": 3,
+   "sum": -2961.276412,
+   "text": 1760622034
+  },
+  "mos": {
+   "abs_sum": 3119.99312,
+   "entries": 32,
+   "sum": 1330.653161,
+   "text": 1074557974
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 3119.99312,
+   "entries": 32,
+   "sum": 1330.653161,
+   "text": 1074557974
+  },
+  "scan_steps": {
+   "abs_sum": 1163.735466,
+   "entries": 11,
+   "sum": -909.755546,
+   "text": 3632887775
+  },
+  "scf_energy": -92.8006328394,
+  "scf_traces": {
+   "abs_sum": 14500.741678,
+   "entries": 13,
+   "sum": -12594.741678,
+   "text": 2272544078
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 1981.461037,
+   "entries": 22,
+   "sum": -1382.949328,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "heptadecane_allcheck.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 53,
+   "sum": 0.0,
+   "text": 1876682740
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 53,
+   "sum": 0.0,
+   "text": 2535017967
+  },
+  "basis_set_shells": {
+   "abs_sum": 2878.232522,
+   "entries": 70,
+   "sum": 2413.33585,
+   "text": 2693550154
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 1387.510952,
+   "entries": 1,
+   "sum": 1378.0,
+   "text": 4106766897
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 339.256307,
+   "entries": 53,
+   "sum": -0.498258,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.243845,
+   "entries": 6,
+   "sum": -0.010185,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.243845,
+   "entries": 6,
+   "sum": -0.010185,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 1378.059554,
+   "entries": 53,
+   "sum": 1378.0,
+   "text": 1557372322
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 191979.059837,
+   "entries": 104,
+   "sum": 191200.5337,
+   "text": 3358499532
+  },
+  "mos": {
+   "abs_sum": 12163.49531,
+   "entries": 104,
+   "sum": 10325.590169,
+   "text": 1137424794
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 12163.49531,
+   "entries": 104,
+   "sum": 10325.590169,
+   "text": 1137424794
+  },
+  "scan_steps": {
+   "abs_sum": 5162.087586,
+   "entries": 3,
+   "sum": 4140.922549,
+   "text": 43430711
+  },
+  "scf_energy": -0.1385714724129912,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "heptadecane_allcheck.out": {
+  "all_gradients": {
+   "abs_sum": 12578.603074,
+   "entries": 3,
+   "sum": 12578.0,
+   "text": 3422965810
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 53,
+   "sum": 0.0,
+   "text": 1876682740
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 53,
+   "sum": 0.0,
+   "text": 2535017967
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 1387.510953,
+   "entries": 1,
+   "sum": 1378.000003,
+   "text": 4106766897
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 339.256281,
+   "entries": 53,
+   "sum": -0.498261,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.243891,
+   "entries": 6,
+   "sum": -0.010292,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.243891,
+   "entries": 6,
+   "sum": -0.010292,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 1378.059554,
+   "entries": 53,
+   "sum": 1378.0,
+   "text": 1557372322
+  },
+  "jobs": {
+   "abs_sum": 1.138571,
+   "entries": 1,
+   "sum": 0.861429,
+   "text": 280033153
+  },
+  "mos": {
+   "abs_sum": 12163.493659,
+   "entries": 104,
+   "sum": 10325.589186,
+   "text": 1137424794
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 12163.493659,
+   "entries": 104,
+   "sum": 10325.589186,
+   "text": 1137424794
+  },
+  "scan_steps": {
+   "abs_sum": 5178.13199,
+   "entries": 3,
+   "sum": 4132.75219,
+   "text": 4213409310
+  },
+  "scf_energy": -0.138571472413,
+  "scf_traces": {
+   "abs_sum": 192.372818,
+   "entries": 3,
+   "sum": 184.026519,
+   "text": 285272593
+  },
+  "termination_status": "ERROR",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "heptadecane_allcheck_run2.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 53,
+   "sum": 0.0,
+   "text": 1876682740
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 53,
+   "sum": 0.0,
+   "text": 2535017967
+  },
+  "basis_set_shells": {
+   "abs_sum": 4083.650198,
+   "entries": 87,
+   "sum": 3545.400416,
+   "text": 1894744104
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 1381.559111,
+   "entries": 1,
+   "sum": 1378.0,
+   "text": 4106766897
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 339.873388,
+   "entries": 53,
+   "sum": -0.458026,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.493867,
+   "entries": 6,
+   "sum": 0.340693,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.493867,
+   "entries": 6,
+   "sum": 0.340693,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 1378.865391,
+   "entries": 53,
+   "sum": 1378.0,
+   "text": 1557372322
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 241313.662639,
+   "entries": 121,
+   "sum": 239806.369726,
+   "text": 2980072829
+  },
+  "mos": {
+   "abs_sum": 22318.295989,
+   "entries": 121,
+   "sum": 9486.661703,
+   "text": 1641647972
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 22318.295989,
+   "entries": 121,
+   "sum": 9486.661703,
+   "text": 1641647972
+  },
+  "scf_energy": -656.9902818246151,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "heptadecane_allcheck_run2.out": {
+  "all_gradients": {
+   "abs_sum": 3363.857831,
+   "entries": 1,
+   "sum": 3363.0,
+   "text": 1443577871
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 53,
+   "sum": 0.0,
+   "text": 1876682740
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 53,
+   "sum": 0.0,
+   "text": 2535017967
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 1381.559111,
+   "entries": 1,
+   "sum": 1378.000001,
+   "text": 4106766897
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 339.873366,
+   "entries": 53,
+   "sum": -0.458034,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 0.493765,
+   "entries": 6,
+   "sum": 0.340585,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 0.493765,
+   "entries": 6,
+   "sum": 0.340585,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 1378.865391,
+   "entries": 53,
+   "sum": 1378.0,
+   "text": 1557372322
+  },
+  "jobs": {
+   "abs_sum": 660.124529,
+   "entries": 2,
+   "sum": -654.124529,
+   "text": 1093881970
+  },
+  "mos": {
+   "abs_sum": 22318.296809,
+   "entries": 121,
+   "sum": 9486.662,
+   "text": 1641647972
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 22318.296809,
+   "entries": 121,
+   "sum": 9486.662,
+   "text": 1641647972
+  },
+  "scf_energy": -656.990281825,
+  "scf_traces": {
+   "abs_sum": 6037.042432,
+   "entries": 2,
+   "sum": -5790.643095,
+   "text": 2695378085
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "hi_ecp_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 48385653
+  },
+  "basis_set_shells": {
+   "abs_sum": 45.190165,
+   "entries": 6,
+   "sum": 32.401789,
+   "text": 1386904660
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 1.058359,
+   "entries": 1,
+   "sum": 1.0,
+   "text": 42193851
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 1.636223,
+   "entries": 2,
+   "sum": -1.575622,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 4.043091,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 4.043091,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 2201.552839,
+   "entries": 1,
+   "sum": 2201.536955,
+   "text": 70087518
+  },
+  "gradients": {
+   "abs_sum": 1.0,
+   "entries": 2,
+   "sum": 1.0,
+   "text": 3344289363
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 112.058928,
+   "entries": 10,
+   "sum": 88.388124,
+   "text": 1552031766
+  },
+  "mos": {
+   "abs_sum": 483.716271,
+   "entries": 10,
+   "sum": 382.72353,
+   "text": 493702938
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 483.716271,
+   "entries": 10,
+   "sum": 382.72353,
+   "text": 493702938
+  },
+  "scf_energy": -11.97662807505708,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "hi_ecp_opt.out": {
+  "all_gradients": {
+   "abs_sum": 5297.013537,
+   "entries": 4,
+   "sum": 5297.0,
+   "text": 1818864870
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 48385653
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 2.116842,
+   "entries": 2,
+   "sum": 2.0,
+   "text": 3073633888
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 1.636223,
+   "entries": 2,
+   "sum": -1.575623,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 4.042982,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 4.042982,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "freq_coords": {
+   "abs_sum": 1.636223,
+   "entries": 2,
+   "sum": -1.575623,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 2201.5549,
+   "entries": 1,
+   "sum": 2201.5349,
+   "text": 70087518
+  },
+  "frequency_sets": {
+   "abs_sum": 2203.191123,
+   "entries": 1,
+   "sum": 2199.959277,
+   "text": 15165322
+  },
+  "gradients": {
+   "abs_sum": 1.0,
+   "entries": 2,
+   "sum": 1.0,
+   "text": 3344289363
+  },
+  "jobs": {
+   "abs_sum": 374.101733,
+   "entries": 2,
+   "sum": 230.35264,
+   "text": 1940509946
+  },
+  "mos": {
+   "abs_sum": 483.716369,
+   "entries": 10,
+   "sum": 382.723844,
+   "text": 493702938
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 483.716369,
+   "entries": 10,
+   "sum": 382.723844,
+   "text": 493702938
+  },
+  "scan_steps": {
+   "abs_sum": 52.838859,
+   "entries": 3,
+   "sum": -19.069794,
+   "text": 212161465
+  },
+  "scf_energy": -11.9766280751,
+  "scf_traces": {
+   "abs_sum": 392.436407,
+   "entries": 4,
+   "sum": -182.436407,
+   "text": 3384892360
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 346.148476,
+   "entries": 22,
+   "sum": 250.305896,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "methanol_frozen_freq.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2395248657
+  },
+  "basis_set_shells": {
+   "abs_sum": 721.045876,
+   "entries": 18,
+   "sum": 688.932708,
+   "text": 1387816930
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 16.89064,
+   "entries": 1,
+   "sum": 15.0,
+   "text": 647141154
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 10.510337,
+   "entries": 6,
+   "sum": -2.649472,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 12.09208,
+   "entries": 6,
+   "sum": -1.862431,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 12.09208,
+   "entries": 6,
+   "sum": -1.862431,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 18742.035547,
+   "entries": 12,
+   "sum": 18725.526271,
+   "text": 1506734765
+  },
+  "gradients": {
+   "abs_sum": 15.000713,
+   "entries": 6,
+   "sum": 14.999638,
+   "text": 2303170695
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1495.872265,
+   "entries": 26,
+   "sum": 1293.39367,
+   "text": 116158534
+  },
+  "mos": {
+   "abs_sum": 2371.955517,
+   "entries": 26,
+   "sum": 228.784683,
+   "text": 503645377
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2371.955517,
+   "entries": 26,
+   "sum": 228.784683,
+   "text": 503645377
+  },
+  "scf_energy": -114.3979823110636,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "methanol_frozen_freq.out": {
+  "all_gradients": {
+   "abs_sum": 10527.097395,
+   "entries": 5,
+   "sum": 10526.986269,
+   "text": 2131375204
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2395248657
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 16.89064,
+   "entries": 1,
+   "sum": 15.0,
+   "text": 647141154
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 10.510337,
+   "entries": 6,
+   "sum": -2.649471,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 12.092088,
+   "entries": 6,
+   "sum": -1.862089,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 12.092088,
+   "entries": 6,
+   "sum": -1.862089,
+   "text": 982611087
+  },
+  "freq_coords": {
+   "abs_sum": 10.510337,
+   "entries": 6,
+   "sum": -2.649471,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 18742.0223,
+   "entries": 12,
+   "sum": 18725.5423,
+   "text": 1506734765
+  },
+  "frequency_sets": {
+   "abs_sum": 18752.532637,
+   "entries": 1,
+   "sum": 18722.892829,
+   "text": 317720475
+  },
+  "gradients": {
+   "abs_sum": 15.000713,
+   "entries": 6,
+   "sum": 14.999638,
+   "text": 2303170695
+  },
+  "jobs": {
+   "abs_sum": 999.693814,
+   "entries": 2,
+   "sum": -372.86881,
+   "text": 1318860303
+  },
+  "mos": {
+   "abs_sum": 2371.956481,
+   "entries": 26,
+   "sum": 228.785427,
+   "text": 503645377
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2371.956481,
+   "entries": 26,
+   "sum": 228.785427,
+   "text": 503645377
+  },
+  "scan_steps": {
+   "abs_sum": 571.155054,
+   "entries": 4,
+   "sum": -384.318545,
+   "text": 2933310144
+  },
+  "scf_energy": -114.397982311,
+  "scf_traces": {
+   "abs_sum": 4538.996212,
+   "entries": 5,
+   "sum": -4154.996212,
+   "text": 2475118160
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 755.897849,
+   "entries": 22,
+   "sum": -159.072845,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "methanol_frozen_hpmodes.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2395248657
+  },
+  "basis_set_shells": {
+   "abs_sum": 721.045876,
+   "entries": 18,
+   "sum": 688.932708,
+   "text": 1387816930
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 16.89064,
+   "entries": 1,
+   "sum": 15.0,
+   "text": 647141154
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 10.510337,
+   "entries": 6,
+   "sum": -2.649472,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 12.09208,
+   "entries": 6,
+   "sum": -1.862431,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 12.09208,
+   "entries": 6,
+   "sum": -1.862431,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 18742.035547,
+   "entries": 12,
+   "sum": 18725.526271,
+   "text": 1506734765
+  },
+  "gradients": {
+   "abs_sum": 15.000713,
+   "entries": 6,
+   "sum": 14.999638,
+   "text": 2303170695
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 1495.872265,
+   "entries": 26,
+   "sum": 1293.39367,
+   "text": 116158534
+  },
+  "mos": {
+   "abs_sum": 2371.955517,
+   "entries": 26,
+   "sum": 228.784683,
+   "text": 503645377
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2371.955517,
+   "entries": 26,
+   "sum": 228.784683,
+   "text": 503645377
+  },
+  "scf_energy": -114.3979823110637,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "methanol_frozen_hpmodes.out": {
+  "all_gradients": {
+   "abs_sum": 10623.097395,
+   "entries": 5,
+   "sum": 10622.986269,
+   "text": 2131375204
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2051400698
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 2395248657
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 16.89064,
+   "entries": 1,
+   "sum": 15.0,
+   "text": 647141154
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 10.510337,
+   "entries": 6,
+   "sum": -2.649471,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 12.092088,
+   "entries": 6,
+   "sum": -1.862089,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 12.092088,
+   "entries": 6,
+   "sum": -1.862089,
+   "text": 982611087
+  },
+  "freq_coords": {
+   "abs_sum": 10.510337,
+   "entries": 6,
+   "sum": -2.649471,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 18742.0223,
+   "entries": 12,
+   "sum": 18725.5423,
+   "text": 1506734765
+  },
+  "frequency_sets": {
+   "abs_sum": 18752.532637,
+   "entries": 1,
+   "sum": 18722.892829,
+   "text": 317720475
+  },
+  "gradients": {
+   "abs_sum": 15.000713,
+   "entries": 6,
+   "sum": 14.999638,
+   "text": 2303170695
+  },
+  "jobs": {
+   "abs_sum": 999.693814,
+   "entries": 2,
+   "sum": -372.86881,
+   "text": 3682674962
+  },
+  "mos": {
+   "abs_sum": 2371.956481,
+   "entries": 26,
+   "sum": 228.785427,
+   "text": 503645377
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2371.956481,
+   "entries": 26,
+   "sum": 228.785427,
+   "text": 503645377
+  },
+  "scan_steps": {
+   "abs_sum": 571.155054,
+   "entries": 4,
+   "sum": -384.318545,
+   "text": 2933310144
+  },
+  "scf_energy": -114.397982311,
+  "scf_traces": {
+   "abs_sum": 4538.996212,
+   "entries": 5,
+   "sum": -4154.996212,
+   "text": 2475118160
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 755.897849,
+   "entries": 22,
+   "sum": -159.072845,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "oh_smd_optfreq.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 107950791
+  },
+  "basis_set_shells": {
+   "abs_sum": 6658.13324,
+   "entries": 10,
+   "sum": 6654.163079,
+   "text": 875454808
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": -1,
+  "charges": {
+   "abs_sum": 2.859644,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 3461654984
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 0.97103,
+   "entries": 2,
+   "sum": -0.755246,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.889181,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.889181,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 3749.746845,
+   "entries": 1,
+   "sum": 3749.621076,
+   "text": 70087518
+  },
+  "gradients": {
+   "abs_sum": 1.000118,
+   "entries": 2,
+   "sum": 1.0,
+   "text": 193115168
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 382.207468,
+   "entries": 21,
+   "sum": 273.199285,
+   "text": 2468292517
+  },
+  "mos": {
+   "abs_sum": 1640.70882,
+   "entries": 21,
+   "sum": 427.898246,
+   "text": 2491780068
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1640.70882,
+   "entries": 21,
+   "sum": 427.898246,
+   "text": 2491780068
+  },
+  "scf_energy": -75.94893367112029,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "oh_smd_optfreq.out": {
+  "all_gradients": {
+   "abs_sum": 3719.002315,
+   "entries": 3,
+   "sum": 3719.0,
+   "text": 170123548
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 2817268160
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 107950791
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": -1,
+  "charges": {
+   "abs_sum": 5.374714,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 3725127072
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 0.97103,
+   "entries": 2,
+   "sum": -0.755246,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 11.889126,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 11.889126,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "freq_coords": {
+   "abs_sum": 0.97103,
+   "entries": 2,
+   "sum": -0.755246,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 3749.746,
+   "entries": 1,
+   "sum": 3749.626,
+   "text": 70087518
+  },
+  "frequency_sets": {
+   "abs_sum": 3750.71703,
+   "entries": 1,
+   "sum": 3748.870754,
+   "text": 15165322
+  },
+  "gradients": {
+   "abs_sum": 1.000118,
+   "entries": 2,
+   "sum": 1.0,
+   "text": 193115168
+  },
+  "jobs": {
+   "abs_sum": 757.919991,
+   "entries": 2,
+   "sum": -153.452802,
+   "text": 978335021
+  },
+  "mos": {
+   "abs_sum": 1640.709202,
+   "entries": 21,
+   "sum": 427.898599,
+   "text": 2491780068
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1640.709202,
+   "entries": 21,
+   "sum": 427.898599,
+   "text": 2491780068
+  },
+  "scan_steps": {
+   "abs_sum": 160.841093,
+   "entries": 2,
+   "sum": -142.957866,
+   "text": 404016643
+  },
+  "scf_energy": -75.9489336711,
+  "scf_traces": {
+   "abs_sum": 1281.877557,
+   "entries": 3,
+   "sum": -1147.877557,
+   "text": 1791007300
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 602.022124,
+   "entries": 22,
+   "sum": -5.554935,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "propanol_oniom3.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 12,
+   "sum": 0.0,
+   "text": 383677010
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 12,
+   "sum": 0.0,
+   "text": 675447044
+  },
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 31.91896,
+   "entries": 12,
+   "sum": 5.432822,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.027182,
+   "entries": 6,
+   "sum": 3.952356,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.027182,
+   "entries": 6,
+   "sum": 3.952356,
+   "text": 982611087
+  },
+  "energy_label": "ONIOM energy",
+  "gradients": {
+   "abs_sum": 66.000527,
+   "entries": 12,
+   "sum": 66.0,
+   "text": 783901027
+  },
+  "is_scan": false,
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 1282.272266,
+   "entries": 5,
+   "sum": -395.52903,
+   "text": 3138010389
+  },
+  "scf_energy": -154.5474756789417,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "propanol_oniom3.out": {
+  "all_gradients": {
+   "abs_sum": 40030.180457,
+   "entries": 5,
+   "sum": 40030.0,
+   "text": 858853149
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 12,
+   "sum": 0.0,
+   "text": 383677010
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 12,
+   "sum": 0.0,
+   "text": 675447044
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 31.91896,
+   "entries": 12,
+   "sum": 5.432822,
+   "text": 0
+  },
+  "energy_label": "ONIOM energy",
+  "gradients": {
+   "abs_sum": 66.000527,
+   "entries": 12,
+   "sum": 66.0,
+   "text": 783901027
+  },
+  "jobs": {
+   "abs_sum": 155.547476,
+   "entries": 1,
+   "sum": -153.547476,
+   "text": 2039544110
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 1274.056811,
+   "entries": 5,
+   "sum": -440.956048,
+   "text": 1420683839
+  },
+  "scf_energy": -154.547475678942,
+  "scf_traces": {
+   "abs_sum": 17865.599843,
+   "entries": 30,
+   "sum": -15197.350815,
+   "text": 1657734155
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_calcall_freq.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.495388,
+   "entries": 10,
+   "sum": 6679.099626,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.548625,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.600826,
+   "entries": 3,
+   "sum": -0.838251,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.030466,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.030466,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 9415.430946,
+   "entries": 3,
+   "sum": 9410.66462,
+   "text": 973206219
+  },
+  "gradients": {
+   "abs_sum": 3.000019,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 409.275265,
+   "entries": 19,
+   "sum": 292.243111,
+   "text": 3032402156
+  },
+  "mos": {
+   "abs_sum": 1555.886701,
+   "entries": 19,
+   "sum": 310.512253,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1555.886701,
+   "entries": 19,
+   "sum": 310.512253,
+   "text": 1192267436
+  },
+  "scf_energy": -76.4089539790128,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_calcall_freq.out": {
+  "all_gradients": {
+   "abs_sum": 9608.045206,
+   "entries": 5,
+   "sum": 9608.0,
+   "text": 2633032404
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 8.530993,
+   "entries": 2,
+   "sum": 5.999999,
+   "text": 3535178495
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.600826,
+   "entries": 3,
+   "sum": -0.838252,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.030388,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.030388,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "freq_coords": {
+   "abs_sum": 2.600826,
+   "entries": 3,
+   "sum": -0.838252,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 9415.4298,
+   "entries": 3,
+   "sum": 9410.6498,
+   "text": 973206219
+  },
+  "frequency_sets": {
+   "abs_sum": 9418.030626,
+   "entries": 1,
+   "sum": 9409.811548,
+   "text": 3222446712
+  },
+  "gradients": {
+   "abs_sum": 3.000019,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 1369.571314,
+   "entries": 2,
+   "sum": -158.398026,
+   "text": 2654867953
+  },
+  "mos": {
+   "abs_sum": 1555.886591,
+   "entries": 19,
+   "sum": 310.512303,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1555.886591,
+   "entries": 19,
+   "sum": 310.512303,
+   "text": 1192267436
+  },
+  "scan_steps": {
+   "abs_sum": 255.031137,
+   "entries": 3,
+   "sum": -213.68994,
+   "text": 2207019355
+  },
+  "scf_energy": -76.408953979,
+  "scf_traces": {
+   "abs_sum": 1852.27291,
+   "entries": 4,
+   "sum": -1662.27291,
+   "text": 3956006438
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 603.876703,
+   "entries": 22,
+   "sum": -7.290059,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_cbsqb3.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 10576.73498,
+   "entries": 24,
+   "sum": 10556.248139,
+   "text": 2424132949
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.01062,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.582403,
+   "entries": 3,
+   "sum": -0.83098,
+   "text": 0
+  },
+  "energy_components": {
+   "abs_sum": 76.314918,
+   "entries": 1,
+   "sum": -76.314918,
+   "text": 2253759493
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 3807.204408,
+   "entries": 54,
+   "sum": 3228.854691,
+   "text": 1937546441
+  },
+  "mos": {
+   "abs_sum": 9676.25822,
+   "entries": 54,
+   "sum": 8289.806259,
+   "text": 2055574275
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 9676.25822,
+   "entries": 54,
+   "sum": 8289.806259,
+   "text": 2055574275
+  },
+  "scf_energy": -76.05646496642602,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_cbsqb3.out": {
+  "all_gradients": {
+   "abs_sum": 5427.01944,
+   "entries": 4,
+   "sum": 5427.0,
+   "text": 3718852002
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.988461,
+   "entries": 2,
+   "sum": 5.999999,
+   "text": 3535178495
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.582401,
+   "entries": 3,
+   "sum": -0.830979,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.953798,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.953798,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 305.262706,
+   "entries": 5,
+   "sum": -305.262706,
+   "text": 2592901030
+  },
+  "freq_coords": {
+   "abs_sum": 2.582401,
+   "entries": 3,
+   "sum": -0.830979,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 9472.1776,
+   "entries": 3,
+   "sum": 9467.3976,
+   "text": 973206219
+  },
+  "frequency_sets": {
+   "abs_sum": 9474.760001,
+   "entries": 1,
+   "sum": 9466.566621,
+   "text": 4220804818
+  },
+  "gradients": {
+   "abs_sum": 3.00007,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 1003.026255,
+   "entries": 5,
+   "sum": -370.438125,
+   "text": 4206700202
+  },
+  "mos": {
+   "abs_sum": 9676.257632,
+   "entries": 54,
+   "sum": 8289.805785,
+   "text": 2055574275
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 9676.257632,
+   "entries": 54,
+   "sum": 8289.805785,
+   "text": 2055574275
+  },
+  "scf_energy": -76.0564649664,
+  "scf_traces": {
+   "abs_sum": 4299.113301,
+   "entries": 7,
+   "sum": -3779.113301,
+   "text": 1177302824
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 604.030948,
+   "entries": 22,
+   "sum": -7.442818,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_chelpg_mk.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.424135,
+   "entries": 10,
+   "sum": 6679.124127,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 9.349309,
+   "entries": 2,
+   "sum": 6.0,
+   "text": 2430814222
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.5701,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.655674,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.655674,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 416.008728,
+   "entries": 19,
+   "sum": 293.857754,
+   "text": 3032402156
+  },
+  "mos": {
+   "abs_sum": 1739.603254,
+   "entries": 19,
+   "sum": 356.299611,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1739.603254,
+   "entries": 19,
+   "sum": 356.299611,
+   "text": 1192267436
+  },
+  "scf_energy": -76.01050499530686,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_chelpg_mk.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 13.962576,
+   "entries": 3,
+   "sum": 9.0,
+   "text": 65011870
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.5701,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.655552,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.655552,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "jobs": {
+   "abs_sum": 155.02101,
+   "entries": 2,
+   "sum": -149.02101,
+   "text": 972271869
+  },
+  "mos": {
+   "abs_sum": 1739.603133,
+   "entries": 19,
+   "sum": 356.299106,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1739.603133,
+   "entries": 19,
+   "sum": 356.299106,
+   "text": 1192267436
+  },
+  "scf_energy": -76.0105049953,
+  "scf_traces": {
+   "abs_sum": 892.003378,
+   "entries": 2,
+   "sum": -780.003378,
+   "text": 1069773832
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_g4.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 200615.673625,
+   "entries": 43,
+   "sum": 200579.418766,
+   "text": 3927935922
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.390039,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.582902,
+   "entries": 3,
+   "sum": -0.831966,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.70849,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.70849,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 26021.080736,
+   "entries": 143,
+   "sum": 21338.304302,
+   "text": 1633139445
+  },
+  "mos": {
+   "abs_sum": 55913.382459,
+   "entries": 143,
+   "sum": 54527.30597,
+   "text": 4294530943
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 55913.382459,
+   "entries": 143,
+   "sum": 54527.30597,
+   "text": 4294530943
+  },
+  "scf_energy": -76.06667623093718,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_g4.out": {
+  "all_gradients": {
+   "abs_sum": 5474.020293,
+   "entries": 4,
+   "sum": 5474.0,
+   "text": 3718852002
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 8.320127,
+   "entries": 2,
+   "sum": 6.000001,
+   "text": 3535178495
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.582902,
+   "entries": 3,
+   "sum": -0.831966,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.708711,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.708711,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 305.369062,
+   "entries": 5,
+   "sum": -305.369062,
+   "text": 2592901030
+  },
+  "freq_coords": {
+   "abs_sum": 2.582902,
+   "entries": 3,
+   "sum": -0.831966,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 9515.5905,
+   "entries": 3,
+   "sum": 9510.8105,
+   "text": 973206219
+  },
+  "frequency_sets": {
+   "abs_sum": 9518.173402,
+   "entries": 1,
+   "sum": 9509.978534,
+   "text": 4220804818
+  },
+  "gradients": {
+   "abs_sum": 3.000061,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 1252.042433,
+   "entries": 8,
+   "sum": -577.453678,
+   "text": 2127572484
+  },
+  "mos": {
+   "abs_sum": 55913.382396,
+   "entries": 143,
+   "sum": 54527.305624,
+   "text": 4294530943
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 55913.382396,
+   "entries": 143,
+   "sum": 54527.305624,
+   "text": 4294530943
+  },
+  "scf_energy": -76.0666762309,
+  "scf_traces": {
+   "abs_sum": 6316.771853,
+   "entries": 10,
+   "sum": -5562.771853,
+   "text": 2494475838
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 603.94559,
+   "entries": 22,
+   "sum": -7.356836,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_mp2_optfreq.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.49304,
+   "entries": 10,
+   "sum": 6679.103272,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.728114,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.600381,
+   "entries": 3,
+   "sum": -0.835699,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.532151,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.532151,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 76.196848,
+   "entries": 1,
+   "sum": -76.196848,
+   "text": 2253759493
+  },
+  "frequencies": {
+   "abs_sum": 9589.126549,
+   "entries": 3,
+   "sum": 9584.371193,
+   "text": 973206219
+  },
+  "gradients": {
+   "abs_sum": 3.000369,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 415.716705,
+   "entries": 19,
+   "sum": 293.915122,
+   "text": 3032402156
+  },
+  "mos": {
+   "abs_sum": 1737.460793,
+   "entries": 19,
+   "sum": 354.799552,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1737.460793,
+   "entries": 19,
+   "sum": 354.799552,
+   "text": 1192267436
+  },
+  "scf_energy": -76.00979209345668,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_mp2_optfreq.out": {
+  "all_gradients": {
+   "abs_sum": 6753.048185,
+   "entries": 4,
+   "sum": 6753.0,
+   "text": 3718852002
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 8.82017,
+   "entries": 2,
+   "sum": 5.999998,
+   "text": 3535178495
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.600382,
+   "entries": 3,
+   "sum": -0.835698,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.746502,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.746502,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 76.383903,
+   "entries": 2,
+   "sum": -76.383903,
+   "text": 703502482
+  },
+  "freq_coords": {
+   "abs_sum": 2.600382,
+   "entries": 3,
+   "sum": -0.835698,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 9589.1479,
+   "entries": 3,
+   "sum": 9584.3679,
+   "text": 973206219
+  },
+  "frequency_sets": {
+   "abs_sum": 9591.748282,
+   "entries": 1,
+   "sum": 9583.532202,
+   "text": 3222446712
+  },
+  "gradients": {
+   "abs_sum": 3.000369,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 761.048485,
+   "entries": 2,
+   "sum": -152.458718,
+   "text": 936111706
+  },
+  "mos": {
+   "abs_sum": 1737.461062,
+   "entries": 19,
+   "sum": 354.799685,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1737.461062,
+   "entries": 19,
+   "sum": 354.799685,
+   "text": 1192267436
+  },
+  "scan_steps": {
+   "abs_sum": 254.398368,
+   "entries": 3,
+   "sum": -213.053616,
+   "text": 3202407815
+  },
+  "scf_energy": -76.0097920935,
+  "scf_traces": {
+   "abs_sum": 2265.16969,
+   "entries": 4,
+   "sum": -1991.16969,
+   "text": 3880144597
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 603.028901,
+   "entries": 22,
+   "sum": -6.439133,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_mp2_rigidscan.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.721048,
+   "entries": 10,
+   "sum": 6681.536331,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.705316,
+   "entries": 3,
+   "sum": 0.867443,
+   "text": 0
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 423.306213,
+   "entries": 19,
+   "sum": 296.390325,
+   "text": 3032402156
+  },
+  "mos": {
+   "abs_sum": 1730.326241,
+   "entries": 19,
+   "sum": 350.124136,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1730.326241,
+   "entries": 19,
+   "sum": 350.124136,
+   "text": 1192267436
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_mp2_rigidscan.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.705316,
+   "entries": 3,
+   "sum": 0.867444,
+   "text": 0
+  },
+  "energy_components": {
+   "abs_sum": 76.380646,
+   "entries": 2,
+   "sum": -76.380646,
+   "text": 703502482
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 76.999836,
+   "entries": 1,
+   "sum": -74.999836,
+   "text": 841995537
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 416.40647,
+   "entries": 5,
+   "sum": -347.91225,
+   "text": 2027388855
+  },
+  "scf_energy": -75.9998364853,
+  "scf_traces": {
+   "abs_sum": 4075.138037,
+   "entries": 5,
+   "sum": -3525.138037,
+   "text": 973936718
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_mp4_cisd.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.424135,
+   "entries": 10,
+   "sum": 6679.124127,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.645418,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.5701,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "energy_components": {
+   "abs_sum": 76.196625,
+   "entries": 1,
+   "sum": -76.196625,
+   "text": 2253759493
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 416.005475,
+   "entries": 19,
+   "sum": 293.717716,
+   "text": 3032402156
+  },
+  "mos": {
+   "abs_sum": 1738.757021,
+   "entries": 19,
+   "sum": 353.977625,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1738.757021,
+   "entries": 19,
+   "sum": 353.977625,
+   "text": 1192267436
+  },
+  "scf_energy": -76.01050499530697,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_mp4_cisd.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.645417,
+   "entries": 1,
+   "sum": 2.999999,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.5701,
+   "entries": 3,
+   "sum": -0.8211,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.41573,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.41573,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 381.200888,
+   "entries": 6,
+   "sum": -381.200888,
+   "text": 1994981497
+  },
+  "jobs": {
+   "abs_sum": 234.031515,
+   "entries": 3,
+   "sum": -222.031515,
+   "text": 1963309926
+  },
+  "mos": {
+   "abs_sum": 1738.757463,
+   "entries": 19,
+   "sum": 353.977677,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1738.757463,
+   "entries": 19,
+   "sum": 353.977677,
+   "text": 1192267436
+  },
+  "scf_energy": -76.0105049953,
+  "scf_traces": {
+   "abs_sum": 2444.978618,
+   "entries": 3,
+   "sum": -2114.978618,
+   "text": 3930693568
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_mp4_rigid2d.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.383066,
+   "entries": 10,
+   "sum": 6679.19586,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.563912,
+   "entries": 3,
+   "sum": -0.770887,
+   "text": 0
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 423.646083,
+   "entries": 19,
+   "sum": 295.706909,
+   "text": 3032402156
+  },
+  "mos": {
+   "abs_sum": 1739.630511,
+   "entries": 19,
+   "sum": 357.174471,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1739.630511,
+   "entries": 19,
+   "sum": 357.174471,
+   "text": 1192267436
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_mp4_rigid2d.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.563913,
+   "entries": 3,
+   "sum": -0.770887,
+   "text": 0
+  },
+  "energy_components": {
+   "abs_sum": 152.588194,
+   "entries": 3,
+   "sum": -152.588194,
+   "text": 1624722917
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 77.009731,
+   "entries": 1,
+   "sum": -75.009731,
+   "text": 236554147
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 1711.739902,
+   "entries": 9,
+   "sum": 335.668952,
+   "text": 3912763388
+  },
+  "scf_energy": -76.0097313159,
+  "scf_traces": {
+   "abs_sum": 7509.224706,
+   "entries": 9,
+   "sum": -6475.224706,
+   "text": 1836974862
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_mp4sdq_opt.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.494605,
+   "entries": 10,
+   "sum": 6679.103789,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.728305,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.601268,
+   "entries": 3,
+   "sum": -0.835336,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.436763,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.436763,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 76.196847,
+   "entries": 1,
+   "sum": -76.196847,
+   "text": 2253759493
+  },
+  "gradients": {
+   "abs_sum": 3.000345,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 415.711122,
+   "entries": 19,
+   "sum": 293.928319,
+   "text": 3032402156
+  },
+  "mos": {
+   "abs_sum": 1737.396405,
+   "entries": 19,
+   "sum": 354.768052,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1737.396405,
+   "entries": 19,
+   "sum": 354.768052,
+   "text": 1192267436
+  },
+  "scan_steps": {
+   "abs_sum": 254.432046,
+   "entries": 3,
+   "sum": -213.105908,
+   "text": 1698393158
+  },
+  "scf_energy": -76.00976443890711,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_mp4sdq_opt.out": {
+  "all_gradients": {
+   "abs_sum": 4081.03965,
+   "entries": 3,
+   "sum": 4081.0,
+   "text": 1951807369
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.728305,
+   "entries": 1,
+   "sum": 2.999999,
+   "text": 1668255932
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.601268,
+   "entries": 3,
+   "sum": -0.835336,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 10.742194,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 10.742194,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "energy_components": {
+   "abs_sum": 152.589432,
+   "entries": 3,
+   "sum": -152.589432,
+   "text": 1624722917
+  },
+  "gradients": {
+   "abs_sum": 3.000345,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 77.009764,
+   "entries": 1,
+   "sum": -75.009764,
+   "text": 3023762607
+  },
+  "mos": {
+   "abs_sum": 1737.395921,
+   "entries": 19,
+   "sum": 354.767845,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1737.395921,
+   "entries": 19,
+   "sum": 354.767845,
+   "text": 1192267436
+  },
+  "scan_steps": {
+   "abs_sum": 253.089112,
+   "entries": 3,
+   "sum": -205.669179,
+   "text": 2367811676
+  },
+  "scf_energy": -76.0097644389,
+  "scf_traces": {
+   "abs_sum": 2188.158507,
+   "entries": 3,
+   "sum": -1916.158507,
+   "text": 2289844806
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_pm6_optfreq.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 264.618616,
+   "entries": 4,
+   "sum": 259.718005,
+   "text": 942052739
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 4.237227,
+   "entries": 1,
+   "sum": 3.0,
+   "text": 1668255932
+  },
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.540795,
+   "entries": 3,
+   "sum": -0.785226,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.900176,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.900176,
+   "entries": 6,
+   "sum": -0.0,
+   "text": 982611087
+  },
+  "frequencies": {
+   "abs_sum": 6872.612034,
+   "entries": 3,
+   "sum": 6868.947264,
+   "text": 973206219
+  },
+  "gradients": {
+   "abs_sum": 3.000106,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 53.987281,
+   "entries": 6,
+   "sum": 44.401469,
+   "text": 797642565
+  },
+  "mos": {
+   "abs_sum": 137.785494,
+   "entries": 6,
+   "sum": -24.093297,
+   "text": 3817409258
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 137.785494,
+   "entries": 6,
+   "sum": -24.093297,
+   "text": 3817409258
+  },
+  "scf_energy": -0.08640707226345867,
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_pm6_optfreq.out": {
+  "all_gradients": {
+   "abs_sum": 10099.033592,
+   "entries": 6,
+   "sum": 10099.0,
+   "text": 1326200045
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 8.588251,
+   "entries": 2,
+   "sum": 6.000001,
+   "text": 3535178495
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 2.540795,
+   "entries": 3,
+   "sum": -0.785227,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 9.900185,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 9.900185,
+   "entries": 6,
+   "sum": 0.0,
+   "text": 982611087
+  },
+  "freq_coords": {
+   "abs_sum": 2.540795,
+   "entries": 3,
+   "sum": -0.785227,
+   "text": 0
+  },
+  "frequencies": {
+   "abs_sum": 6872.6159,
+   "entries": 3,
+   "sum": 6868.9359,
+   "text": 973206219
+  },
+  "frequency_sets": {
+   "abs_sum": 6875.156695,
+   "entries": 1,
+   "sum": 6868.150673,
+   "text": 3222446712
+  },
+  "gradients": {
+   "abs_sum": 3.000106,
+   "entries": 3,
+   "sum": 3.0,
+   "text": 4226503717
+  },
+  "jobs": {
+   "abs_sum": 304.752079,
+   "entries": 2,
+   "sum": 303.776166,
+   "text": 2875248478
+  },
+  "mos": {
+   "abs_sum": 137.785681,
+   "entries": 6,
+   "sum": -24.093306,
+   "text": 3817409258
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 137.785681,
+   "entries": 6,
+   "sum": -24.093306,
+   "text": 3817409258
+  },
+  "scan_steps": {
+   "abs_sum": 48.277758,
+   "entries": 5,
+   "sum": 30.462688,
+   "text": 4104280742
+  },
+  "scf_energy": -0.0864070722635,
+  "scf_traces": {
+   "abs_sum": 117.670408,
+   "entries": 6,
+   "sum": 112.329592,
+   "text": 4050251838
+  },
+  "termination_status": "Terminated normally",
+  "thermal": {
+   "abs_sum": 298.579264,
+   "entries": 22,
+   "sum": 297.94898,
+   "text": 1555965634
+  },
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "water_qcisdt_rigid.fchk": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "basis_set_shells": {
+   "abs_sum": 6686.436989,
+   "entries": 10,
+   "sum": 6679.12167,
+   "text": 3947810928
+  },
+  "cartesian_d": true,
+  "cartesian_f": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.576036,
+   "entries": 3,
+   "sum": -0.82282,
+   "text": 0
+  },
+  "is_scan": false,
+  "mo_coeffs": {
+   "abs_sum": 423.609187,
+   "entries": 19,
+   "sum": 296.592202,
+   "text": 3032402156
+  },
+  "mos": {
+   "abs_sum": 1739.176547,
+   "entries": 19,
+   "sum": 356.02124,
+   "text": 1192267436
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 1739.176547,
+   "entries": 19,
+   "sum": 356.02124,
+   "text": 1192267436
+  },
+  "termination_status": "Formatted checkpoint",
+  "version": "ES64L-G16RevC.02"
+ },
+ "water_qcisdt_rigid.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 15822030
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 2405246385
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 2.576036,
+   "entries": 3,
+   "sum": -0.82282,
+   "text": 0
+  },
+  "energy_components": {
+   "abs_sum": 228.79658,
+   "entries": 4,
+   "sum": -228.79658,
+   "text": 697252752
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 77.010403,
+   "entries": 1,
+   "sum": -75.010403,
+   "text": 2837407757
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 246.573875,
+   "entries": 3,
+   "sum": -212.077343,
+   "text": 1402661590
+  },
+  "scf_energy": -76.0104028889,
+  "scf_traces": {
+   "abs_sum": 2445.072449,
+   "entries": 3,
+   "sum": -2115.072449,
+   "text": 3930693568
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ }
+}

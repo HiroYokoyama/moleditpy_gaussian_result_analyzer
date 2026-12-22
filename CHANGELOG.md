@@ -4,7 +4,9 @@
 
 ### Added
 
-- Energy map for scans over two coordinates. The trajectory window reads both scanned coordinates of a relaxed or rigid scan and draws the energy as a filled contour map; clicking a point shows its structure. Colours, contour levels and other settings of the map can be changed. The CSV export and the command line list the second coordinate as well.
+- Energy map for scans over two coordinates. The trajectory window reads both scanned coordinates of a relaxed or rigid scan and draws the energy as a filled contour map; clicking a point shows its structure. The CSV export and the command line list the second coordinate as well.
+- `Graph Settings` in the trajectory window: title, axis labels, font and marker size, line and point colors, grid, energy limit, and for the map its colors, contour levels, line labels and swapped axes. Absolute/relative energy, log scale, unit and X axis moved there. The graph options and the unit are remembered; the title and axis labels are not.
+- `Unselect` hides the mark of the current step, so that the graph can be saved without it.
 
 ### Wrong results
 

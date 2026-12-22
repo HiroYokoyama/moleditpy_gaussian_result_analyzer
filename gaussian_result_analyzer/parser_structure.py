@@ -150,6 +150,8 @@ _METHOD_ENERGY = re.compile(
     r"|Wavefunction amplitudes converged\. E\(Corr\)=|^\s*CCSD\(T\)=)"
     r"\s*(-?\d*\.\d+(?:[DE][-+]\d+)?)"
 )
+#: An ONIOM job's own energy; the SCF and method ones above it are its layers'.
+_ONIOM_ENERGY = re.compile(r"^\s*ONIOM: extrapolated energy\s*=\s*(-?\d+\.\d+)")
 _CONVERGED_ROW = re.compile(
     r"^\s*((?:Maximum|RMS)\s+(?:Force|Displacement))\s+"
     r"(-?\d+\.\d+|\*+)\s+(\d+\.\d+)\s+(YES|NO)\s*$"
@@ -242,7 +244,10 @@ class _StructureParsingMixin:
             for line in job:
                 if optimizes and _STEP.match(line):
                     converged = False
-                elif "Stationary point found" in line or "Optimization completed." in line:
+                elif (
+                    "Stationary point found" in line
+                    or "Optimization completed." in line
+                ):
                     converged = True
                 elif line.strip() == "Optimization stopped.":
                     converged = False
@@ -280,7 +285,7 @@ class _StructureParsingMixin:
             if version:
                 self.data["version"] = f"{version.group(1)} {version.group(2)}"
                 continue
-            scf = _SCF_DONE.match(line)
+            scf = _ONIOM_ENERGY.match(line) or _SCF_DONE.match(line)
             if scf:
                 self.data["scf_energy"] = _float_d(scf.group(1))
                 continue
@@ -312,6 +317,20 @@ class _StructureParsingMixin:
                 break
             if _JOB_STEP in line or _VERSION.match(line):
                 break  # a later job step began and has not ended
+
+    def _drop_oniom_layer_results(self):
+        """Leave out what an ONIOM job prints for one layer, not for the molecule."""
+        if not any(_ONIOM_ENERGY.match(line) for line in self.lines):
+            return
+        for key in ("orbital_energies", "mos", "energy_components"):
+            if key in self.data:
+                self.data[key] = []
+        for key in ("mo_coeffs", "charges"):
+            self.data[key] = {}
+        self.data["basis_set_shells"] = []
+        self.data["spin_s2"] = None
+        for key in [k for k in self.data if k.startswith("nbo_")]:
+            self.data[key] = None if key.startswith("nbo_totals") else []
 
     def _drop_population_of_another_geometry(self):
         """Leave out a population analysis printed only at an earlier geometry.
@@ -628,7 +647,7 @@ class _StructureParsingMixin:
         offset = self._scan_offset(start)
         for i in range(start, end):
             line = self.lines[i]
-            method = _METHOD_ENERGY.search(line)
+            method = _ONIOM_ENERGY.match(line) or _METHOD_ENERGY.search(line)
             if method and points:
                 points[-1]["energy"] = _float_d(method.group(1))
                 continue
@@ -657,28 +676,33 @@ class _StructureParsingMixin:
                     }
                 )
                 geometry = None
-        values = self._rigid_scan_values(start, end)
+        names, values = self._rigid_scan_values(start, end)
         if len(values) == len(points):
-            for point, value in zip(points, values):
-                point["scan_coord"] = value
+            for point, row in zip(points, values):
+                point["scan_coord"] = row[0]
+                if len(names) == 2:
+                    point["scan_coord2"] = row[1]
+                    point["scan_labels"] = tuple(names)
         self.data["scan_steps"].extend(points)
 
     def _rigid_scan_values(self, start, end):
-        """First scanned variable of each point in the end-of-scan summary."""
+        """(scanned variables, their values per point) of the end-of-scan summary."""
         for i in range(start, end):
             if "Summary of the potential surface scan:" not in self.lines[i]:
                 continue
+            head = self.lines[i + 1].split()
+            names = head[1 : head.index("SCF")] if "SCF" in head else head[1:2]
             values = []
             for line in self.lines[i + 3 : end]:
                 parts = line.split()
-                if len(parts) < 3 or not parts[0].isdigit():
+                if len(parts) < len(names) + 2 or not parts[0].isdigit():
                     break
                 try:
-                    values.append(float(parts[1]))
+                    values.append([float(v) for v in parts[1 : len(names) + 1]])
                 except ValueError:
                     break
-            return values
-        return []
+            return names, values
+        return [], []
 
     def _irc_structure(self, title_idx):
         """(atoms, coords) of the CURRENT STRUCTURE table below title_idx."""
@@ -736,7 +760,7 @@ class _StructureParsingMixin:
             if _GEOMETRY_HEADER.match(line):
                 geometry = self._input_geometry(i)
                 continue
-            scf = _SCF_DONE.match(line)
+            scf = _ONIOM_ENERGY.match(line) or _SCF_DONE.match(line)
             if scf:
                 energy = _float_d(scf.group(1))
                 continue
@@ -800,7 +824,11 @@ class _StructureParsingMixin:
                 chk_energy = float(found.group(1))
         energy = None
         for line in reversed(self.lines[:point_line]):
-            scf = _METHOD_ENERGY.search(line) or _SCF_DONE.match(line)
+            scf = (
+                _ONIOM_ENERGY.match(line)
+                or _METHOD_ENERGY.search(line)
+                or _SCF_DONE.match(line)
+            )
             if scf:
                 energy = _float_d(scf.group(1))
                 break
@@ -855,7 +883,7 @@ class _StructureParsingMixin:
                 if header.group(1) != "Standard" or current["geometry"] is None:
                     current["geometry"] = self._input_geometry(i)
                 continue
-            scf = _SCF_DONE.match(line)
+            scf = _ONIOM_ENERGY.match(line) or _SCF_DONE.match(line)
             if scf:
                 current["energy"] = _float_d(scf.group(1))
                 continue
@@ -893,14 +921,16 @@ class _StructureParsingMixin:
 
     def _attach_scan_values(self, lines, offset):
         """The scanned coordinate of one job's points, numbered from offset + 1."""
-        scan_names = []
+        scan_names = {}
         for line in lines:
-            match = re.match(r"^\s*!\s+([RADL]\d+)\s+\S+.*\bScan\b", line)
-            if match and match.group(1) not in scan_names:
-                scan_names.append(match.group(1))
+            match = re.match(r"^\s*!\s+([RADL]\d+)\s+(\S+).*\bScan\b", line)
+            if match:
+                scan_names.setdefault(match.group(1), match.group(2))
         if not scan_names:
             return
-        values = []
+        # A map needs exactly two; further coordinates have no axis.
+        names = list(scan_names)[: 2 if len(scan_names) == 2 else 1]
+        values = {name: [] for name in names}
         for i, line in enumerate(lines):
             if "Summary of Optimized Potential Surface Scan" not in line:
                 continue
@@ -908,12 +938,17 @@ class _StructureParsingMixin:
                 row = row_line.split()
                 if not row or row_line.strip().startswith("---"):
                     break
-                if row[0] == scan_names[0]:
+                if row[0] in values:
                     # F10.5 columns touch past -100: "161.22710-180.00605".
                     rest = row_line.split(None, 1)[1]
-                    values.extend(float(v) for v in re.findall(r"-?\d+\.\d+", rest))
+                    values[row[0]].extend(
+                        float(v) for v in re.findall(r"-?\d+\.\d+", rest)
+                    )
             break
         for step in self.data["scan_steps"]:
             idx = step.get("scan_step_id", 0) - 1 - offset
-            if 0 <= idx < len(values):
-                step["scan_coord"] = values[idx]
+            for key, name in zip(("scan_coord", "scan_coord2"), names):
+                if 0 <= idx < len(values[name]):
+                    step[key] = values[name][idx]
+            if len(names) == 2:
+                step["scan_labels"] = tuple(scan_names[name] for name in names)

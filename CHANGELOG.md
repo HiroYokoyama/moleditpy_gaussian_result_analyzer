@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.4.0 — 2026-12-23
+
+### Added
+
+- Energy map for scans over two coordinates. The trajectory window reads both scanned coordinates of a relaxed or rigid scan and draws the energy as a filled contour map; clicking a point shows its structure. Colours, contour levels and other settings of the map can be changed. The CSV export and the command line list the second coordinate as well.
+
+### Wrong results
+
+- (up to 2.3.0) ONIOM jobs: the energy, and that of every optimization, scan and IRC step, was the one of the last layer calculated (for ethanol, -0.076 instead of -115.727 Eh). It is now the extrapolated ONIOM energy, and the dipole moment is the combined one. Orbitals, charges, NBO results, `<S**2>` and post-HF energies, which Gaussian prints for single layers only, are no longer shown as the molecule's; the same holds for an ONIOM checkpoint file.
+- (up to 2.3.0) Frequencies of a job with frozen atoms: Gaussian lists only the moving atoms, and their displacements were drawn on the wrong atoms.
+- (up to 2.3.0) CBS-QB3 and MP4 jobs: the CBS extrapolation term, or the MP2 energy of the MP4 step, was listed as "Double-Hybrid Correlation".
+- (up to 2.3.0) Scans over two coordinates were plotted against the first one only, so that points with the same value lay on top of each other.
+- (up to 2.3.0) Open-shell jobs with a linked NBO 7: the population table was read from the alpha set instead of the whole molecule, and spin densities were listed as the energies of the natural atomic orbitals.
+
 ## 2.3.0 — 2026-12-22
 
 - Support selecting among multiple harmonic frequency blocks within a single Gaussian job (e.g. `Opt=(TS, CalcFC)` + `Freq`, `Opt=(CalcAll)`, or `Opt=(RecalcFC=N)`). `GaussianParser.parse_frequencies()` now collects every `Harmonic frequencies` block into `data["frequency_sets"]` paired with its preceding orientation geometry, step/final label, and isolated IR/Raman/normal-mode data while keeping `data["frequencies"]` and `data["freq_coords"]` pointing to the last block for backward compatibility.

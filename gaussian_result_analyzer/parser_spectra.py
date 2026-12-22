@@ -248,7 +248,13 @@ class _SpectraParsingMixin:
                 logging.debug("Unparseable %s value %r", key, text)
 
     def _read_mode_vectors(self, start, modes, n_atoms):
-        """Read one block's displacement rows; returns the next line index."""
+        """Read one block's displacement rows; returns the next line index.
+
+        A job with frozen atoms lists only the others, by their number.
+        """
+        if n_atoms:
+            for mode in modes:
+                mode["vector"] = [(0.0, 0.0, 0.0)] * n_atoms
         i = start
         while i < len(self.lines) and (n_atoms == 0 or i - start < n_atoms):
             parts = self.lines[i].split()
@@ -258,8 +264,15 @@ class _SpectraParsingMixin:
                 values = [float(v) for v in parts[2:]]
             except ValueError:
                 break
+            atom = int(parts[0]) - 1
+            if n_atoms and not 0 <= atom < n_atoms:
+                break
             for k, mode in enumerate(modes):
-                mode["vector"].append(tuple(values[k * 3 : k * 3 + 3]))
+                vector = tuple(values[k * 3 : k * 3 + 3])
+                if n_atoms:
+                    mode["vector"][atom] = vector
+                else:
+                    mode["vector"].append(vector)
             i += 1
         return i
 

@@ -197,7 +197,8 @@ def read_sections(text):
     if not looks_like_fchk(text):
         raise ValueError("Not a Gaussian formatted checkpoint file.")
     lines = text.splitlines()
-    sections = {}
+    # The method stands after the job type; an ONIOM file has no other mark.
+    sections = {"ONIOM": True} if "ONIOM" in lines[1].upper() else {}
     i = 2
     while i < len(lines):
         match = _HEADER.match(lines[i])
@@ -581,6 +582,8 @@ def excited_states(sections):
 
 def why_it_differs(log_data, sections):
     """Why a checkpoint does not belong to a parsed log, or "" when it does."""
+    if sections.get("ONIOM"):
+        return "it holds the orbitals of one ONIOM layer, not of the whole calculation"
     atoms, coords = structure(sections)
     if atoms != log_data.get("atoms"):
         return "its atoms differ from the output file's"

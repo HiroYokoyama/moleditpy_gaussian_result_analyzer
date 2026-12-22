@@ -304,5 +304,165 @@ class XyzAllWritesOneFramePerScanPoint(unittest.TestCase):
         self.assertEqual(len(CLI.trajectory_steps(_parse("hcn_irc.out"))), 13)
 
 
+class OniomJobsReportTheWholeMolecule(unittest.TestCase):
+    """ethanol_oniom.out: ONIOM(B3LYP/6-31G(d):PM6), three layer calculations."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.data = _parse("ethanol_oniom.out")
+
+    def test_the_energy_is_the_extrapolated_one(self):
+        # The last layer's "SCF Done" is -0.0759815599 (PM6, model system).
+        self.assertAlmostEqual(self.data["scf_energy"], -115.726628887012)
+        self.assertAlmostEqual(self.data["jobs"][0]["scf_energy"], -115.726628887012)
+
+    def test_the_dipole_is_the_combined_one(self):
+        self.assertEqual(self.data["dipole"]["vector"], (1.2502, -0.3195, 1.2205))
+        self.assertEqual(self.data["dipole"]["magnitude"], 1.7762)
+
+    def test_results_of_one_layer_are_left_out(self):
+        for key in ("orbital_energies", "mo_coeffs", "charges", "energy_components"):
+            with self.subTest(key=key):
+                self.assertFalse(self.data.get(key))
+
+    def test_every_optimization_step_has_the_extrapolated_energy(self):
+        parser = _P.GaussianParser()
+        parser.lines = [
+            " SCF Done:  E(RPM6) =  -0.759815599420E-01 A.U. after   12 cycles",
+            " ONIOM: extrapolated energy =    -115.726628887012",
+            " Step number   1 out of a maximum of   49",
+            " SCF Done:  E(RPM6) =  -0.760000000000E-01 A.U. after   12 cycles",
+            " ONIOM: extrapolated energy =    -115.727817000000",
+            " Step number   2 out of a maximum of   49",
+        ]
+        parser.data = {"all_gradients": [], "scan_steps": []}
+        parser._scan_offsets = {}
+        with patch.object(parser, "_input_geometry", return_value=(["H"], [[0, 0, 0]])):
+            for at in (0, 4):
+                parser.lines.insert(at, "                          Input orientation:")
+            parser._read_optimization(0, len(parser.lines))
+        self.assertEqual(
+            [step["energy"] for step in parser.data["scan_steps"]],
+            [-115.726628887012, -115.727817],
+        )
+
+
+class FrozenAtomsKeepTheirPlaceInTheModes(unittest.TestCase):
+    """methanol_frozen_freq.out: only atoms 2, 4, 5 and 6 move and are listed."""
+
+    def test_each_displacement_belongs_to_the_printed_atom(self):
+        mode = _parse("methanol_frozen_freq.out")["frequencies"][0]
+        self.assertEqual(mode["freq"], 6.5597)
+        vector = mode["vector"]
+        self.assertEqual(len(vector), 6)
+        self.assertEqual(vector[1], (-0.04, 0.42, -0.23))
+        self.assertEqual(vector[3], (-0.29, -0.12, 0.19))
+        for frozen in (0, 2):
+            self.assertEqual(vector[frozen], (0.0, 0.0, 0.0))
+
+
+class CompositeMethodsHaveNoDoubleHybridEnergy(unittest.TestCase):
+    def test_the_cbs_extrapolation_term_is_not_one(self):
+        # " E2(CBS)=      -0.285989 CBS-Int=       0.008272"
+        components = {
+            c["label"]: c["value"]
+            for c in _parse("water_cbsqb3.out")["energy_components"]
+        }
+        self.assertNotIn("Double-Hybrid Correlation", components)
+        self.assertAlmostEqual(components["MP2 Total"], -76.314918, places=5)
+
+
+class ScansCarryEveryScannedCoordinate(unittest.TestCase):
+    def _points(self, name):
+        last = {}
+        for step in _parse(name)["scan_steps"]:
+            last[step["scan_step_id"]] = step
+        return [last[key] for key in sorted(last)]
+
+    def test_a_relaxed_scan_over_two_coordinates(self):
+        points = self._points("h2o2_scan2d.out")
+        self.assertEqual(
+            [(p["scan_coord"], p["scan_coord2"]) for p in points],
+            [
+                (1.45, 114.94391),
+                (1.5, 114.94391),
+                (1.55, 114.94391),
+                (1.55, 129.94391),
+                (1.5, 129.94391),
+                (1.45, 129.94391),
+                (1.45, 144.94391),
+                (1.5, 144.94391),
+                (1.55, 144.94391),
+            ],
+        )
+        self.assertEqual(points[0]["scan_labels"], ("R(1,2)", "D(3,1,2,4)"))
+        # "Eigenvalues -- -0.94436 ... -0.94155 (add -149.0 to energies)"
+        self.assertAlmostEqual(points[0]["energy"], -149.94436, places=5)
+        self.assertAlmostEqual(points[-1]["energy"], -149.94155, places=5)
+
+    def test_an_mp2_rigid_scan_over_one(self):
+        points = self._points("water_mp2_rigid_scan.out")
+        self.assertEqual(
+            [p["scan_coord"] for p in points], [0.86, 0.91, 0.96, 1.01, 1.06]
+        )
+        self.assertNotIn("scan_coord2", points[0])
+        for point, energy in zip(
+            points, (-76.18226, -76.19306, -76.19671, -76.19526, -76.19024)
+        ):
+            self.assertAlmostEqual(point["energy"], energy, places=5)
+
+    def test_a_rigid_scan_over_two_variables(self):
+        parser = _P.GaussianParser()
+        parser.lines = [
+            " Summary of the potential surface scan:",
+            "   N       r          a          SCF    ",
+            " ----  ---------  ---------  -----------",
+            "    1     0.8600   100.0000    -76.00017",
+            "    2     0.8600   105.0000    -76.00885",
+            " ----  ---------  ---------  -----------",
+        ]
+        self.assertEqual(
+            parser._rigid_scan_values(0, len(parser.lines)),
+            (["r", "a"], [[0.86, 100.0], [0.86, 105.0]]),
+        )
+
+
+class Nbo7OpenShellTablesOfTheWholeMolecule(unittest.TestCase):
+    """NBO 7 adds a spin column to the first tables of an open-shell job."""
+
+    TEXT = """\
+ NATURAL POPULATIONS:  Natural atomic orbital occupancies
+
+  NAO Atom No lang   Type(AO)    Occupancy     Spin
+ -----------------------------------------------------
+   1    C  1  s      Cor( 1s)     1.99994     0.00000
+   2    C  1  s      Val( 2s)     1.20162     0.04347
+
+ Summary of Natural Population Analysis:
+
+  Atom No    Charge        Core      Valence    Rydberg      Total      Density
+ -------------------------------------------------------------------------------
+    C  1   -0.48671      1.99994     4.47534    0.01143     6.48671     1.08514
+    H  2    0.16224      0.00000     0.83617    0.00159     0.83776    -0.02838
+ ===============================================================================
+"""
+
+    def setUp(self):
+        self.parser = _P.GaussianParser()
+        self.parser.lines = self.TEXT.splitlines()
+
+    def test_the_spin_density_is_not_an_orbital_energy(self):
+        self.parser.parse_nbo_nao()
+        rows = self.parser.data["nbo_nao"]
+        self.assertEqual([r["occupancy"] for r in rows], [1.99994, 1.20162])
+        self.assertEqual([r["energy"] for r in rows], [None, None])
+
+    def test_the_population_table_is_read(self):
+        self.parser.parse_nbo_population()
+        rows = self.parser.data["nbo_population"]
+        self.assertEqual([r["charge"] for r in rows], [-0.48671, 0.16224])
+        self.assertEqual(rows[0]["total"], 6.48671)
+
+
 if __name__ == "__main__":
     unittest.main()

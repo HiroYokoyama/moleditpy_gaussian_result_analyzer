@@ -361,6 +361,33 @@ class TestALogWithACheckpoint(unittest.TestCase):
         self.assertEqual(parser.data["mo_coeffs"], {})
 
 
+class TestAnOniomCheckpoint(unittest.TestCase):
+    """Its SCF energy, orbitals and charges are those of one layer."""
+
+    def setUp(self):
+        lines = _text("water_fk_plain.fchk").split("\n")
+        lines[1] = "SP        ONIOM(B3LYP/6-31G(d):PM6)                    Mixed"
+        for i, line in enumerate(lines):
+            if line.startswith("SCF Energy"):
+                lines[i] = f"{'SCF Energy':<43}R     -7.626184774261446E-02"
+        self.text = "\n".join(lines)
+
+    def test_the_total_energy_is_shown_without_the_layers_orbitals(self):
+        parser = _module("parser").GaussianParser()
+        with self.assertLogs(level="WARNING") as logs:
+            parser.load_fchk(self.text, "ethanol.fchk")
+        total = _module("fchk").read_sections(self.text)["Total Energy"]
+        self.assertEqual(parser.data["scf_energy"], total)
+        self.assertFalse(parser.data.get("mo_coeffs"))
+        self.assertEqual(parser.data["charges"], {})
+        self.assertIn("ONIOM", logs.output[0])
+
+    def test_it_is_not_merged_into_a_log(self):
+        parser = _log("water_fk_plain")
+        self.assertIn("ONIOM", parser.merge_fchk(self.text))
+        self.assertEqual(parser.data["mo_coeffs"], {})
+
+
 class TestDamagedAndForeignFiles(unittest.TestCase):
     def test_incomplete_coordinate_array_is_rejected(self):
         sections = _module("fchk").read_sections(_text("water_fk_mo.fchk"))

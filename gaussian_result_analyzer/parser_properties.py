@@ -35,7 +35,7 @@ _NBO_TOTAL = re.compile(
 )
 _NPA_ROW = re.compile(
     r"^\s*([A-Z][a-z]?)\s*(\d+)\s+(-?\d+\.\d+)\s+(\d+\.\d+)\s+"
-    r"(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)\s*$"
+    r"(\d+\.\d+)\s+(\d+\.\d+)\s+(\d+\.\d+)(?:\s+-?\d+\.\d+)?\s*$"
 )
 _CONFIG_ORBITAL = re.compile(r"(\d+[a-z][a-z0-9]*)\(\s*(\d+\.\d+)\)", re.IGNORECASE)
 _NAO_ROW = re.compile(
@@ -120,7 +120,13 @@ class _PropertyParsingMixin:
         """The last dipole moment, printed in Debye in the standard orientation."""
         self.data["dipoles"] = None
         self.data["dipole"] = None
-        i = self._last_index(lambda l: "Dipole moment (field-independent basis" in l)
+        # An ONIOM job prints its own dipole after those of its layers.
+        i = self._last_index(
+            lambda l: (
+                "Dipole moment (field-independent basis" in l
+                or "ONIOM: Dipole moment (Debye)" in l
+            )
+        )
         if i is None or i + 1 >= len(self.lines):
             return
         match = _DIPOLE.search(self.lines[i + 1])
@@ -171,7 +177,7 @@ class _PropertyParsingMixin:
             ("MP2 Total", re.compile(r"EUMP2\s*=\s*" + _D_FLOAT), False),
             (
                 "Double-Hybrid Correlation",
-                re.compile(r"\bE2\(\w+\)\s*=\s*" + _D_FLOAT),
+                re.compile(r"\bE2\(\w+\)\s*=\s*" + _D_FLOAT + r".*\bE\(\w+\)\s*="),
                 False,
             ),
             (
@@ -558,8 +564,8 @@ class _PropertyParsingMixin:
         Each entry is {"index", "element", "atom", "lang", "kind",
         "ao", "occupancy", "energy"} where kind is Cor/Val/Ryd and ao
         the orbital label inside the parentheses (e.g. "2p"). The first
-        table is the spin-summed one in open-shell jobs; NBO 3.1 prints
-        no Energy column there, so energy is None for its rows.
+        table is the spin-summed one in open-shell jobs, which has no Energy
+        column (NBO 7 prints the spin density there), so energy is None.
         [] when no table was printed.
         """
         rows = []
@@ -574,7 +580,10 @@ class _PropertyParsingMixin:
         )
         if start is not None:
             gap = 0
+            has_energy = True
             for line in self.lines[start + 1 :]:
+                if not rows and "Occupancy" in line:
+                    has_energy = "Energy" in line
                 if rows and "natural atomic orbital occupancies" in line.lower():
                     break  # the next (per-spin) NAO table begins
                 match = _NAO_ROW.match(line)
@@ -590,7 +599,9 @@ class _PropertyParsingMixin:
                             "ao": match.group(6).strip(),
                             "occupancy": float(match.group(7)),
                             "energy": (
-                                float(match.group(8)) if match.group(8) else None
+                                float(match.group(8))
+                                if match.group(8) and has_energy
+                                else None
                             ),
                         }
                     )

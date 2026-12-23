@@ -377,7 +377,6 @@ class TestTrajectoryWindow(unittest.TestCase):
 
     def test_values_no_point_has_yet_draw_no_map(self):
         window = self.window(cube_steps()[:5])
-        ((_label, combo),) = window.plane_selector._held
         window.plane_selector.combo_pair.setCurrentIndex(0)
         window.plane_selector.plane.held = {2: 1}
         window.steps = window.steps[:1]

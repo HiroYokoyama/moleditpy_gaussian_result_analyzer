@@ -780,9 +780,9 @@ class TrajectoryResultDialog(QDialog):
             return
 
         step = self.steps[idx]
-        if self.plane_selector is not None and self.plane_selector.follow(step):
-            if self.show_map:
-                self.plot_data()
+        selector = self.plane_selector
+        if selector is not None and selector.follow(step) and self.show_map:
+            self.plot_data()
         self.highlight_point(idx)
         val = self.display_energies[idx]
         abs_h = step["energy"]

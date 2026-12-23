@@ -52,6 +52,28 @@ def orbital_source(parser):
     return data.get("fchk_path") or getattr(parser, "filename", None)
 
 
+def job_views(parser):
+    """The (label, data) choices of a file with several calculations, else []."""
+    views = getattr(parser, "views", None)
+    return views if isinstance(views, list) else []
+
+
+def shown_view(parser):
+    """Index in job_views of the data shown now; 0 is the whole file."""
+    return next(
+        (n for n, (_l, data) in enumerate(job_views(parser)) if data is parser.data), 0
+    )
+
+
+def job_suffix(parser):
+    """ "_job2" while the second job of a file is shown, else "": each has its own orbitals."""
+    shown = shown_view(parser)
+    if not shown:
+        return ""
+    label = job_views(parser)[shown][0]  # "Job 2: route" or "Jobs 2-3: route"
+    return "_job" + label.split(":")[0].split()[1]
+
+
 def _replace_with_retry(tmp_path, path, attempts=5, delay=0.05):
     """``os.replace`` with Windows-specific recovery.
 

@@ -239,9 +239,15 @@ class _SpectraParsingMixin:
 
     @staticmethod
     def _column(modes, key, stripped):
-        """Assign one numeric column of a Frequencies block to each of its modes."""
+        """Assign one numeric column of a Frequencies block to each of its modes.
+
+        A value too wide for its field is printed as asterisks: None.
+        """
         values = stripped.split("--", 1)[1].split()
         for mode, text in zip(modes, values):
+            if text.startswith("*"):
+                mode[key] = None
+                continue
             try:
                 mode[key] = float(text)
             except ValueError:

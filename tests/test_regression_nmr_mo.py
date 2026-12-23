@@ -338,6 +338,7 @@ def _install_nmr_stubs():
     _utils_mod.clear_atom_color_overrides = MagicMock()
     _utils_mod.cube_is_current = lambda path, source: bool(path) and os.path.exists(path)
     _utils_mod.orbital_source = lambda parser: None
+    _utils_mod.job_suffix = lambda parser: ""
 
     def _save_json_atomic(path, data, indent=2):
         import json as _json
@@ -619,6 +620,7 @@ def _install_mo_stubs():
     _utils_mo.clear_atom_color_overrides = MagicMock()
     _utils_mo.cube_is_current = lambda path, source: bool(path) and os.path.exists(path)
     _utils_mo.orbital_source = lambda parser: None
+    _utils_mo.job_suffix = lambda parser: ""
     _add_mo_helpers(_utils_mo)
     sys.modules.setdefault("gaussian_result_analyzer.utils", _utils_mo)
 

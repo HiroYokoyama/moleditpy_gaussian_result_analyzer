@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QListWidget,
     QListWidgetItem,
+    QComboBox,
     QSizePolicy,
     QApplication,
 )
@@ -30,6 +31,8 @@ from .utils import (
     normalize_atom_symbol,
     determine_bonds_without_dummies,
     list_gaussian_output_files,
+    job_views,
+    shown_view,
     clear_atom_color_overrides,
     sync_main_window_file,
     notify,
@@ -547,6 +550,20 @@ class GaussianResultAnalyzerDialog(QDialog):
         )
         file_info_layout.addWidget(self.lbl_version)
 
+        # Only shown for a file with several calculations
+        self.cmb_job = QComboBox()
+        self.cmb_job.setToolTip(
+            "This file holds several calculations. The whole file shows the last "
+            "value of each kind, which may come from different jobs."
+        )
+        self.cmb_job.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
+        )
+        self.cmb_job.setMinimumContentsLength(20)
+        self.cmb_job.currentIndexChanged.connect(lambda idx: self.select_job(idx))
+        file_info_layout.addWidget(self.cmb_job)
+        self._refresh_job_selector()
+
         # Initial call to update labels
         self.update_file_info_labels()
 
@@ -995,6 +1012,7 @@ class GaussianResultAnalyzerDialog(QDialog):
 
             self.parser = new_parser
             self.file_path = path
+            self._refresh_job_selector()
 
             # --- Sync with Main Window Title ---
             sync_main_window_file(self.mw, path, self.context)
@@ -1017,6 +1035,39 @@ class GaussianResultAnalyzerDialog(QDialog):
         # Qt slot: a slot must never crash the app (CONTRIBUTING.md 4B)
         except Exception as e:  # pylint: disable=broad-exception-caught
             QMessageBox.critical(self, "Error", f"Failed to load file:\n{e}")
+
+    def _refresh_job_selector(self):
+        """List the calculations of the loaded file and take its default one."""
+        combo = getattr(self, "cmb_job", None)
+        if combo is None:
+            return
+        views = job_views(self.parser)
+        shown = self.parser.default_view() if views else -1
+        combo.blockSignals(True)
+        combo.clear()
+        for label, _data in views:
+            combo.addItem(label)
+        combo.setCurrentIndex(shown)
+        combo.blockSignals(False)
+        combo.setVisible(bool(views))
+        if views:
+            self.parser.data = views[shown][1]
+
+    def select_job(self, idx):
+        """Show entry *idx* of the job selector in every dialog."""
+        views = job_views(self.parser)
+        if not 0 <= idx < len(views) or views[idx][1] is self.parser.data:
+            return
+        if not self.close_all_sub_dialogs():
+            self.cmb_job.blockSignals(True)
+            self.cmb_job.setCurrentIndex(shown_view(self.parser))
+            self.cmb_job.blockSignals(False)
+            return
+        clear_atom_color_overrides(self.mw)
+        self.parser.data = views[idx][1]
+        self.update_file_info_labels()
+        self.load_structure_3d(fit_camera=True)
+        self.update_button_states()
 
     def update_file_info_labels(self):
         """Update the file info labels (Path, Time, Versions)"""

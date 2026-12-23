@@ -2,7 +2,7 @@
 
 import logging
 
-from .parser_structure import _StructureParsingMixin, _route_text
+from .parser_structure import _JOB_STEP, _StructureParsingMixin, _route_text
 from . import fchk
 from .parser_electronic import _ElectronicParsingMixin
 from .parser_properties import _PropertyParsingMixin, AU_TO_DEBYE
@@ -71,6 +71,7 @@ class GaussianParser(
             "jobs": [],  # One summary per Link1 job step; see job_summary
         }
         self.job_data = []
+        self.views = []  # (label, data) to choose from, see _collect_views
         self._final_geometry_line = None  # set by parse_basic
 
     #: (method name, label) in execution order. Gradients must be parsed
@@ -127,18 +128,74 @@ class GaussianParser(
         if len(ranges) <= 1:
             self.job_data = [self.data]
         else:
-            self.job_data = []
-            for start, end in ranges:
-                step = GaussianParser()
-                step.filename = self.filename
-                step.lines = self.lines[start:end]
-                step.parse_all()
-                self.job_data.append(step.data)
+            self.job_data = [self._parse_part(start, end) for start, end in ranges]
         routes = [_route_text(self.lines[s:e]) or "" for s, e in ranges] or [""]
         self.data["jobs"] = [
             job_summary(n, data, routes[n - 1] if n <= len(routes) else "")
             for n, data in enumerate(self.job_data, start=1)
         ]
+        self._collect_views(ranges)
+
+    def _parse_part(self, start, end):
+        """The data of lines[start:end] alone."""
+        part = GaussianParser()
+        part.filename = self.filename
+        part.lines = self.lines[start:end]
+        part.parse_all()
+        return part.data
+
+    def _collect_views(self, ranges):
+        """Fill ``views``: the whole file, then each calculation the user asked for.
+
+        The steps Gaussian adds itself ("internal job step") stay with theirs.
+        Empty for a file with one calculation.
+        """
+        groups = []
+        for n, (start, end) in enumerate(ranges, start=1):
+            between = self.lines[groups[-1][3] - 1 : start] if groups else []
+            if any(_JOB_STEP in line for line in between):
+                groups[-1][1:] = [n, groups[-1][2], end]
+            else:
+                groups.append([n, n, start, end])
+        self.views = []
+        if len(groups) < 2:
+            return
+        self.views.append(("Whole file (last value of each kind)", self.data))
+        for first, last, start, end in groups:
+            data = (
+                self.job_data[first - 1]
+                if first == last
+                else self._parse_part(start, end)
+            )
+            number = f"Job {first}" if first == last else f"Jobs {first}-{last}"
+            route = self.data["jobs"][first - 1]["keywords"]
+            self.views.append((f"{number}: {route}", data))
+
+    def default_view(self):
+        """Index in ``views`` to open: the whole file, or its last job.
+
+        The whole file is no single calculation when its jobs differ in atoms,
+        charge or multiplicity, or when the MO coefficients are of an earlier
+        job than the orbital energies' one.
+        """
+        if not self.views:
+            return 0
+        jobs = [data for _label, data in self.views[1:] if data.get("atoms")]
+        if any(
+            data.get(key) != jobs[0].get(key)
+            for data in jobs
+            for key in ("atoms", "charge", "mult")
+        ):
+            return len(self.views) - 1
+        last = next((d for d in reversed(jobs) if d.get("orbital_energies")), {})
+        if self.data.get("mo_coeffs") and last and not last.get("mo_coeffs"):
+            energies = (
+                self.data["scf_energy"],
+                *(d.get("scf_energy") for d in jobs if d.get("mo_coeffs")),
+            )
+            if None in energies or abs(energies[0] - energies[-1]) > 1e-6:
+                return len(self.views) - 1
+        return 0
 
     @staticmethod
     def _without_auxiliary(lines):

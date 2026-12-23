@@ -24,6 +24,18 @@ _UTF16_BOMS = (b"\xff\xfe", b"\xfe\xff")
 #: Reading counts as this fraction of the whole load in the progress bar.
 _READ_FRACTION = 0.25
 
+#: What attach_fchk sets in the data of the output file.
+_FROM_FCHK = (
+    "mo_coeffs",
+    "cartesian_d",
+    "cartesian_f",
+    "basis_set_shells",
+    "orbital_energies",
+    "mos",
+    "fchk_path",
+    "fchk_note",
+)
+
 #: Don't flash a dialog for a small file that loads instantly (ms).
 _MIN_DURATION_MS = 300
 
@@ -145,6 +157,9 @@ def attach_fchk(parser, fchk_path):
         return False
     parser.data["fchk_path"] = fchk_path
     parser.data["fchk_note"] = f"Orbitals from {name}."
+    if parser.views:
+        # The checkpoint is that of the last job.
+        parser.views[-1][1].update({key: parser.data[key] for key in _FROM_FCHK})
     return True
 
 
@@ -169,6 +184,8 @@ def _add_sibling_output(parser, fchk_path, progress):
         parser.raw_content = combined.raw_content
         parser.lines = combined.lines
         parser.data = combined.data
+        parser.job_data = combined.job_data
+        parser.views = combined.views
     else:
         parser.data["fchk_note"] = combined.data["fchk_note"]
 

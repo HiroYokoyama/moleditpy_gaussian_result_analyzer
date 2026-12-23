@@ -409,6 +409,31 @@ class TestCurveCsvKeepsNegativeIntensity(unittest.TestCase):
         self.assertIn(0.0, ys)  # far wings still collapse to exact zero
 
 
+class TestUnknownIntensity(unittest.TestCase):
+    """An intensity printed as asterisks is None."""
+
+    def setUp(self):
+        self._tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self._tmp.cleanup)
+        self.widget = _widget(
+            [
+                {"energy_nm": 200.0, "osc": None},
+                {"energy_nm": 300.0, "osc": 0.5},
+            ]
+        )
+
+    def test_selecting_it_draws_the_plot(self):
+        self.widget.set_selected_item(self.widget.data_list[0])
+        self.widget.plot_spectrum()
+
+    def test_the_stick_list_does_not_call_it_zero(self):
+        self.widget.keep_zero_sticks = True
+        path = os.path.join(self._tmp.name, "sticks.csv")
+        self.assertTrue(self.widget.save_sticks_csv(path))
+        with open(path, encoding="utf-8") as fh:
+            self.assertEqual(fh.read().splitlines()[1:], ["200.0,N/A", "300.0,0.5"])
+
+
 if __name__ == "__main__":
     unittest.main()
 

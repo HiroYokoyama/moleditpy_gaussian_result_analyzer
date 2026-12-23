@@ -1,4 +1,66 @@
 {
+ "acetaldehyde_oniom_irc.out": {
+  "all_gradients": {
+   "abs_sum": 197303.208516,
+   "entries": 14,
+   "sum": 197301.0,
+   "text": 183944631
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 7,
+   "sum": 0.0,
+   "text": 312930325
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 7,
+   "sum": 0.0,
+   "text": 4684411
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": true,
+  "coords": {
+   "abs_sum": 13.581717,
+   "entries": 7,
+   "sum": -3.824545,
+   "text": 0
+  },
+  "energy_label": "ONIOM energy",
+  "gradients": {
+   "abs_sum": 21.271672,
+   "entries": 7,
+   "sum": 21.0,
+   "text": 2272698736
+  },
+  "jobs": {
+   "abs_sum": 229.181721,
+   "entries": 2,
+   "sum": -223.181721,
+   "text": 181820417
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 1365.749294,
+   "entries": 9,
+   "sum": -830.282846,
+   "text": 3952451511
+  },
+  "scf_energy": -113.100530069297,
+  "scf_traces": {
+   "abs_sum": 22227.986183,
+   "entries": 42,
+   "sum": -15984.748023,
+   "text": 1929690775
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
  "c2h4_twist_bs.fchk": {
   "atom_ghost": {
    "abs_sum": 0.0,
@@ -3020,6 +3082,98 @@
   "termination_status": "Terminated normally",
   "version": "Gaussian 16 ES64L-G16RevC.02"
  },
+ "h2o2_scan3d.out": {
+  "all_gradients": {
+   "abs_sum": 216146.745685,
+   "entries": 27,
+   "sum": 216145.0,
+   "text": 301778602
+  },
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "charges": {
+   "abs_sum": 7.670619,
+   "entries": 1,
+   "sum": 6.000001,
+   "text": 429711523
+  },
+  "converged": true,
+  "coords": {
+   "abs_sum": 6.298263,
+   "entries": 4,
+   "sum": 4.310001,
+   "text": 0
+  },
+  "dipole": {
+   "abs_sum": 5.560417,
+   "entries": 6,
+   "sum": 5.030033,
+   "text": 982611087
+  },
+  "dipoles": {
+   "abs_sum": 5.560417,
+   "entries": 6,
+   "sum": 5.030033,
+   "text": 982611087
+  },
+  "gradients": {
+   "abs_sum": 6.077224,
+   "entries": 4,
+   "sum": 6.0,
+   "text": 823578210
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.944509,
+   "entries": 1,
+   "sum": -148.944509,
+   "text": 2778873922
+  },
+  "mos": {
+   "abs_sum": 2469.531959,
+   "entries": 22,
+   "sum": -250.504966,
+   "text": 2886789999
+  },
+  "mult": 1,
+  "orbital_energies": {
+   "abs_sum": 2469.531959,
+   "entries": 22,
+   "sum": -250.504966,
+   "text": 2886789999
+  },
+  "scan_steps": {
+   "abs_sum": 11027.455215,
+   "entries": 27,
+   "sum": 2885.040179,
+   "text": 4252956748
+  },
+  "scf_energy": -149.944509118,
+  "scf_traces": {
+   "abs_sum": 46966.108009,
+   "entries": 27,
+   "sum": -43300.108009,
+   "text": 429093555
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
  "h2o2_scan_then_opt.fchk": {
   "atom_ghost": {
    "abs_sum": 0.0,
@@ -3529,6 +3683,56 @@
    "entries": 25,
    "sum": -34701.979835,
    "text": 1308134992
+  },
+  "termination_status": "Terminated normally",
+  "version": "Gaussian 16 ES64L-G16RevC.02"
+ },
+ "h2o2_zmat_scan3d.out": {
+  "atom_ghost": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 1972217510
+  },
+  "atoms": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 3351980836
+  },
+  "cartesian_d": false,
+  "cartesian_f": false,
+  "cartesian_g": false,
+  "cartesian_h": false,
+  "cartesian_i": false,
+  "charge": 0,
+  "converged": false,
+  "coords": {
+   "abs_sum": 5.577587,
+   "entries": 4,
+   "sum": 3.677633,
+   "text": 0
+  },
+  "is_scan": true,
+  "jobs": {
+   "abs_sum": 150.945037,
+   "entries": 1,
+   "sum": -148.945037,
+   "text": 3492798198
+  },
+  "mult": 1,
+  "scan_steps": {
+   "abs_sum": 4617.207875,
+   "entries": 12,
+   "sum": 1003.359569,
+   "text": 359310871
+  },
+  "scf_energy": -149.945036701,
+  "scf_traces": {
+   "abs_sum": 22045.557063,
+   "entries": 12,
+   "sum": -20237.557063,
+   "text": 1707910400
   },
   "termination_status": "Terminated normally",
   "version": "Gaussian 16 ES64L-G16RevC.02"

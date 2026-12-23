@@ -1,4 +1,4 @@
-"""Graph settings of the trajectory window: labels, markers and the 2D scan map."""
+"""Graph settings of the trajectory window, and the plane its scan map shows."""
 
 from PySide6.QtWidgets import (
     QCheckBox,
@@ -8,13 +8,82 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QGroupBox,
     QHBoxLayout,
+    QLabel,
     QLineEdit,
     QPushButton,
     QSpinBox,
     QVBoxLayout,
+    QWidget,
 )
 
-from .scan_map import CHOICES, DEFAULT_OPTIONS, LIMITS
+from .scan_map import (
+    CHOICES,
+    DEFAULT_OPTIONS,
+    LIMITS,
+    ScanPlane,
+    coordinate_labels,
+    map_planes,
+)
+
+
+class PlaneSelector(QWidget):
+    """Chooses the map of a scan over more than two coordinates."""
+
+    def __init__(self, steps, on_change):
+        super().__init__()
+        self._steps = steps
+        self._on_change = on_change
+        self._pairs = map_planes(steps)
+        self.plane = ScanPlane(steps, self._pairs[0])
+        self._labels = coordinate_labels(steps, self.plane.count)
+
+        layout = QHBoxLayout(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(QLabel("Map over:"))
+        self.combo_pair = QComboBox()
+        for x, y in self._pairs:
+            self.combo_pair.addItem(f"{self._labels[x]}, {self._labels[y]}")
+        self.combo_pair.currentIndexChanged.connect(self.on_pair_changed)
+        layout.addWidget(self.combo_pair)
+        self._held = []  # (label, combo) of each coordinate held at a value
+        for _k in self.plane.held:
+            label, combo = QLabel(""), QComboBox()
+            combo.currentIndexChanged.connect(self.on_held_changed)
+            layout.addWidget(label)
+            layout.addWidget(combo)
+            self._held.append((label, combo))
+        layout.addStretch()
+        self._show_held()
+
+    def _show_held(self):
+        """List the values of the held coordinates, the current ones selected."""
+        for (label, combo), (k, n) in zip(self._held, self.plane.held.items()):
+            label.setText(f"at {self._labels[k]} =")
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItems([f"{value:g}" for value in self.plane.lines[k]])
+            combo.setCurrentIndex(n)
+            combo.blockSignals(False)
+
+    def follow(self, step):
+        """Move to the plane of *step*; True if that is another one."""
+        if not self.plane.follow(step):
+            return False
+        self._show_held()
+        return True
+
+    def on_pair_changed(self, _index=None):
+        """Map over the chosen two coordinates."""
+        pair = self._pairs[self.combo_pair.currentIndex()]
+        self.plane = ScanPlane(self._steps, pair)
+        self._show_held()
+        self._on_change(True)
+
+    def on_held_changed(self, _index=None):
+        """Hold the other coordinates at the chosen values."""
+        for (_label, combo), k in zip(self._held, self.plane.held):
+            self.plane.held[k] = combo.currentIndex()
+        self._on_change(False)
 
 
 class GraphSettingsDialog(QDialog):

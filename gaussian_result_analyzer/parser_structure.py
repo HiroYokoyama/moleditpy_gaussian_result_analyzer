@@ -746,11 +746,16 @@ class _StructureParsingMixin:
         names, values = self._rigid_scan_values(start, end)
         if len(values) == len(points):
             for point, row in zip(points, values):
-                point["scan_coord"] = row[0]
-                if len(names) == 2:
-                    point["scan_coord2"] = row[1]
-                    point["scan_labels"] = tuple(names)
+                self._set_scan_position(point, row, names)
         self.data["scan_steps"].extend(points)
+
+    @staticmethod
+    def _set_scan_position(step, values, labels):
+        """Give *step* the coordinates of its scan point, named when there are several."""
+        for n, value in enumerate(values, 1):
+            step["scan_coord" if n == 1 else f"scan_coord{n}"] = value
+        if len(values) > 1:
+            step["scan_labels"] = tuple(labels)
 
     def _rigid_scan_values(self, start, end):
         """(scanned variables, their values per point) of the end-of-scan summary."""
@@ -985,8 +990,7 @@ class _StructureParsingMixin:
                 scan_names.setdefault(name, match.group(2) or name)
         if not scan_names:
             return
-        # A map needs exactly two; further coordinates have no axis.
-        names = list(scan_names)[: 2 if len(scan_names) == 2 else 1]
+        names = list(scan_names)
         values = {name: [] for name in names}
         for i, line in enumerate(lines):
             if "Summary of Optimized Potential Surface Scan" not in line:
@@ -1004,8 +1008,7 @@ class _StructureParsingMixin:
             break
         for step in self.data["scan_steps"]:
             idx = step.get("scan_step_id", 0) - 1 - offset
-            for key, name in zip(("scan_coord", "scan_coord2"), names):
-                if 0 <= idx < len(values[name]):
-                    step[key] = values[name][idx]
-            if len(names) == 2:
-                step["scan_labels"] = tuple(scan_names[name] for name in names)
+            if 0 <= idx < min(map(len, values.values())):
+                self._set_scan_position(
+                    step, [values[name][idx] for name in names], scan_names.values()
+                )

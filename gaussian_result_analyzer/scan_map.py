@@ -1,5 +1,6 @@
-"""Energy map of a surface scan over two coordinates, for the trajectory window."""
+"""Energy map of a surface scan over two or more coordinates, for the trajectory window."""
 
+import itertools
 import math
 
 from matplotlib.cm import ScalarMappable
@@ -99,11 +100,82 @@ def _nearest(lines, value):
     return min(range(len(lines)), key=lambda k: abs(lines[k] - value))
 
 
-def map_position(step, swap=False):
-    """(horizontal, vertical) scanned coordinate of a step, or None."""
-    x, y = step.get("scan_coord"), step.get("scan_coord2")
-    if x is None or y is None:
+def scan_coordinates(step):
+    """Every scanned coordinate of a step: scan_coord, scan_coord2, scan_coord3 ..."""
+    values = []
+    for n in itertools.count(1):
+        value = step.get("scan_coord" if n == 1 else f"scan_coord{n}")
+        if value is None:
+            return values
+        values.append(value)
+
+
+class ScanPlane:
+    """The two coordinates a map shows, and the values the others are held at."""
+
+    def __init__(self, steps, pair=(0, 1)):
+        points = [p for p in map(scan_coordinates, steps) if len(p) > 1]
+        self.count = min(map(len, points), default=0)
+        self.pair = pair
+        self.lines = [_grid_lines([p[k] for p in points]) for k in range(self.count)]
+        #: Coordinate -> index of its value among the scan's.
+        self.held = {k: 0 for k in range(self.count) if k not in pair}
+
+    def _held_by(self, values):
+        """The held coordinates' value indices at a point."""
+        return {k: _nearest(self.lines[k], values[k]) for k in self.held}
+
+    def contains(self, step):
+        """Whether the step has the held values."""
+        values = scan_coordinates(step)
+        return 1 < self.count <= len(values) and self._held_by(values) == self.held
+
+    def follow(self, step):
+        """Hold the other coordinates at the step's values; True if that is a change."""
+        values = scan_coordinates(step)
+        if len(values) < self.count or self.contains(step):
+            return False
+        self.held = self._held_by(values)
+        return True
+
+    def held_text(self, labels):
+        """'Angle (1-0-2) = 98' for the held coordinates, or an empty string."""
+        return ", ".join(
+            f"{labels[k]} = {self.lines[k][n]:g}" for k, n in self.held.items()
+        )
+
+
+def coordinate_labels(steps, count):
+    """Names of the scanned coordinates, numbered where the output gives none."""
+    labels = next((s["scan_labels"] for s in steps if s.get("scan_labels")), ())
+    if len(labels) == count:
+        return tuple(labels)
+    return tuple(f"Coordinate {k + 1}" for k in range(count))
+
+
+def map_planes(steps):
+    """Pairs of coordinates over which the steps span a grid at some held values."""
+    planes = []
+    for pair in itertools.combinations(range(ScanPlane(steps).count), 2):
+        plane, groups = ScanPlane(steps, pair), {}
+        for step in steps:
+            if scan_coordinates(step):
+                plane.follow(step)
+                groups.setdefault(tuple(plane.held.items()), []).append(
+                    map_position(step, plane=plane)
+                )
+        if any(_spans_grid(points) for points in groups.values()):
+            planes.append(pair)
+    return planes
+
+
+def map_position(step, swap=False, plane=None):
+    """(horizontal, vertical) scanned coordinate of a step on the map, or None."""
+    values = scan_coordinates(step)
+    if len(values) < 2 or (plane is not None and not plane.contains(step)):
         return None
+    first, second = plane.pair if plane is not None else (0, 1)
+    x, y = values[first], values[second]
     return (y, x) if swap else (x, y)
 
 
@@ -128,12 +200,19 @@ def apply_text(axes, options):
     axes.tick_params(labelsize=options["font_size"])
 
 
-def is_two_dimensional(steps):
-    """Whether the steps span a grid, not a path that changes both coordinates at once."""
-    points = [p for p in map(map_position, steps) if p is not None]
+def _spans_grid(points):
+    """Whether (x, y) points form a grid, not a path that changes both at once."""
+    points = [p for p in points if p is not None]
     xs, ys = (_grid_lines([p[k] for p in points]) for k in (0, 1))
     cells = {(_nearest(xs, x), _nearest(ys, y)) for x, y in points}
     return min(len(xs), len(ys)) > 1 and len(cells) > max(len(xs), len(ys))
+
+
+def is_two_dimensional(steps, plane=None):
+    """Whether the steps, those of *plane* if given, span a grid to draw as a map."""
+    if plane is None:
+        return bool(map_planes(steps))
+    return _spans_grid(map_position(s, plane=plane) for s in steps)
 
 
 def coordinate_repeats(steps):
@@ -149,10 +228,10 @@ def coordinate_text(step, separator="\n"):
         value = step.get("dist")
     if value is None:
         return ""
-    second = step.get("scan_coord2")
-    if second is None:
+    values = scan_coordinates(step)
+    if len(values) < 2:
         return f"Coord: {value:.6f}"
-    return f"Coord 1: {value:.6f}{separator}Coord 2: {second:.6f}"
+    return separator.join(f"Coord {n}: {v:.6f}" for n, v in enumerate(values, 1))
 
 
 def draw_profile(axes, x, y, options, log_scale=False):
@@ -188,14 +267,16 @@ def draw_profile(axes, x, y, options, log_scale=False):
     return scatter
 
 
-def draw_scan_map(fig, axes, steps, energies, energy_label, options=None):
+def draw_scan_map(fig, axes, steps, energies, energy_label, options=None, plane=None):
     """Draw the map; returns (scatter, step index of each scatter point, colorbar).
 
     Where several steps share a grid point, the last one, the relaxed one, is drawn.
+    Of a scan over more than two coordinates only the points of *plane* are.
     """
+    plane = plane or ScanPlane(steps)
     options = options or DEFAULT_OPTIONS
     swap = options["swap_axes"]
-    at = [(i, map_position(s, swap)) for i, s in enumerate(steps)]
+    at = [(i, map_position(s, swap, plane)) for i, s in enumerate(steps)]
     at = [(i, p) for i, p in at if p is not None]
     xs = _grid_lines([p[0] for _i, p in at])
     ys = _grid_lines([p[1] for _i, p in at])
@@ -207,7 +288,7 @@ def draw_scan_map(fig, axes, steps, energies, energy_label, options=None):
     cmap = options["colormap"]
     if high > low and len(xs) > 1 and len(ys) > 1:
         _draw_contours(axes, xs, ys, cells, energies, (low, high, top), options)
-    positions = [map_position(steps[i], swap) for i in indices]
+    positions = [map_position(steps[i], swap, plane) for i in indices]
     # Without points the scatter stays, unseen, for clicking and hovering.
     shown = options["points"]
     scatter = axes.scatter(
@@ -224,10 +305,11 @@ def draw_scan_map(fig, axes, steps, energies, energy_label, options=None):
         picker=5,
         zorder=5,
     )
-    labels = steps[indices[0]].get("scan_labels") or ("Coordinate 1", "Coordinate 2")
-    axes.set_xlabel(labels[1 if swap else 0])
-    axes.set_ylabel(labels[0 if swap else 1])
-    axes.set_title("Energy Map")
+    labels = coordinate_labels(steps, plane.count)
+    axes.set_xlabel(labels[plane.pair[1 if swap else 0]])
+    axes.set_ylabel(labels[plane.pair[0 if swap else 1]])
+    held = plane.held_text(labels)
+    axes.set_title(f"Energy Map at {held}" if held else "Energy Map")
     mappable = ScalarMappable(Normalize(low, high), cmap)
     mappable.axes = axes  # lets colorbar.remove() give the plot its width back
     colorbar = fig.colorbar(

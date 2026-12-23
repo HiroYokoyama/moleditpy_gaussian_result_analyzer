@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.4.1 — 2026-12-23
+
+### Added
+
+- Job selector in the main window for a file with several calculations: the whole file, as before, or one of the jobs alone. Steps that Gaussian adds itself, such as the Freq step of Opt Freq, stay with their job.
+
+### Wrong results
+
+- (up to 2.4.0) Files with several jobs: values of one job could be shown with those of another, for example the orbitals of a neutral molecule with the charge of its cation, or `<S**2>` of a radical for a closed-shell job, without a warning. When the jobs differ in atoms, charge or multiplicity, or the MO coefficients come from an earlier calculation than the orbital energies, the last job now opens on its own. Otherwise the whole file opens, and the selector says so. Orbital cubes of a single job have the job number in their names.
+- (up to 2.4.0) A scan over three or more coordinates was plotted against the first one only, so that points of different geometry lay on top of each other. All coordinates are read now. An energy map is drawn over two of them at fixed values of the others, which can be chosen under the graph; the CSV export and the command line list every coordinate.
+- (up to 2.4.0) Running optimizations and rigid scans with MP2, coupled cluster, double hybrids or TD-DFT: the last point could have the SCF energy, far above the others. It is now listed once the energy of the method is there.
+
+### Fixed
+
+- An IR or Raman intensity printed as asterisks is shown as "N/A" instead of 0.
+
 ## 2.4.0 — 2026-12-23
 
 ### Added

@@ -23,6 +23,7 @@ from PySide6.QtWidgets import (
 from PySide6.QtCore import Qt, QTimer
 from .loading import load_gaussian_parser
 from .settings import load_section, save_section
+from .utils import job_views, shown_view
 import logging
 
 try:
@@ -858,8 +859,10 @@ class ForceViewerDialog(QDialog):
                 return
 
             # Refresh in place — the other dialogs hold this parser object.
+            shown, views = shown_view(self.parser), job_views(fresh)
+            fresh_data = views[shown][1] if shown < len(views) else fresh.data
             self.parser.data.clear()
-            self.parser.data.update(fresh.data)
+            self.parser.data.update(fresh_data)
             self.parser.lines = fresh.lines
             self.parser.raw_content = fresh.raw_content
 

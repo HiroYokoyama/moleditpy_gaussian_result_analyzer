@@ -176,6 +176,105 @@ class EnergiesAreTheMethodsOwn(unittest.TestCase):
         self.assertAlmostEqual(data["scan_steps"][0]["energy"], -0.0865377)
 
 
+class UnfinishedStepsOfPostScfJobs(unittest.TestCase):
+    """A running step prints its SCF energy long before that of the method."""
+
+    NAMES = (
+        "h2co_ccsd_opt.out",
+        "h2co_b2plyp_opt.out",
+        "h2co_td_opt.out",
+        "water_mp2_optfreq.out",
+        "water_mp4sdq_opt.out",
+    )
+
+    def _energies(self, lines):
+        steps = _parse_text("\n".join(lines))["scan_steps"]
+        return [s["energy"] for s in steps]
+
+    def _cuts(self, name, pattern):
+        """(all steps, the lines up to and with the second match of *pattern*)."""
+        lines = _text(f"job_outputs/{name}").splitlines()
+        found = [i for i, line in enumerate(lines) if re.search(pattern, line)]
+        return self._energies(lines), lines[: found[1] + 1]
+
+    def test_an_optimization_step_waits_for_its_forces(self):
+        for name in self.NAMES:
+            with self.subTest(name):
+                complete, running = self._cuts(name, "SCF Done:")
+                self.assertEqual(self._energies(running), complete[:1])
+
+    def test_a_step_with_forces_is_shown(self):
+        complete, running = self._cuts("h2co_ccsd_opt.out", "Internal +Forces:")
+        self.assertEqual(self._energies(running), complete[:2])
+
+    def test_an_scf_optimization_shows_its_running_step(self):
+        complete, running = self._cuts("methanol_frozen_freq.out", "SCF Done:")
+        self.assertEqual(self._energies(running), complete[:2])
+
+    def test_a_rigid_scan_point_waits_for_its_method(self):
+        complete, running = self._cuts("water_mp2_rigidscan.out", "SCF Done:")
+        self.assertEqual(self._energies(running), complete[:1])
+
+
+class ScansOverThreeCoordinates(unittest.TestCase):
+    """H2O2: a relaxed scan of redundant coordinates, a rigid one of a Z-matrix."""
+
+    def _points(self, name):
+        steps = _parse_text(_text(f"job_outputs/{name}"))["scan_steps"]
+        last = {s["scan_step_id"]: s for s in steps}
+        return steps, [
+            tuple(last[n][k] for k in ("scan_coord", "scan_coord2", "scan_coord3"))
+            for n in sorted(last)
+        ]
+
+    def test_relaxed(self):
+        steps, points = self._points("h2o2_scan3d.out")
+        self.assertEqual(steps[0]["scan_labels"], ("R(1,2)", "A(2,1,3)", "D(3,1,2,4)"))
+        self.assertEqual(len(set(points)), 12)
+        self.assertEqual(points[3], (1.45, 105.14554, 114.94391))
+        self.assertEqual(points[4], (1.45, 105.14554, 134.94391))
+
+    def test_rigid(self):
+        steps, points = self._points("h2o2_zmat_scan3d.out")
+        self.assertEqual(steps[0]["scan_labels"], ("R", "A", "D"))
+        want = [
+            (r, a, d) for d in (100, 120, 140) for a in (98, 103) for r in (1.4, 1.45)
+        ]
+        self.assertEqual(points, want)
+
+    def test_the_coordinates_are_those_of_the_structures(self):
+        for name in ("h2o2_scan3d.out", "h2o2_zmat_scan3d.out"):
+            for step in self._points(name)[0]:
+                a, b = step["coords"][:2]
+                distance = sum((p - q) ** 2 for p, q in zip(a, b)) ** 0.5
+                self.assertAlmostEqual(distance, step["scan_coord"], places=4)
+
+
+class AnOniomReactionPath(unittest.TestCase):
+    def test_its_energies_are_the_extrapolated_ones(self):
+        text = _text("job_outputs/acetaldehyde_oniom_irc.out")
+        steps = _parse_text(text)["scan_steps"]
+        table = text[text.index("Summary of reaction path following") :]
+        rows = re.findall(r"(?m)^ +\d+ +(-?\d\.\d{5}) +(-?\d\.\d{5})$", table)
+        self.assertEqual(len(rows), 9)
+        top = max(s["energy"] for s in steps)
+        self.assertAlmostEqual(top, -113.081190565939, places=9)
+        for step, (energy, coordinate) in zip(steps, rows):
+            self.assertAlmostEqual(step["energy"] - top, float(energy), places=4)
+            self.assertAlmostEqual(step["scan_coord"], float(coordinate), places=5)
+
+
+class IntensitiesTooWideForTheirField(unittest.TestCase):
+    def test_they_are_unknown_not_zero(self):
+        text, n = re.subn(
+            r"(?m)^( Raman Activ --\s+)\S+", r"\g<1>************", _text("water_raman.out")
+        )
+        self.assertTrue(n)
+        modes = _parse_text(text)["frequencies"]
+        self.assertIsNone(modes[0]["raman"])
+        self.assertIsInstance(modes[1]["raman"], float)
+
+
 class GradientsBelongToTheirGeometry(unittest.TestCase):
     def test_forces_of_an_earlier_geometry_are_left_out(self):
         text = _text("water_raman.out")

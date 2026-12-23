@@ -826,11 +826,15 @@ class FrequencyDialog(QDialog):
             self.spectrum_win.set_frequencies(self.frequencies)
 
     def _intensity_text(self, mode, key):
-        """A mode's IR or Raman intensity, or "-" when its set has no such spectrum."""
+        """A mode's IR or Raman intensity, "-" for a set without that spectrum.
+
+        "N/A" is a value the output prints as asterisks.
+        """
         index = self.current_freq_set_idx
         if index >= 0 and self.frequency_sets[index].get(f"has_{key}") is False:
             return "-"
-        return f"{mode.get(key, 0.0):.2f}"
+        value = mode.get(key, 0.0)
+        return "N/A" if value is None else f"{value:.2f}"
 
     def show_loaded_geometry_set(self):
         """Return to the last set, whose geometry is the one the main window draws."""

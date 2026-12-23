@@ -168,6 +168,12 @@ Match what `parser.py` actually produces, or tests pass against fiction:
 - NBO hybrids are dicts with `atom_sym`, `atom_idx`, `s_pct`, `p_pct`, `d_pct`,
   `label`.
 - FMO rows label atoms with a single `"0-C"` token.
+- A scan over several coordinates gives each step `scan_coord2`, `scan_coord3`, ...
+  and `scan_labels`.
+- `ir`, `raman` and the depolarization ratios are None where Gaussian prints asterisks.
+- `parser.data` starts as the whole file (last value of each kind). A file with several
+  calculations fills `parser.views` with (label, data) for the whole file and each of
+  them; the main window's job selector swaps `parser.data`, so never keep a reference.
 
 ## Features follow the program
 

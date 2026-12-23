@@ -156,6 +156,8 @@ _CONVERGED_ROW = re.compile(
     r"^\s*((?:Maximum|RMS)\s+(?:Force|Displacement))\s+"
     r"(-?\d+\.\d+|\*+)\s+(\d+\.\d+)\s+(YES|NO)\s*$"
 )
+#: Overlay 9 of the route section: MP2, CC, CI and TD.
+_POST_SCF_OVERLAY = re.compile(r"^ 9/\S*;$")
 _JOB_STEP = "Proceeding to internal job step"
 _VERSION = re.compile(r"^ (Gaussian \d+):\s+(\S+)")
 _OPT_KEYWORD = re.compile(r"\b[fp]?opt\b", re.IGNORECASE)
@@ -195,6 +197,11 @@ _RIGID_SCAN = "Scan the potential surface."
 def _float_d(text):
     """Float from Fortran notation, which may write the exponent with a D."""
     return float(text.replace("D", "E"))
+
+
+def _is_post_scf(lines):
+    """Whether the job's method energy (MP2, CC, TD, ...) follows the SCF one."""
+    return any(_POST_SCF_OVERLAY.match(line) for line in lines)
 
 
 def _printed_energy(line, oniom):
@@ -743,14 +750,22 @@ class _StructureParsingMixin:
                     }
                 )
                 geometry = None
+        job = self.lines[start:end]
+        if not oniom and _is_post_scf(job) and not any(map(_ends_job, job)):
+            points = points[:-1]  # still running: the energy may be the SCF one
         names, values = self._rigid_scan_values(start, end)
         if len(values) == len(points):
             for point, row in zip(points, values):
-                point["scan_coord"] = row[0]
-                if len(names) == 2:
-                    point["scan_coord2"] = row[1]
-                    point["scan_labels"] = tuple(names)
+                self._set_scan_position(point, row, names)
         self.data["scan_steps"].extend(points)
+
+    @staticmethod
+    def _set_scan_position(step, values, labels):
+        """Give *step* the coordinates of its scan point, named when there are several."""
+        for n, value in enumerate(values, 1):
+            step["scan_coord" if n == 1 else f"scan_coord{n}"] = value
+        if len(values) > 1:
+            step["scan_labels"] = tuple(labels)
 
     def _rigid_scan_values(self, start, end):
         """(scanned variables, their values per point) of the end-of-scan summary."""
@@ -967,6 +982,9 @@ class _StructureParsingMixin:
                 if closed is not None:
                     flush(closed)
                 closed = point
+        job = self.lines[start:end]
+        if closed is None and not current["grads"] and not oniom and _is_post_scf(job):
+            return  # still running: the energy may be the SCF one
         flush(point if closed is None else closed)
 
     def parse_scan_results_table(self):
@@ -985,8 +1003,7 @@ class _StructureParsingMixin:
                 scan_names.setdefault(name, match.group(2) or name)
         if not scan_names:
             return
-        # A map needs exactly two; further coordinates have no axis.
-        names = list(scan_names)[: 2 if len(scan_names) == 2 else 1]
+        names = list(scan_names)
         values = {name: [] for name in names}
         for i, line in enumerate(lines):
             if "Summary of Optimized Potential Surface Scan" not in line:
@@ -1004,8 +1021,7 @@ class _StructureParsingMixin:
             break
         for step in self.data["scan_steps"]:
             idx = step.get("scan_step_id", 0) - 1 - offset
-            for key, name in zip(("scan_coord", "scan_coord2"), names):
-                if 0 <= idx < len(values[name]):
-                    step[key] = values[name][idx]
-            if len(names) == 2:
-                step["scan_labels"] = tuple(scan_names[name] for name in names)
+            if 0 <= idx < min(map(len, values.values())):
+                self._set_scan_position(
+                    step, [values[name][idx] for name in names], scan_names.values()
+                )

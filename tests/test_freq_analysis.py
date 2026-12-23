@@ -610,6 +610,11 @@ class TestPopulateListUnscaledColumn(unittest.TestCase):
         # col 4: Raman
         self.assertAlmostEqual(float(item.text(4)), 3.3, places=1)
 
+    def test_an_intensity_printed_as_asterisks_is_not_zero(self):
+        dlg = _make_dialog([{"freq": 2000.0, "ir": 7.5, "raman": None}])
+        dlg.populate_list()
+        self.assertEqual(self._item0(dlg).text(4), "N/A")
+
 
 # ---------------------------------------------------------------------------
 # Tests: update_data

@@ -38,6 +38,57 @@ def grid_steps(xs=(1.3, 1.4, 1.5), ys=(90.0, 110.0)):
     ]
 
 
+def cube_steps(xs=(1.3, 1.4), ys=(90.0, 110.0), zs=(98.0, 101.0, 104.0)):
+    """Points of a scan over three coordinates, the last one changing fastest."""
+    return [
+        {
+            "energy": -1.0 + 0.1 * i + 0.01 * j + 0.001 * k,
+            "scan_step_id": (i * len(ys) + j) * len(zs) + k,
+            "scan_coord": x,
+            "scan_coord2": y,
+            "scan_coord3": z,
+            "scan_labels": ("R", "D", "A"),
+        }
+        for i, x in enumerate(xs)
+        for j, y in enumerate(ys)
+        for k, z in enumerate(zs)
+    ]
+
+
+class TestThreeCoordinates(unittest.TestCase):
+    def test_every_pair_can_be_mapped(self):
+        self.assertEqual(M.map_planes(cube_steps()), [(0, 1), (0, 2), (1, 2)])
+
+    def test_a_coordinate_with_one_value_gives_no_axis(self):
+        self.assertEqual(M.map_planes(cube_steps(ys=(90.0,))), [(0, 2)])
+
+    def test_a_path_changing_all_at_once_is_no_map(self):
+        path = [
+            {"scan_coord": i, "scan_coord2": 90 + i, "scan_coord3": 5 * i}
+            for i in range(4)
+        ]
+        self.assertEqual(M.map_planes(path), [])
+        self.assertFalse(M.is_two_dimensional(path))
+
+    def test_a_plane_holds_the_points_with_its_third_value(self):
+        steps = cube_steps()
+        plane = M.ScanPlane(steps, (0, 2))
+        self.assertTrue(plane.follow(steps[3]))
+        self.assertFalse(plane.follow(steps[4]))
+        on_it = [s for s in steps if plane.contains(s)]
+        self.assertEqual({s["scan_coord2"] for s in on_it}, {110.0})
+        self.assertEqual(len(on_it), 6)
+        self.assertEqual(plane.held_text(("R", "D", "A")), "D = 110")
+        self.assertEqual(M.map_position(steps[3], plane=plane), (1.3, 98.0))
+        self.assertIsNone(M.map_position(steps[0], plane=plane))
+
+    def test_all_values_are_named(self):
+        self.assertEqual(
+            M.coordinate_text(cube_steps()[0], ", "),
+            "Coord 1: 1.300000, Coord 2: 90.000000, Coord 3: 98.000000",
+        )
+
+
 class TestCoordinates(unittest.TestCase):
     def test_a_grid_is_two_dimensional(self):
         self.assertTrue(M.is_two_dimensional(grid_steps()))
@@ -131,6 +182,26 @@ class TestDrawing(unittest.TestCase):
             [(s["scan_coord"], s["scan_coord2"]) for s in steps],
         )
         self.assertEqual((self.axes.get_xlabel(), self.axes.get_ylabel()), ("R", "D"))
+
+    def test_only_the_points_of_the_plane_are_drawn(self):
+        steps = cube_steps()
+        plane = M.ScanPlane(steps, (1, 2))
+        plane.follow(steps[-1])
+        scatter, indices, _bar = M.draw_scan_map(
+            self.fig,
+            self.axes,
+            steps,
+            [s["energy"] for s in steps],
+            "E",
+            plane=plane,
+        )
+        self.assertEqual(indices, [6, 7, 8, 9, 10, 11])
+        self.assertEqual(
+            [tuple(p) for p in scatter.get_offsets()],
+            [(s["scan_coord2"], s["scan_coord3"]) for s in steps[6:]],
+        )
+        self.assertEqual(self.axes.get_xlabel(), "D")
+        self.assertEqual(self.axes.get_title(), "Energy Map at R = 1.4")
 
     def test_the_last_step_of_a_point_is_the_one_drawn(self):
         steps = grid_steps()
@@ -282,6 +353,48 @@ class TestTrajectoryWindow(unittest.TestCase):
         self.assertTrue(window.show_relative)
         self.assertFalse(window.show_coord_x)
 
+    def test_a_scan_over_three_coordinates_opens_as_a_plane(self):
+        window = self.window(cube_steps())
+        self.assertTrue(window.show_map)
+        self.assertFalse(window.radio_coord.isEnabled())
+        self.assertEqual(window._map_indices, [0, 3, 6, 9])
+        window.on_step_changed(1)
+        self.assertEqual(window._map_indices, [1, 4, 7, 10])
+
+    def test_other_axes_and_values_can_be_chosen(self):
+        window = self.window(cube_steps())
+        window.on_graph_options_changed({"xlabel": "Bond"})
+        selector = window.plane_selector
+        selector.combo_pair.setCurrentIndex(1)
+        selector.on_pair_changed()
+        self.assertEqual(window.graph_options["xlabel"], "")
+        self.assertEqual(window._map_indices, [0, 1, 2, 6, 7, 8])
+        ((_label, combo),) = selector._held
+        combo.setCurrentIndex(1)
+        selector.on_held_changed()
+        self.assertEqual(window._map_indices, [3, 4, 5, 9, 10, 11])
+        self.assertEqual(window.slider.value(), 3)
+
+    def test_values_no_point_has_yet_draw_no_map(self):
+        window = self.window(cube_steps()[:5])
+        window.plane_selector.combo_pair.setCurrentIndex(0)
+        window.plane_selector.plane.held = {2: 1}
+        window.steps = window.steps[:1]
+        window.plot_data()
+        self.assertEqual(window._map_indices, [])
+
+    def test_the_csv_lists_every_coordinate(self):
+        window = self.window(cube_steps())
+        path = os.path.join(self.tmp.name, "scan.csv")
+        self.T.QFileDialog.getSaveFileName = lambda *_args: (path, "")
+        window.save_csv()
+        with open(path, encoding="utf-8") as fh:
+            rows = [line.strip().split(",") for line in fh]
+        self.assertEqual(
+            rows[0][:4], ["Step", "Coordinate", "Coordinate_2", "Coordinate_3"]
+        )
+        self.assertEqual(rows[2][:4], ["2", "1.3", "90.0", "101.0"])
+
     def test_a_one_dimensional_scan_opens_on_its_coordinate(self):
         steps = grid_steps(ys=(90.0,))
         for step in steps:
@@ -425,6 +538,28 @@ gone = weakref.ref(w)
 del w, settings, title
 gc.collect()
 assert gone() is None, "a closed window is kept"
+
+cube = [
+    {"energy": -1.0 + 0.1 * i + 0.01 * j + 0.001 * k, "scan_step_id": 9 * i + 3 * j + k,
+     "scan_coord": 1.3 + 0.1 * i, "scan_coord2": 90.0 + 10 * j, "scan_coord3": 98.0 + k,
+     "type": "opt_cycle", "atoms": ["H"], "coords": [[0.0, 0.0, 0.0]]}
+    for i in range(3) for j in range(3) for k in range(3)
+]
+w = T.TrajectoryResultDialog(QMainWindow(), cube)
+w.show()
+QTest.qWait(30)
+selector = w.plane_selector
+assert selector.isVisible(), "no choice of the plane"
+selector.combo_pair.setCurrentIndex(2)
+((_label, combo),) = selector._held
+combo.setCurrentIndex(1)
+assert w._map_indices == list(range(9, 18)), w._map_indices
+assert w.slider.value() == 9, "the step shown is not on the map"
+w.slider.setValue(26)
+assert combo.currentIndex() == 2, "the map did not follow the step"
+w.radio_idx.click()
+assert not selector.isVisible(), "the plane is offered beside a profile"
+w.close()
 assert not errors, errors
 """
 

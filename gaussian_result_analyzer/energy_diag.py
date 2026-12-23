@@ -23,6 +23,7 @@ from PySide6.QtGui import QPainter, QPen, QColor, QFont, QAction
 from .utils import (
     cube_holds_other_orbital,
     cube_is_current,
+    job_suffix,
     mo_number,
     orbital_source,
 )
@@ -391,12 +392,14 @@ class EnergyDiagramDialog(QDialog):
         # 1. Try to find the exact _cubes subfolder from parser filename
         own_cube_dir_name = None
         base = source = None
+        job = ""
         parent_dlg = self.parent()
         if parent_dlg and hasattr(parent_dlg, "parent_dlg") and parent_dlg.parent_dlg:
             main_dlg = parent_dlg.parent_dlg
             if hasattr(main_dlg, "parser") and main_dlg.parser:
                 if hasattr(main_dlg.parser, "filename") and main_dlg.parser.filename:
                     source = orbital_source(main_dlg.parser)
+                    job = job_suffix(main_dlg.parser)
                     res_dir = os.path.dirname(main_dlg.parser.filename)
                     base = os.path.splitext(os.path.basename(main_dlg.parser.filename))[
                         0
@@ -430,13 +433,13 @@ class EnergyDiagramDialog(QDialog):
             search_patterns = patterns
             if base:
                 exact_patterns = [
-                    p.replace("*_MO_", f"{glob.escape(base)}_MO_")
+                    p.replace("*_MO_", f"{glob.escape(base + job)}_MO_")
                     for p in patterns
                     if p.startswith("*_MO_")
                 ]
                 # Legacy names have provenance only inside this job's cube folder.
                 search_patterns = exact_patterns
-                if os.path.basename(s_dir) == own_cube_dir_name:
+                if os.path.basename(s_dir) == own_cube_dir_name and not job:
                     search_patterns = exact_patterns + [
                         p for p in patterns if not p.startswith("*_MO_")
                     ]

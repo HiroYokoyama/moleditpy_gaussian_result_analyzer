@@ -9,11 +9,16 @@ import io
 import os
 import sys
 import unittest
+from unittest.mock import MagicMock, patch
 
 sys.path.insert(0, os.path.dirname(__file__))
 import gui_harness
 
 M = gui_harness.load_isolated("cli")
+G = gui_harness.load_isolated("gui")
+L = gui_harness.load_isolated("loading")
+P = gui_harness.load_isolated("parser")
+U = gui_harness.load_isolated("utils")
 
 SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs")
 
@@ -71,6 +76,100 @@ class TestSummary(unittest.TestCase):
         code, _, err = _run("parse", _sample("methanol_nmr.out"), "--job", "5")
         self.assertEqual(code, 2)
         self.assertIn("no job 5", err)
+
+
+class TestViews(unittest.TestCase):
+    """What the main window offers: the whole file and each calculation in it."""
+
+    def _parser(self, name):
+        parser = P.GaussianParser()
+        with open(_sample(name), encoding="utf-8") as fh:
+            parser.load_from_memory(fh.read(), name)
+        return parser
+
+    def test_steps_gaussian_adds_itself_are_no_choice(self):
+        for name in ("water_cbsqb3.out", "benzene_opt_freq.out", "water_mp2.out"):
+            with self.subTest(name):
+                self.assertEqual(self._parser(name).views, [])
+
+    def test_a_later_job_is_told_from_an_internal_step(self):
+        labels = [
+            label.split(" #")[0] for label, _d in self._parser("hcn_irc.out").views
+        ]
+        self.assertEqual(
+            labels, ["Whole file (last value of each kind)", "Jobs 1-2:", "Job 3:"]
+        )
+
+    def test_the_whole_file_opens_when_all_jobs_have_the_same_molecule(self):
+        self.assertEqual(self._parser("hcn_irc.out").default_view(), 0)
+
+    def test_the_last_job_opens_when_the_charge_differs(self):
+        parser = self._parser("job_outputs/cation_after_neutral.out")
+        self.assertEqual(parser.default_view(), 2)
+        neutral, cation = parser.views[1][1], parser.views[2][1]
+        self.assertEqual((neutral["charge"], cation["charge"]), (0, 1))
+        self.assertIsNone(neutral.get("spin_s2"))
+        self.assertAlmostEqual(cation["spin_s2"]["actual"], 0.7525, places=2)
+        self.assertEqual(
+            {o["spin"] for o in neutral["orbital_energies"]}, {"restricted"}
+        )
+
+    def test_coefficients_of_an_earlier_method_do_not_open_with_later_energies(self):
+        parser = self._parser("job_outputs/water_mp4_cisd.out")
+        self.assertEqual(parser.default_view(), 0)
+        parser.data["mo_coeffs"] = parser.views[1][1]["mo_coeffs"] = {
+            "0_restricted": {}
+        }
+        parser.views[1][1]["scf_energy"] -= 0.1
+        self.assertEqual(parser.default_view(), len(parser.views) - 1)
+
+    def test_a_checkpoint_belongs_to_the_whole_file_and_the_last_job(self):
+        path = _sample("job_outputs/heptadecane_allcheck_run2.out")
+        parser = L.GaussianParser()
+        L.parse_into(parser, path, L.read_gaussian_text(path))
+        self.assertTrue(parser.data["mo_coeffs"])
+        self.assertIs(parser.views[2][1]["mo_coeffs"], parser.data["mo_coeffs"])
+        self.assertFalse(parser.views[1][1].get("mo_coeffs"))
+
+
+class TestJobSelector(unittest.TestCase):
+    def setUp(self):
+        self.path = _sample("job_outputs/cation_after_neutral.out")
+        self.parser = P.GaussianParser()
+        with open(self.path, encoding="utf-8") as fh:
+            self.parser.load_from_memory(fh.read(), self.path)
+        self.dlg = G.GaussianResultAnalyzerDialog(
+            MagicMock(), self.parser, "", context=MagicMock()
+        )
+        for name in ("load_structure_3d", "update_button_states"):
+            patcher = patch.object(self.dlg, name)
+            patcher.start()
+            self.addCleanup(patcher.stop)
+
+    def test_the_last_job_is_shown_on_opening(self):
+        self.assertIs(self.parser.data, self.parser.views[2][1])
+        self.assertEqual(self.dlg.cmb_job.currentIndex(), 2)
+
+    def test_selecting_a_job_swaps_the_data_every_dialog_reads(self):
+        self.dlg.select_job(1)
+        self.assertIs(self.parser.data, self.parser.views[1][1])
+        self.assertEqual(self.parser.data["charge"], 0)
+        self.dlg.select_job(0)
+        self.assertEqual(len(self.parser.data["jobs"]), 2)
+
+    def test_a_refused_close_keeps_the_current_job(self):
+        shown = self.parser.data
+        with patch.object(self.dlg, "close_all_sub_dialogs", return_value=False):
+            self.dlg.select_job(1)
+        self.assertIs(self.parser.data, shown)
+
+    def test_each_job_has_its_own_cube_names(self):
+        self.assertEqual(U.job_suffix(self.parser), "_job2")
+        self.dlg.select_job(0)
+        self.assertEqual(U.job_suffix(self.parser), "")
+        self.parser.views[1] = ("Jobs 1-2: #p Opt Freq", self.parser.data)
+        self.parser.views[0] = ("Whole file", {})
+        self.assertEqual(U.job_suffix(self.parser), "_job1-2")
 
 
 if __name__ == "__main__":

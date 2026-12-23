@@ -39,6 +39,7 @@ from .utils import (
     cube_holds_other_orbital,
     cube_is_current,
     get_default_export_path,
+    job_suffix,
     mo_number,
     notify,
     orbital_source,
@@ -234,7 +235,8 @@ class MODialog(QDialog):
                 safe_id = safe_id.replace("__", "_")
 
             # User requested prefix: benzene-ene_MO_... (Using filename base)
-            return os.path.join(out_dir, f"{filename_base}_MO_{safe_id}.cube")
+            prefix = filename_base + job_suffix(parser)
+            return os.path.join(out_dir, f"{prefix}_MO_{safe_id}.cube")
         return None
 
     @staticmethod

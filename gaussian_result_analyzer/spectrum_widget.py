@@ -274,9 +274,7 @@ class SpectrumWidget(QWidget):
         for item in self.data_list:
             x = item.get(self.x_key, 0.0)
             y = item.get(stick_key, 0.0)
-            if self.keep_zero_sticks and y is None:
-                y = 0.0
-            if y is not None and (self.keep_zero_sticks or abs(y) > 1e-12):
+            if self.keep_zero_sticks or (y is not None and abs(y) > 1e-12):
                 extra = [item.get(key) for _head, key in self.extra_stick_columns]
                 points.append((x, y, ["" if v is None else v for v in extra]))
 
@@ -296,7 +294,7 @@ class SpectrumWidget(QWidget):
                     [x_head, y_head] + [head for head, _key in self.extra_stick_columns]
                 )
                 for x, y, extra in points:
-                    writer.writerow([x, y] + extra)
+                    writer.writerow([x, "N/A" if y is None else y] + extra)
             return True
         except (OSError, IndexError, ValueError):
             return False
@@ -576,7 +574,7 @@ class SpectrumWidget(QWidget):
 
                 # Use stick key for highlight height
                 t_key = self.y_key_sticks if self.y_key_sticks else self.y_key
-                sel_y = self.selected_item.get(t_key, 0.0)
+                sel_y = self.selected_item.get(t_key) or 0.0
 
                 if sel_x is not None:
                     # Highlight vertical line (even for zero y)

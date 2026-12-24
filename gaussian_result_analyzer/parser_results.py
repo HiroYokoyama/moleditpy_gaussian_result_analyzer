@@ -83,9 +83,13 @@ class _ResultsParsingMixin:
     def parse_nuclear_charges(self):
         """Charge of each nucleus as the electrons see it, lowered by an ECP."""
         self.data["nuclear_charges"] = []
-        self.data["multiconfigurational"] = multiconfigurational(
-            _route_text(self.lines)
-        )
+        # The route of the job that printed the orbitals: CASSCF often follows HF.
+        printed = max(self._last_mo_blocks().values(), default=None)
+        job = self.lines
+        if printed is not None:
+            start, end = next(r for r in self._job_ranges() if r[0] <= printed < r[1])
+            job = self.lines[start:end]
+        self.data["multiconfigurational"] = multiconfigurational(_route_text(job))
         atoms = self.data.get("atoms") or []
         ghosts = self.data.get("atom_ghost") or [False] * len(atoms)
         charges = []

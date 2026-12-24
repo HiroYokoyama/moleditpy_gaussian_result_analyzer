@@ -520,13 +520,13 @@
    "abs_sum": 1612.782768,
    "entries": 34,
    "sum": 1421.341787,
-   "text": 832878956
+   "text": 4258112806
   },
   "mos": {
    "abs_sum": 1154.0,
    "entries": 34,
    "sum": 1154.0,
-   "text": 1425581427
+   "text": 3689639815
   },
   "mult": 1,
   "multiconfigurational": true,
@@ -540,7 +540,7 @@
    "abs_sum": 1154.0,
    "entries": 34,
    "sum": 1154.0,
-   "text": 1425581427
+   "text": 3689639815
   },
   "scan_steps": {
    "abs_sum": 514.75395,
@@ -618,7 +618,7 @@
    "abs_sum": 1154.0,
    "entries": 34,
    "sum": 1154.0,
-   "text": 1425581427
+   "text": 3689639815
   },
   "mult": 1,
   "multiconfigurational": true,
@@ -638,7 +638,7 @@
    "abs_sum": 1154.0,
    "entries": 34,
    "sum": 1154.0,
-   "text": 1425581427
+   "text": 3689639815
   },
   "rotational_constants": {
    "abs_sum": 365.984986,
@@ -1132,7 +1132,7 @@
    "abs_sum": 36231.259859,
    "entries": 21,
    "sum": 36174.398041,
-   "text": 272776269
+   "text": 2279069760
   },
   "gradients": {
    "abs_sum": 36.001931,
@@ -1570,7 +1570,7 @@
    "abs_sum": 34911.941326,
    "entries": 21,
    "sum": 34863.172099,
-   "text": 272776269
+   "text": 2279069760
   },
   "gradients": {
    "abs_sum": 36.000411,
@@ -5245,7 +5245,7 @@
    "abs_sum": 2201.552839,
    "entries": 1,
    "sum": 2201.536955,
-   "text": 70087518
+   "text": 3653147527
   },
   "gradients": {
    "abs_sum": 1.0,
@@ -5965,7 +5965,7 @@
    "abs_sum": 3749.746845,
    "entries": 1,
    "sum": 3749.621076,
-   "text": 70087518
+   "text": 3653147527
   },
   "gradients": {
    "abs_sum": 1.000118,
@@ -6341,7 +6341,7 @@
    "abs_sum": 9415.430946,
    "entries": 3,
    "sum": 9410.66462,
-   "text": 973206219
+   "text": 1571652853
   },
   "gradients": {
    "abs_sum": 3.000019,
@@ -7195,7 +7195,7 @@
    "abs_sum": 9589.126549,
    "entries": 3,
    "sum": 9584.371193,
-   "text": 973206219
+   "text": 1571652853
   },
   "gradients": {
    "abs_sum": 3.000369,
@@ -8069,7 +8069,7 @@
    "abs_sum": 6872.612034,
    "entries": 3,
    "sum": 6868.947264,
-   "text": 973206219
+   "text": 1571652853
   },
   "gradients": {
    "abs_sum": 3.000106,

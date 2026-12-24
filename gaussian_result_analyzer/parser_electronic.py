@@ -111,7 +111,7 @@ class _ElectronicParsingMixin:
                 continue
             stripped = line.strip()
             if stripped.startswith("Eigenvalues --"):
-                # Overflowing energies print as asterisks; those stay at 0.
+                # Overflowing energies print as asterisks; those are None.
                 # The fields are 10 wide and right-aligned, after a varying gap.
                 values = line.split("--", 1)[1].rstrip()
                 values = values[len(values) - 10 * len(columns) :]
@@ -120,7 +120,7 @@ class _ElectronicParsingMixin:
                     self.data["mo_coeffs"][f"{column}_{spin}"] = {
                         "coeffs": [],
                         "spin": spin,
-                        "energy": float(text) if _is_number(text) else 0.0,
+                        "energy": float(text) if _is_number(text) else None,
                         "occ": self._occupation(column, spin),
                         "id": column,
                     }
@@ -172,8 +172,20 @@ class _ElectronicParsingMixin:
                 entries.append((mo["spin"], mo["id"], mo["energy"], mo["occ"]))
         summary = self._energies_from_summary()
         # Pop=Regular lists a few orbitals only, and a log may end inside the table.
-        if sum(e[3] for e in summary) > sum(e[3] for e in entries):
+        # The margin is for the fractional occupations of natural orbitals.
+        more = sum(e[3] for e in summary) - sum(e[3] for e in entries)
+        if more > 0.5 or (
+            abs(more) < 1e-6
+            and len(summary) > len(entries)
+            and self._summary_heads_mo_table()
+        ):
             entries = summary
+        entries = self._natural_occupations(entries)
+        # CASSCF prints a zero for every orbital.
+        if len(entries) > 1 and all(e[2] == 0.0 for e in entries):
+            entries = [(spin, index, None, occ) for spin, index, _e, occ in entries]
+            for mo in self.data["mo_coeffs"].values():
+                mo["energy"] = None
         for spin, index, energy, occ in sorted(entries, key=lambda e: (e[0], e[1])):
             orb = {
                 "index": index,
@@ -181,7 +193,7 @@ class _ElectronicParsingMixin:
                 "occupation": occ,
                 "occ": occ,
                 "energy_eh": energy,
-                "energy_ev": energy * HARTREE_TO_EV,
+                "energy_ev": None if energy is None else energy * HARTREE_TO_EV,
                 "energy": energy,
                 "spin": spin,
                 "type": "occupied" if occ > 0.1 else "virtual",
@@ -189,14 +201,73 @@ class _ElectronicParsingMixin:
             self.data["orbital_energies"].append(orb)
             self.data["mos"].append(orb)
 
-    def _energies_from_summary(self):
-        """(spin, index, energy, occ) from the last "occ./virt. eigenvalues" lines."""
+    def _natural_occupations(self, entries):
+        """*entries*, with energies that are occupation numbers put where they belong.
+
+        Guess=(Save,Only,NaturalOrbitals) stores occupations as orbital energies:
+        they never increase and add up to the number of electrons. The orbitals of
+        the total density then stand in both the alpha and the beta table, so they
+        are kept once, as "restricted".
+        """
+        spins = {}
+        for spin, _index, energy, occ in sorted(entries, key=lambda e: (e[0], e[1])):
+            spins.setdefault(spin, []).append((energy, occ))
+        electrons = {spin: sum(occ for _e, occ in rows) for spin, rows in spins.items()}
+        for rows in spins.values():
+            values = [energy for energy, _occ in rows]
+            if (
+                None in values
+                or max(values) > 2.01
+                or min(values) < -0.05
+                or any(b > a + 1e-5 for a, b in zip(values, values[1:]))
+            ):
+                return entries
+        found = {spin: sum(e for e, _occ in rows) for spin, rows in spins.items()}
+        once = "alpha" in found and (
+            abs(found["alpha"] - sum(electrons.values())) < 0.01
+        )
+        if not found or not (
+            once or all(abs(found[spin] - electrons[spin]) < 0.01 for spin in found)
+        ):
+            return entries
+        orbitals = {}
+        for mo in self.data["mo_coeffs"].values():
+            if once and mo["spin"] == "beta":
+                continue
+            mo["occ"], mo["energy"] = max(mo["energy"], 0.0), None
+            mo["spin"] = "restricted" if once else mo["spin"]
+            orbitals[f"{mo['id']}_{mo['spin']}"] = mo
+        self.data["mo_coeffs"] = orbitals
+        return [
+            ("restricted" if once else spin, index, None, max(energy, 0.0))
+            for spin, index, energy, _occ in entries
+            if not (once and spin == "beta")
+        ]
+
+    def _summary_line(self):
+        """First line of the last "occ./virt. eigenvalues" lines, or None."""
         last_block = None
         for i, line in enumerate(self.lines):
             if "occ. eigenvalues --" in line and (
                 i == 0 or "eigenvalues --" not in self.lines[i - 1]
             ):
                 last_block = i
+        return last_block
+
+    def _summary_heads_mo_table(self):
+        """Whether the eigenvalue lines stand right above the last MO table."""
+        first = self._summary_line()
+        table = min(self._last_mo_blocks().values(), default=None)
+        return (
+            first is not None
+            and table is not None
+            and first < table
+            and all("eigenvalues --" in line for line in self.lines[first:table])
+        )
+
+    def _energies_from_summary(self):
+        """(spin, index, energy, occ) from the last "occ./virt. eigenvalues" lines."""
+        last_block = self._summary_line()
         if last_block is None:
             return []
         values = {"alpha": [], "beta": []}
@@ -210,9 +281,9 @@ class _ElectronicParsingMixin:
                 if _is_number(text):
                     values[spin].append(float(text))
                 elif text and set(text) == {"*"}:
-                    # Below -999.99999 Eh; kept at 0, as in the MO table, so the
+                    # Below -999.99999 Eh; listed, as in the MO table, so the
                     # orbitals after it keep their numbers.
-                    values[spin].append(0.0)
+                    values[spin].append(None)
         out = []
         names = ["alpha", "beta"] if values["beta"] else ["restricted"]
         for name in names:

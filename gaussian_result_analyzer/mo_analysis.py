@@ -36,6 +36,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtGui import QColor, QBrush
 from .utils import (
     BOHR_TO_ANGSTROM,
+    cube_folder,
     cube_holds_other_orbital,
     cube_is_current,
     get_default_export_path,
@@ -219,9 +220,8 @@ class MODialog(QDialog):
         parser = self.parent_dlg.parser
         if hasattr(parser, "filename") and parser.filename:
             fpath = parser.filename
-            base_dir = os.path.dirname(fpath)
             filename_base = os.path.splitext(os.path.basename(fpath))[0]
-            out_dir = os.path.join(base_dir, f"{filename_base}_cubes")
+            out_dir = cube_folder(fpath)
 
             # Just return the path, don't create dir here (lazy creation requested)
             # Sanitize display ID (which might contain "1 (a)")
@@ -606,10 +606,9 @@ class MODialog(QDialog):
                 e_eh = e_ev / HARTREE_TO_EV
             elif e_ev is None and e_eh is not None:
                 e_ev = e_eh * HARTREE_TO_EV
-            if e_eh is None:
-                e_eh = 0.0
-            if e_ev is None:
-                e_ev = 0.0
+            # Natural and CASSCF orbitals, and a level printed as asterisks, have none.
+            ev_text = "-" if e_ev is None else f"{e_ev:.3f}"
+            eh_text = "-" if e_eh is None else f"{e_eh:.5f}"
 
             # Check if file exists to highlight
             bg_color = None
@@ -626,7 +625,7 @@ class MODialog(QDialog):
                 )
 
             item = QTreeWidgetItem(
-                [label_id, homo_lumo_label, f"{occ:.2f}", f"{e_ev:.3f}", f"{e_eh:.5f}"]
+                [label_id, homo_lumo_label, f"{occ:.2f}", ev_text, eh_text]
             )
             if bg_color:
                 for c in range(5):
@@ -1671,7 +1670,7 @@ class MODialog(QDialog):
             if e_eh is None and e_ev is not None:
                 e_eh = e_ev / HARTREE_TO_EV
             if e_eh is None:
-                e_eh = 0.0
+                continue
 
             occ = mo.get("occ", mo.get("occupation", 0.0))
 
@@ -1683,6 +1682,14 @@ class MODialog(QDialog):
                 mos_beta.append(item)
             else:
                 mos_restr.append(item)
+
+        if not (mos_alpha or mos_beta or mos_restr):
+            QMessageBox.information(
+                self,
+                "No Orbital Energies",
+                "These orbitals have no energies to draw (as in a CASSCF run).",
+            )
+            return
 
         # 2. Determine Type
         is_uhf = len(mos_beta) > 0
@@ -1727,10 +1734,7 @@ class MODialog(QDialog):
             ):
                 res_dir = os.path.dirname(self.parent_dlg.parser.filename)
                 # Check for dedicated cube dir?
-                base = os.path.splitext(
-                    os.path.basename(self.parent_dlg.parser.filename)
-                )[0]
-                cube_dir = os.path.join(res_dir, f"{base}_cubes")
+                cube_dir = cube_folder(self.parent_dlg.parser.filename)
                 if os.path.exists(cube_dir):
                     res_dir = cube_dir
 

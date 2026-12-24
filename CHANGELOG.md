@@ -1,5 +1,37 @@
 # Changelog
 
+## 2.5.2 — 2026-12-25
+
+An audit of the whole plugin found 16 points, listed in issue 92. All are fixed here.
+
+### Wrong results
+
+- Optimization of an excited state with `TDA` or `CIS`: the trajectory showed the energy of the ground state for every step. It now shows `E(CIS/TDA)`, as it already did for `TD`.
+- Two IRC jobs in one file (`Forward`, then `Reverse`): each was numbered from 1, so points of the two halves were merged and lost, and the transition state was there twice. They are now one path.
+- Natural orbitals stored with `Guess=(Save,Only,NaturalOrbitals)`: Gaussian writes their occupations where orbital energies belong, and they were shown as energies in Hartree, with occupations of 2 and 0. They are now shown as occupations, without an energy, and the density and potential use them. For an unrestricted job they were also listed twice.
+- An orbital energy below -999.99999 Eh, printed as asterisks (1s of iodine and heavier atoms in all-electron jobs), was taken as 0, which put a level at 0 eV in the density of states and in the diagram. It has no value now.
+- CASSCF after a Hartree-Fock job in the same file, or in a checkpoint: it was not recognised, and the density and the potential were drawn with occupations of 2 and 0. They are now refused as in other CASSCF jobs.
+- CASSCF jobs print 0 for the energy of every orbital, and these zeros were shown as energies, in a diagram and in a density of states. There is no energy, diagram or density of states now.
+- Rigid scan with `SCF=XQC`: the energy of the SCF that failed was shown instead of the converged one after it.
+- Running or stopped optimization whose last structure has no energy yet: it was shown with the energy of the structure before it. The structure of the energy is shown now.
+- A `.log` and a `.out` of the same name in one folder shared their orbital cubes, so orbitals of one could be drawn for the other. Each now has its own folder, `<job>.log_cubes` and `<job>.out_cubes`. The folder is still `<job>_cubes` when there is only one.
+
+### Fixed
+
+- `Pop=Regular`: the density of states and the diagram had only the orbitals of the table, though the log lists the energies of all.
+- Two optimizations in one file were treated as a scan, and one point of each was shown.
+- The Forces window said "optimized structure" for a search that had not converged.
+- Raman activities of 0 were listed for a checkpoint without a Raman calculation. The column shows "-".
+- The simulated NMR multiplets left out couplings to ¹⁹F and ³¹P. They are included, and the tooltip says which nuclei are.
+- Charges: colors and labels in the 3D view kept the previous method after another was chosen.
+- Trajectory: the number of the step under the mouse was one too low.
+- Files in UTF-16, as PowerShell writes them with `>`, were not recognised when opened from the main window.
+
+### Verification
+
+- For each point a job was run with Gaussian 16 C.02 or taken from the test suite, and what the plugin shows was compared with the numbers in the output: 6 steps of a TDA optimization, 13 points of an IRC in two halves, 5 points of a scan with `SCF=XQC`, HI with all electrons, CASSCF after HF, and natural orbitals of MP2 and UHF. The occupations add up to 16 and 9 electrons, and neighbouring points of the IRC differ by less than 0.06 Å in every coordinate.
+- These outputs are part of the tests now. The values of the other 100 or so sample outputs were compared before and after: only the CASSCF energies and the Raman column of checkpoints changed.
+
 ## 2.5.1 — 2026-12-25
 
 An audit of the ORCA Result Analyzer 6.5 was repeated on this plugin. Two of its twelve findings applied here.

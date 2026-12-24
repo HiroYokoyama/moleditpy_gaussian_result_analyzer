@@ -344,6 +344,7 @@ class GaussianParser(
         orbitals = fchk.molecular_orbitals(sections, atoms)
         if not orbitals or not shells:
             return False
+        self.data["multiconfigurational"] = "Multiconfigurational" in sections
         types = sections["Shell types"]
         self.data["mo_coeffs"] = orbitals
         self.data["cartesian_d"] = 2 in types

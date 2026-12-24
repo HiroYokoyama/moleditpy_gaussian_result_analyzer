@@ -555,7 +555,10 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         real_spec_layout = QHBoxLayout()
 
         self.chk_real_spectrum = QCheckBox("Simulate Coupling")
-        sim_tooltip = "Simulate multiplets using J-couplings"
+        sim_tooltip = (
+            "Simulate multiplets using J-couplings to nuclei of the same element, "
+            "¹⁹F and ³¹P. Other nuclei than ¹H are shown proton-decoupled."
+        )
         if not nmrsim:
             sim_tooltip += " (Requires nmrsim library)"
             self.chk_real_spectrum.setEnabled(False)

@@ -861,7 +861,9 @@ class FrequencyDialog(QDialog):
         index = self.current_freq_set_idx
         if index >= 0 and self.frequency_sets[index].get(f"has_{key}") is False:
             return "-"
-        value = mode.get(key, 0.0)
+        if key not in mode:
+            return "-"
+        value = mode[key]
         return "N/A" if value is None else f"{value:.2f}"
 
     def show_loaded_geometry_set(self):

@@ -123,6 +123,9 @@ class TestAgainstTheLog(unittest.TestCase):
                         "reduced_mass",
                         "force_constant",
                     ):
+                        if key == "raman" and name == "benzene_fk_opt_freq":
+                            self.assertNotIn(key, b)  # no Raman in this job
+                            continue
                         self.assertAlmostEqual(a[key], b[key], delta=1.1e-3)
                     for p, q in zip(a["vector"], b["vector"]):
                         for x, y in zip(p, q):

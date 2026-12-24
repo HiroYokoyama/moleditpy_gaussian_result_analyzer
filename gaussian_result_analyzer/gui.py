@@ -1666,6 +1666,14 @@ class GaussianResultAnalyzerDialog(QDialog):
                 self, "Density of States", "This output has no orbital energies."
             )
             return
+        if all(o.get("energy_eh") is None for o in orbitals):
+            QMessageBox.information(
+                self,
+                "Density of States",
+                "The orbitals in this output have no energies, such as those of a "
+                "CASSCF run or natural orbitals.",
+            )
+            return
         self._replace_dialog("dos_dlg", DosDialog(self, orbitals, self.parser.filename))
 
     def show_epr(self):

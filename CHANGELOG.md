@@ -18,7 +18,7 @@ An audit of the whole plugin found 16 points, listed in issue 92. All are fixed 
 
 ### Fixed
 
-- `Pop=Regular`: the density of states and the diagram had only the orbitals of the table, though the log lists the energies of all.
+- `Pop=Regular`: the density of states had only the orbitals of the table, though the log lists the energies of all.
 - Two optimizations in one file were treated as a scan, and one point of each was shown.
 - The Forces window said "optimized structure" for a search that had not converged.
 - Raman activities of 0 were listed for a checkpoint without a Raman calculation. The column shows "-".

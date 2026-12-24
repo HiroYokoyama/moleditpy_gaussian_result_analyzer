@@ -97,6 +97,16 @@ class TestTwoIrcJobs(unittest.TestCase):
         for a, b in zip(points, points[1:]):
             self.assertLess(np.abs(a - b).max(), 0.06)
 
+    def test_two_transition_states_in_one_file(self):
+        text = _text("irc_pair.out")
+        other = text.replace("-92.", "-95.")
+        steps = _parse_text(text + other)["scan_steps"]
+        self.assertEqual([s["scan_step_id"] for s in steps], list(range(1, 27)))
+        for half in (steps[:13], steps[13:]):
+            coordinates = [s["scan_coord"] for s in half]
+            self.assertEqual(coordinates, sorted(coordinates))
+            self.assertEqual(coordinates.count(0.0), 1)
+
     def test_a_single_direction_keeps_its_points(self):
         text = _text("irc_pair.out")
         cut = text.index("Normal termination") + 60
@@ -142,6 +152,41 @@ class TestOrbitalEnergies(unittest.TestCase):
         self.assertEqual({o["energy"] for o in data["orbital_energies"]}, {None})
         self.assertEqual({o["energy"] for o in data["mo_coeffs"].values()}, {None})
         self.assertEqual(CLI._frontier(data["orbital_energies"]), (None, None))
+
+    def test_casscf_orbitals_printed_again_by_a_later_job(self):
+        # A job with Guess=(Read,Only) prints the same zeros, checked with Gaussian.
+        text = _text("hf_casscf.out")
+        start = text.index("CASSCF(4,3)")
+        later = text[start:].replace(
+            "CASSCF(4,3)/6-31G(d) Guess=Read ", "Guess=(Read,Only) "
+        )
+        self.assertNotEqual(later, text[start:])
+        self.assertIs(_parse_text(text[:start] + later)["multiconfigurational"], True)
+
+    def test_a_casscf_checkpoint_beside_a_log_without_orbitals(self):
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(os.path.join(JOBS, "ch2_casscf_opt.fchk"), folder)
+            with open(os.path.join(JOBS, "ch2_casscf_opt.out"), encoding="utf-8") as fh:
+                text = fh.read()
+            text = text.replace("CASSCF", "HF")  # only the checkpoint names it now
+            path = os.path.join(folder, "ch2_casscf_opt.out")
+            with open(path, "w", encoding="utf-8") as fh:
+                fh.write(text)
+            self.assertIs(CLI.parse_file(path)["multiconfigurational"], True)
+
+    def test_no_density_of_states_without_energies(self):
+        gui = gui_harness.load_isolated("gui")
+        for name, opened in (("hf_casscf.out", False), ("pop_regular.out", True)):
+            window = MagicMock()
+            window.parser.data = _data(name)
+            with (
+                patch.object(gui, "QMessageBox") as box,
+                patch.object(gui, "DosDialog"),
+            ):
+                gui.GaussianResultAnalyzerDialog.show_dos(window)
+            with self.subTest(output=name):
+                self.assertEqual(window._replace_dialog.called, opened)
+                self.assertEqual(box.information.called, not opened)
 
     def test_the_hartree_fock_job_before_it_is_not(self):
         text = _text("hf_casscf.out")
@@ -221,6 +266,17 @@ class TestLastGeometry(unittest.TestCase):
         last = [[float(v) for v in row.split()[3:]] for row in tables[-1].splitlines()]
         self.assertNotEqual(shown, last)
         self.assertEqual(data["coords"], shown)
+
+    def test_the_layers_of_an_oniom_job_do_not_count(self):
+        with open(os.path.join(JOBS, "ethanol_oniom_opt.out"), encoding="utf-8") as fh:
+            text = fh.read()
+        total = [m.end() for m in re.finditer(r"ONIOM: extrapolated energy.*", text)]
+        # just after the first layer's SCF of the fourth structure
+        cut = text.index("\n", text.index("SCF Done", total[2]))
+        between = _parse_text(text[: total[2] + 1])
+        running = _parse_text(text[: cut + 1])
+        self.assertEqual(running["scf_energy"], between["scf_energy"])
+        self.assertEqual(running["coords"], between["coords"])
 
     def test_a_finished_job_shows_its_last_structure(self):
         text = _text("two_opt.out")
@@ -317,6 +373,17 @@ class TestFiles(unittest.TestCase):
 
 
 class TestWindows(unittest.TestCase):
+    def test_a_search_that_did_not_converge_is_not_called_optimized(self):
+        module = gui_harness.load_isolated("force_analysis")
+        for converged in (True, False):
+            window = MagicMock()
+            window.traj_steps = []
+            window.parser.data = {"converged": converged}
+            window.btn_visualize.isChecked.return_value = False
+            module.ForceViewerDialog.on_trajectory_change(window, 0)
+            text = window.traj_info.setText.call_args.args[0]
+            self.assertEqual("optimized" in text, converged)
+
     def test_charges_drawn_follow_the_method(self):
         module = gui_harness.load_isolated("charge_analysis")
         host = MagicMock()

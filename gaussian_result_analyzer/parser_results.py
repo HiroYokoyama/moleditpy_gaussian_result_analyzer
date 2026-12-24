@@ -89,7 +89,8 @@ class _ResultsParsingMixin:
         if printed is not None:
             start, end = next(r for r in self._job_ranges() if r[0] <= printed < r[1])
             job = self.lines[start:end]
-        self.data["multiconfigurational"] = multiconfigurational(_route_text(job))
+        if multiconfigurational(_route_text(job)):
+            self.data["multiconfigurational"] = True
         atoms = self.data.get("atoms") or []
         ghosts = self.data.get("atom_ghost") or [False] * len(atoms)
         charges = []

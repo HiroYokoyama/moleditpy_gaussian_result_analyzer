@@ -183,6 +183,8 @@ class _ElectronicParsingMixin:
         entries = self._natural_occupations(entries)
         # CASSCF prints a zero for every orbital.
         if len(entries) > 1 and all(e[2] == 0.0 for e in entries):
+            # Also when a later job only prints them again (Guess=Only).
+            self.data["multiconfigurational"] = True
             entries = [(spin, index, None, occ) for spin, index, _e, occ in entries]
             for mo in self.data["mo_coeffs"].values():
                 mo["energy"] = None

@@ -347,17 +347,21 @@ class _StructureParsingMixin:
         a finished one repeats the last structure it did.
         """
         energy_line = before = None
-        if header is None or any(
-            _SCF_DONE.match(line) or _ONIOM_ENERGY.match(line)
-            for line in self.lines[header:]
-        ):
+        if header is None:
+            return header
+        start = next(s for s, end in self._job_ranges() if s <= header < end)
+        # An SCF of an ONIOM job is that of one layer.
+        energy = (
+            _ONIOM_ENERGY if self._is_oniom(self.lines[start:header]) else _SCF_DONE
+        )
+        if any(energy.match(line) for line in self.lines[header:]):
             return header
         for i in range(header, -1, -1):
             line = self.lines[i]
             if energy_line is None:
                 if _ends_job(line):
                     return header
-                if _SCF_DONE.match(line) or _ONIOM_ENERGY.match(line):
+                if energy.match(line):
                     energy_line = i
                 continue
             match = _GEOMETRY_HEADER.match(line)
@@ -372,15 +376,10 @@ class _StructureParsingMixin:
         old_atoms, old_coords, _lattice = self._read_geometry(before)
         if atoms != old_atoms:
             return header
+        if np is not None:
+            old_coords = self._best_fit(old_coords, coords)
         moved = max(
-            (
-                abs(
-                    math.dist(coords[a], coords[b])
-                    - math.dist(old_coords[a], old_coords[b])
-                )
-                for a in range(len(atoms))
-                for b in range(a)
-            ),
+            (abs(a - b) for p, q in zip(coords, old_coords) for a, b in zip(p, q)),
             default=0.0,
         )
         return header if moved < 1e-4 else before
@@ -736,10 +735,11 @@ class _StructureParsingMixin:
         ]
         if irc:
             # The reaction path is the result; the TS search before it is not.
+            previous = 0
             for start, end in irc:
                 first = len(self.data["scan_steps"])
                 self._read_irc(start, end)
-                self._join_irc(first)
+                previous = self._join_irc(previous, first)
             return
         for start, end in ranges:
             job = self.lines[start:end]
@@ -952,16 +952,17 @@ class _StructureParsingMixin:
                 }
             )
 
-    def _join_irc(self, first):
+    def _join_irc(self, previous, first):
         """Number the points from *first* on after those of the IRC jobs before.
 
         A forward and a reverse job from one transition state are one path, which
-        is sorted again and keeps that state once.
+        is sorted again and keeps that state once. *previous* is where the path of
+        the job before starts; returns where the last path starts.
         """
         steps = self.data["scan_steps"]
-        old, new = steps[:first], steps[first:]
+        old, new = steps[previous:first], steps[first:]
         if not old or not new:
-            return
+            return previous
         low, high = (new, old) if new[0]["scan_coord"] < 0 else (old, new)
         if (
             low[-1]["scan_coord"] == 0.0 == high[0]["scan_coord"]
@@ -969,9 +970,11 @@ class _StructureParsingMixin:
             and low[-1]["atoms"] == high[0]["atoms"]
             and abs(low[-1]["energy"] - high[0]["energy"]) < 1e-5
         ):
-            steps[:] = low + high[1:]
+            steps[previous:] = low + high[1:]
+            first = previous
         for n, step in enumerate(steps):
             step["scan_step_id"] = n + 1
+        return first
 
     def _irc_ts(self, start, point_line, geometry, oniom):
         """(0.0, energy, atoms, coords, []) of the transition state, or None."""

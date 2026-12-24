@@ -31,6 +31,7 @@ _FROM_FCHK = (
     "cartesian_f",
     "basis_set_shells",
     "nuclear_charges",
+    "multiconfigurational",
     "orbital_energies",
     "mos",
     "fchk_path",

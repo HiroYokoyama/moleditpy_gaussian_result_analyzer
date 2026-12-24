@@ -143,8 +143,8 @@ def _optimisation_converged(data):
 def _frontier(orbitals):
     """HOMO and LUMO energies in Eh, alpha or restricted, or None.
 
-    Chosen by orbital number, not energy: a core energy below -999.99999 Eh
-    overflows its printed field and is stored as 0.
+    Chosen by orbital number, not energy; a core energy below -999.99999 Eh
+    overflows its printed field and is None.
     """
     homo = lumo = None
     for orb in orbitals or []:
@@ -154,7 +154,7 @@ def _frontier(orbitals):
         if energy is None:
             continue
         index = orb.get("index", 0)
-        if orb.get("occupation", orb.get("occ", 0)) > 0:
+        if orb.get("occupation", orb.get("occ", 0)) > 0.1:
             if homo is None or index > homo[0]:
                 homo = (index, energy)
         elif lumo is None or index < lumo[0]:

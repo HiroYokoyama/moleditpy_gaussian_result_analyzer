@@ -1,7 +1,7 @@
 """Plugin entry points and metadata for the Gaussian Result Analyzer plugin."""
 
 PLUGIN_NAME = "Gaussian Result Analyzer"
-PLUGIN_VERSION = "2.5.1"
+PLUGIN_VERSION = "2.5.2"
 PLUGIN_AUTHOR = "HiroYokoyama"
 PLUGIN_DESCRIPTION = "Comprehensive analyzer for Gaussian output files (.log, .out) and formatted checkpoints (.fchk). Includes Vibrational, MO, TDDFT, and NMR analysis."
 PLUGIN_TAGS = ["Analysis", "DFT", "File"]
@@ -11,6 +11,7 @@ PLUGIN_DEPENDENCIES = ["rdkit", "PySide6-Essentials", "matplotlib", "Pillow"]
 PLUGIN_OPTIONAL_DEPENDENCIES = ["nmrsim"]
 
 from PySide6.QtWidgets import QApplication, QMessageBox
+import codecs
 import logging
 import re
 
@@ -136,8 +137,11 @@ def _on_document_reset(context):
 
 def is_gaussian_output(path):
     """Whether the start of *path* identifies it as Gaussian output."""
-    with open(path, "r", encoding="utf-8", errors="ignore") as f:
-        header = f.read(4096)
+    with open(path, "rb") as f:
+        raw = f.read(8192)
+    # PowerShell 5 writes UTF-16 when output is redirected with ">".
+    utf16 = raw.startswith((codecs.BOM_UTF16_LE, codecs.BOM_UTF16_BE))
+    header = raw.decode("utf-16" if utf16 else "utf-8", errors="ignore")
     return (
         "Entering Gaussian System" in header
         or "Gaussian, Inc." in header

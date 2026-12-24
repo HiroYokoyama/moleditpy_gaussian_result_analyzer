@@ -178,11 +178,19 @@ class TestComputeScanPoints(_TrajCase):
 
     def test_the_last_cycle_is_used_without_a_final_evaluation(self):
         steps = [
-            _step(-100.0, 1.0, "opt_cycle", scan_id=1),
-            _step(-100.4, 1.1, "opt_cycle", scan_id=1),
+            _step(-100.0, 1.0, "scan_step", scan_id=1),
+            _step(-100.4, 1.1, "scan_step", scan_id=1),
         ]
         points = self.dlg.compute_scan_points(steps)
         self.assertAlmostEqual(points[0]["energy"], -100.4)
+
+    def test_two_optimizations_in_one_file_are_not_a_scan(self):
+        steps = [
+            _step(-100.0, 1.0, "opt_cycle", scan_id=1),
+            _step(-100.4, 1.1, "opt_cycle", scan_id=1),
+            _step(-100.5, 1.2, "opt_cycle", scan_id=2),
+        ]
+        self.assertEqual(self.dlg.compute_scan_points(steps), steps)
 
     def test_an_untyped_group_falls_back_to_its_last_step(self):
         steps = [

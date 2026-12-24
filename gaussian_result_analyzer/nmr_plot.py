@@ -668,11 +668,9 @@ class _NMRPlotMixin:
                             other_item = next(
                                 (d for d in self.data if d["atom_idx"] == other), None
                             )
-                            if (
-                                other_item
-                                and other_item.get("atom_sym", "").strip().upper()
-                                == peak_nuc
-                            ):
+                            if other_item and other_item.get(
+                                "atom_sym", ""
+                            ).strip().upper() in (peak_nuc, "F", "P"):
                                 J = abs(c["coupling"])
                                 if J > 0.01:
                                     pid = next(

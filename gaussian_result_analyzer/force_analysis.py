@@ -701,7 +701,12 @@ class ForceViewerDialog(QDialog):
         if val == num_steps:
             # Final/current structure
             self.traj_label.setText("Current (Final)")
-            self.traj_info.setText("Showing final optimized structure")
+            converged = bool(self.parser and self.parser.data.get("converged"))
+            self.traj_info.setText(
+                "Showing final optimized structure"
+                if converged
+                else "Showing final structure"
+            )
 
             # Show convergence from the LAST trajectory step if it represents the same state
             # (which it usually does in a completed optimization)

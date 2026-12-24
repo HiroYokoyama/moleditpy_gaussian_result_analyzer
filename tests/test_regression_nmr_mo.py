@@ -38,7 +38,12 @@ def _real_utils():
 def _add_mo_helpers(stub):
     """Give a utils stub the real orbital-number and Bohr helpers mo_analysis imports."""
     real = _real_utils()
-    for name in ("BOHR_TO_ANGSTROM", "mo_number", "cube_holds_other_orbital"):
+    for name in (
+        "BOHR_TO_ANGSTROM",
+        "cube_folder",
+        "cube_holds_other_orbital",
+        "mo_number",
+    ):
         setattr(stub, name, getattr(real, name))
 
 
@@ -336,7 +341,9 @@ def _install_nmr_stubs():
     _utils_mod = types.ModuleType("gaussian_result_analyzer.utils")
     _utils_mod.get_default_export_path = MagicMock(return_value="")
     _utils_mod.clear_atom_color_overrides = MagicMock()
-    _utils_mod.cube_is_current = lambda path, source: bool(path) and os.path.exists(path)
+    _utils_mod.cube_is_current = lambda path, source: (
+        bool(path) and os.path.exists(path)
+    )
     _utils_mod.orbital_source = lambda parser: None
     _utils_mod.job_suffix = lambda parser: ""
 

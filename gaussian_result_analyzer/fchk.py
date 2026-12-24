@@ -425,14 +425,14 @@ def normal_modes(sections, n_atoms):
             "reduced_mass": e2[n_modes + k],
             "force_constant": e2[2 * n_modes + k],
             "ir": e2[3 * n_modes + k],
-            "raman": e2[4 * n_modes + k],
             "vector": _triples(modes[3 * n_atoms * k : 3 * n_atoms * (k + 1)]),
         }
         for k in range(n_modes)
     ]
-    # Rows 6 and 7 are zeros unless Raman was computed, which stores these.
+    # Rows 5 to 7 are zeros unless Raman was computed, which stores these.
     if "Polarizability Derivatives" in sections and len(e2) >= 7 * n_modes:
         for k, entry in enumerate(entries):
+            entry["raman"] = e2[4 * n_modes + k]
             entry["depolar_p"] = e2[5 * n_modes + k]
             entry["depolar_u"] = e2[6 * n_modes + k]
     return entries

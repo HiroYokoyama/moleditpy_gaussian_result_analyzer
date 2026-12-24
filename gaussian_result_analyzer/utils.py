@@ -46,6 +46,21 @@ def cube_is_current(path, source):
         return True  # no output on disk to compare with
 
 
+def cube_folder(path):
+    """Folder for the cubes of the output *path*: "job_cubes" beside "job.log".
+
+    While the folder also has a "job.out", each gets its own, such as
+    "job.log_cubes"; one could otherwise be drawn with the other's orbitals.
+    """
+    directory, name = os.path.split(path)
+    base, own = os.path.splitext(name)
+    twin = own.lower() in (".log", ".out") and any(
+        ext != own.lower() and os.path.exists(os.path.join(directory, base + ext))
+        for ext in (".log", ".out")
+    )
+    return os.path.join(directory, f"{name if twin else base}_cubes")
+
+
 def orbital_source(parser):
     """Path of the file the orbitals came from: the checkpoint, or else the output."""
     data = getattr(parser, "data", None) or {}

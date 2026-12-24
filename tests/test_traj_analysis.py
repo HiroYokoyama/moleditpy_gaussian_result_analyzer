@@ -237,9 +237,9 @@ class TestComputeScanPoints(unittest.TestCase):
 
     def test_groups_by_scan_step_id_picks_last(self):
         steps = [
-            {"scan_step_id": 1, "type": "opt_cycle", "energy": -100.0},
-            {"scan_step_id": 1, "type": "opt_cycle", "energy": -100.5},  # last → kept
-            {"scan_step_id": 2, "type": "opt_cycle", "energy": -101.0},
+            {"scan_step_id": 1, "type": "scan_step", "energy": -100.0},
+            {"scan_step_id": 1, "type": "scan_step", "energy": -100.5},  # last → kept
+            {"scan_step_id": 2, "type": "scan_step", "energy": -101.0},
         ]
         result = TrajectoryResultDialog.compute_scan_points(None, steps)
         self.assertEqual(len(result), 2)
@@ -248,9 +248,9 @@ class TestComputeScanPoints(unittest.TestCase):
 
     def test_scan_ids_sorted_by_id(self):
         steps = [
-            {"scan_step_id": 3, "type": "opt_cycle", "energy": -103.0},
-            {"scan_step_id": 1, "type": "opt_cycle", "energy": -101.0},
-            {"scan_step_id": 2, "type": "opt_cycle", "energy": -102.0},
+            {"scan_step_id": 3, "type": "scan_step", "energy": -103.0},
+            {"scan_step_id": 1, "type": "scan_step", "energy": -101.0},
+            {"scan_step_id": 2, "type": "scan_step", "energy": -102.0},
         ]
         result = TrajectoryResultDialog.compute_scan_points(None, steps)
         ids = [s["scan_step_id"] for s in result]

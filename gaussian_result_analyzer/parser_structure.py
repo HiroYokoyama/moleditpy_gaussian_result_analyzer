@@ -146,7 +146,7 @@ _SCF_DONE = re.compile(
 )
 #: The total energy of the method itself, printed after the SCF one it starts from.
 _METHOD_ENERGY = re.compile(
-    r"(?:EUMP[23]\s*=|\bUMP4\(\w+\)\s*=|E2\(\w+\)\s*=.*\bE\(\w+\)\s*=|\bE\(TD-HF/TD-DFT\)\s*="
+    r"(?:EUMP[23]\s*=|\bUMP4\(\w+\)\s*=|E2\(\w+\)\s*=.*\bE\(\w+\)\s*=|\bE\((?:TD-HF/TD-DFT|CIS/TDA)\)\s*="
     r"|Wavefunction amplitudes converged\. E\(Corr\)=|^\s*(?:CCSD|QCISD|BD)\(T\)=\s)"
     r"\s*(-?\d*\.\d+(?:[DE][-+]\d+)?)"
 )
@@ -318,6 +318,7 @@ class _StructureParsingMixin:
         # MO coefficients, normal modes and the dipole are all in the standard
         # orientation; it is only absent under NoSymm, where input is used.
         header = last_standard if last_standard is not None else last_any
+        header = self._geometry_of_the_energy(header)
         self._final_geometry_line = header
         if header is not None:
             atoms, coords, lattice = self._read_geometry(header)
@@ -338,6 +339,50 @@ class _StructureParsingMixin:
                 break
             if _JOB_STEP in line or _VERSION.match(line):
                 break  # a later job step began and has not ended
+
+    def _geometry_of_the_energy(self, header):
+        """*header*, or the geometry above it when it has no energy yet.
+
+        A running or failed optimization ends on a structure it did not compute;
+        a finished one repeats the last structure it did.
+        """
+        energy_line = before = None
+        if header is None:
+            return header
+        start = next(s for s, end in self._job_ranges() if s <= header < end)
+        # An SCF of an ONIOM job is that of one layer.
+        energy = (
+            _ONIOM_ENERGY if self._is_oniom(self.lines[start:header]) else _SCF_DONE
+        )
+        if any(energy.match(line) for line in self.lines[header:]):
+            return header
+        for i in range(header, -1, -1):
+            line = self.lines[i]
+            if energy_line is None:
+                if _ends_job(line):
+                    return header
+                if energy.match(line):
+                    energy_line = i
+                continue
+            match = _GEOMETRY_HEADER.match(line)
+            if match and match.group(1) == _GEOMETRY_HEADER.match(
+                self.lines[header]
+            ).group(1):
+                before = i
+                break
+        if before is None:
+            return header
+        atoms, coords, _lattice = self._read_geometry(header)
+        old_atoms, old_coords, _lattice = self._read_geometry(before)
+        if atoms != old_atoms:
+            return header
+        if np is not None:
+            old_coords = self._best_fit(old_coords, coords)
+        moved = max(
+            (abs(a - b) for p, q in zip(coords, old_coords) for a, b in zip(p, q)),
+            default=0.0,
+        )
+        return header if moved < 1e-4 else before
 
     def _drop_oniom_layer_results(self):
         """Leave out what an ONIOM job prints for one layer, not for the molecule."""
@@ -690,8 +735,11 @@ class _StructureParsingMixin:
         ]
         if irc:
             # The reaction path is the result; the TS search before it is not.
+            previous = 0
             for start, end in irc:
+                first = len(self.data["scan_steps"])
                 self._read_irc(start, end)
+                previous = self._join_irc(previous, first)
             return
         for start, end in ranges:
             job = self.lines[start:end]
@@ -721,6 +769,7 @@ class _StructureParsingMixin:
         self.data["is_scan"] = True
         grads_at = {g["line"]: g["grads"] for g in self.data["all_gradients"]}
         geometry, points = None, []
+        correlated = False
         offset = self._scan_offset(start)
         oniom = self._is_oniom(self.lines[start:end])
         for i in range(start, end):
@@ -728,6 +777,7 @@ class _StructureParsingMixin:
             method = None if oniom else _METHOD_ENERGY.search(line)
             if method and points:
                 points[-1]["energy"] = _float_d(method.group(1))
+                correlated = True
                 continue
             header = _GEOMETRY_HEADER.match(line)
             if header:
@@ -739,7 +789,11 @@ class _StructureParsingMixin:
                     points[-1]["gradients"] = grads_at[i]
                 continue
             scf = _ONIOM_ENERGY.match(line) if oniom else _SCF_DONE.match(line)
-            if scf and geometry is not None:
+            if scf and geometry is None and points and not correlated:
+                # SCF=XQC prints the SCF that failed, then the converged one.
+                points[-1]["energy"] = _float_d(scf.group(1))
+            elif scf and geometry is not None:
+                correlated = False
                 atoms, coords = geometry
                 points.append(
                     {
@@ -897,6 +951,30 @@ class _StructureParsingMixin:
                     "scan_coord": coord,
                 }
             )
+
+    def _join_irc(self, previous, first):
+        """Number the points from *first* on after those of the IRC jobs before.
+
+        A forward and a reverse job from one transition state are one path, which
+        is sorted again and keeps that state once. *previous* is where the path of
+        the job before starts; returns where the last path starts.
+        """
+        steps = self.data["scan_steps"]
+        old, new = steps[previous:first], steps[first:]
+        if not old or not new:
+            return previous
+        low, high = (new, old) if new[0]["scan_coord"] < 0 else (old, new)
+        if (
+            low[-1]["scan_coord"] == 0.0 == high[0]["scan_coord"]
+            and low[0]["scan_coord"] < 0 < high[-1]["scan_coord"]
+            and low[-1]["atoms"] == high[0]["atoms"]
+            and abs(low[-1]["energy"] - high[0]["energy"]) < 1e-5
+        ):
+            steps[previous:] = low + high[1:]
+            first = previous
+        for n, step in enumerate(steps):
+            step["scan_step_id"] = n + 1
+        return first
 
     def _irc_ts(self, start, point_line, geometry, oniom):
         """(0.0, energy, atoms, coords, []) of the transition state, or None."""

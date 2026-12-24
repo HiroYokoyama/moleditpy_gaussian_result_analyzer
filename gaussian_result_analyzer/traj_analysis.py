@@ -384,10 +384,12 @@ class TrajectoryResultDialog(QDialog):
         groups = {}
         has_scan_ids = False
 
-        # A plain optimization beside a scan in the file is not a scan point.
+        # A plain optimization in the file is not a scan point, nor are two of them.
         points = {s.get("scan_step_id") for s in steps if s.get("type") == "scan_step"}
         if points:
             steps = [s for s in steps if s.get("scan_step_id") in points]
+        elif steps and all(s.get("type") == "opt_cycle" for s in steps):
+            return steps
 
         for s in steps:
             sid = s.get("scan_step_id", None)
@@ -897,9 +899,9 @@ class TrajectoryResultDialog(QDialog):
                     coord_txt += "\n"
 
                 if self.show_relative:
-                    text = f"Step {idx}\n{coord_txt}{val:.8f} {self.current_unit}\n(Abs: {abs_h:.10f} Eh)"
+                    text = f"Step {idx + 1}\n{coord_txt}{val:.8f} {self.current_unit}\n(Abs: {abs_h:.10f} Eh)"
                 else:
-                    text = f"Step {idx}\n{coord_txt}{val:.8f} {self.current_unit}"
+                    text = f"Step {idx + 1}\n{coord_txt}{val:.8f} {self.current_unit}"
                 self.annot.set_text(text)
                 self.annot.set_visible(True)
                 self.canvas.draw_idle()

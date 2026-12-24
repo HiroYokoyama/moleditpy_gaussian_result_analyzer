@@ -21,6 +21,7 @@ from PySide6.QtCore import Qt, QRect
 from PySide6.QtGui import QPainter, QPen, QColor, QFont, QAction
 
 from .utils import (
+    cube_folder,
     cube_holds_other_orbital,
     cube_is_current,
     job_suffix,
@@ -400,12 +401,11 @@ class EnergyDiagramDialog(QDialog):
                 if hasattr(main_dlg.parser, "filename") and main_dlg.parser.filename:
                     source = orbital_source(main_dlg.parser)
                     job = job_suffix(main_dlg.parser)
-                    res_dir = os.path.dirname(main_dlg.parser.filename)
                     base = os.path.splitext(os.path.basename(main_dlg.parser.filename))[
                         0
                     ]
-                    own_cube_dir_name = f"{base}_cubes"
-                    cube_dir = os.path.join(res_dir, own_cube_dir_name)
+                    cube_dir = cube_folder(main_dlg.parser.filename)
+                    own_cube_dir_name = os.path.basename(cube_dir)
                     if os.path.exists(cube_dir) and cube_dir not in search_dirs:
                         search_dirs.append(cube_dir)
 

@@ -168,10 +168,10 @@ class TestOrbitalList(_MOCase):
         dlg = self._make(mos)
         self.assertAlmostEqual(float(dlg.tree.topLevelItem(0).text(4)), -0.5, places=4)
 
-    def test_a_missing_energy_falls_back_to_zero(self):
+    def test_a_missing_energy_shows_a_dash(self):
         mos = {"0": {"occ": 2.0, "spin": "restricted"}}
         dlg = self._make(mos)
-        self.assertEqual(dlg.tree.topLevelItem(0).text(4), "0.00000")
+        self.assertEqual(dlg.tree.topLevelItem(0).text(4), "-")
 
     def test_the_occupation_alias_is_understood(self):
         mos = {"0": {"energy": -1.0, "occupation": 2.0, "spin": "restricted"}}

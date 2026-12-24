@@ -6,7 +6,8 @@ and once from those printed in the log. The jobs in sample_outputs/cubegen
 (xz-compressed) were run with Gaussian 16; the cubes were made by its cubegen from the
 same checkpoint, with FDensity and FSpin because Density and Spin leave out the core
 orbitals. The log prints five decimals per coefficient and the cube files six
-significant digits, which sets the tolerances.
+significant digits, which sets the tolerances. Natural transition orbitals are compared
+in the same way, one by one, with cubegen's MO, AMO and BMO.
 """
 
 import lzma
@@ -42,6 +43,26 @@ SYSTEMS = {
 LIMITS = {"fchk": (2e-5, 2e-8, 3e-6, 1e-6), "out": (6e-5, 6e-8, 1e-5, 1e-4)}
 
 
+#: Cube of a transition orbital: (job in result_tables, key of the orbital)
+TRANSITION = {
+    "nto_rhf.hole": ("nto_rhf", "7_restricted"),
+    "nto_rhf.electron": ("nto_rhf", "8_restricted"),
+    "nto_state3.hole": ("nto_state3", "7_restricted"),
+    "nto_state3.electron": ("nto_state3", "8_restricted"),
+    "nto_uhf.a5": ("nto_uhf", "4_alpha"),
+    "nto_uhf.a6": ("nto_uhf", "5_alpha"),
+    "nto_uhf.b4": ("nto_uhf", "3_beta"),
+    "nto_uhf.b5": ("nto_uhf", "4_beta"),
+}
+
+
+#: The grid asked of cubegen for them; its header rounds it to 5e-6 Bohr.
+GRID = (
+    np.array([-4.0, -4.2, -4.4])
+    + np.indices((12, 12, 12)).reshape(3, -1).T * np.array([0.7, 0.71, 0.83])
+) / BOHR
+
+
 def _read(name):
     with lzma.open(os.path.join(FOLDER, name + ".xz"), "rt", encoding="utf-8") as fh:
         return fh.read()
@@ -54,7 +75,9 @@ def _cube(text):
     axes = [line.split() for line in lines[3:6]]
     shape = [int(a[0]) for a in axes]
     steps = np.array([[float(x) for x in a[1:4]] for a in axes])
-    values = np.array(" ".join(lines[6 + int(count) :]).split(), dtype=float)
+    # A cube of an orbital has a negative count and a line with its number.
+    first = 6 + abs(int(count)) + (int(count) < 0)
+    values = np.array(" ".join(lines[first:]).split(), dtype=float)
     points = np.array(origin[:3], dtype=float) + (
         np.indices(shape).reshape(3, -1).T @ steps
     )
@@ -214,6 +237,23 @@ class TestAgainstCubegen(unittest.TestCase):
                     # Close to a nucleus the six digits of its position count.
                     allowed = LIMITS[source][3] + 1e-5 * np.abs(expected)
                     self.assertLess((difference - allowed).max(), 0.0)
+
+    def test_transition_orbitals_at_every_grid_point(self):
+        """The sign of an orbital is arbitrary, but both read the same checkpoint."""
+        for cube, (job, key) in TRANSITION.items():
+            path = os.path.join(HERE, "sample_outputs", "result_tables", job + ".fchk")
+            parser = gui_harness.load_isolated("loading").GaussianParser()
+            with open(path, encoding="utf-8") as fh:
+                parser.load_fchk(fh.read(), path)
+            engine, _matrix, _weights = self._orbitals(parser)
+            with self.subTest(cube):
+                mo = parser.data["mo_coeffs"][key]
+                _points, expected, _volume = _cube(_read(cube + ".cube"))
+                column = self.mo.canonical_mo_coeffs(
+                    engine, [c["coeff"] for c in mo["coeffs"]]
+                )
+                found = engine.evaluate_mo_on_grid("", GRID, column)
+                self.assertLess(np.abs(found - expected).max(), 5.1e-7)
 
     def test_spin_density_without_a_beta_set_is_refused(self):
         """ROHF has one set; summing it would show the electron density."""

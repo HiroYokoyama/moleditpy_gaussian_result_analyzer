@@ -2,7 +2,8 @@
 
 import re
 
-from .fchk import _SYMBOLS
+from .fchk import _SYMBOLS, multiconfigurational
+from .parser_structure import _route_text
 
 _NUMBER = r"-?\d*\.\d+(?:[DdEe][-+]?\d+)?"
 _NUMBERS = re.compile(_NUMBER)
@@ -24,12 +25,11 @@ _ISOTROPIC_ALPHA = re.compile(
 )
 _ROTATION = re.compile(rf"\[Alpha\] \(\s*({_NUMBER}) A\)\s*=\s*({_NUMBER}) deg")
 _FERMI_ROW = re.compile(
-    rf"^\s*(\d+)\s+([A-Z][a-z]?)\((\d+)\)\s+({_NUMBER})\s+({_NUMBER})\s+({_NUMBER})"
-    rf"\s+({_NUMBER})\s*$"
+    r"^\s*(\d+)\s+([A-Z][a-z]?)\((\d+)\)" + rf"\s+({_NUMBER}|\*+)" * 4 + r"\s*$"
 )
 _DIPOLAR_ROW = re.compile(
     rf"^\s*(?:(\d+)\s+([A-Z][a-z]?)\((\d+)\)\s+)?(Baa|Bbb|Bcc)\s+"
-    rf"((?:{_NUMBER}\s*){{7}})$"
+    rf"((?:(?:{_NUMBER}|\*+)\s*){{7}})$"
 )
 _G_ROW = re.compile(rf"(XX|YX|ZX|XY|YY|ZY|XZ|YZ|ZZ)=\s*({_NUMBER})")
 _COUNTERPOISE = (
@@ -83,6 +83,9 @@ class _ResultsParsingMixin:
     def parse_nuclear_charges(self):
         """Charge of each nucleus as the electrons see it, lowered by an ECP."""
         self.data["nuclear_charges"] = []
+        self.data["multiconfigurational"] = multiconfigurational(
+            _route_text(self.lines)
+        )
         atoms = self.data.get("atoms") or []
         ghosts = self.data.get("atom_ghost") or [False] * len(atoms)
         charges = []
@@ -240,10 +243,9 @@ class _ResultsParsingMixin:
                 g.update({k: _value(v) for k, v in _G_ROW.findall(line)})
             if len(g) == 9:
                 shifts = []
-                if "g shifts relative" in self.lines[start + 4]:
-                    shifts = [
-                        _value(v) for v in _NUMBERS.findall(self.lines[start + 5])
-                    ]
+                after = self.lines[start + 4 : start + 6]
+                if len(after) == 2 and "g shifts relative" in after[0]:
+                    shifts = [_value(v) for v in _NUMBERS.findall(after[1])]
                 self.data["g_tensor"] = {
                     "tensor": [[g[a + b] for b in "XYZ"] for a in "XYZ"],
                     "shifts_ppm": shifts,
@@ -273,23 +275,23 @@ class _ResultsParsingMixin:
             None,
         )
         if start is not None:
-            rows = []
+            groups = []
             for line in self.lines[start + 5 :]:
                 if "-----" in line or "Leave Link" in line:
                     break
                 match = _DIPOLAR_ROW.match(line)
                 if match:
                     values = [_value(v) for v in match.group(5).split()]
-                    if match.group(1):
-                        atom = int(match.group(1))
-                    rows.append((match.group(1), match.group(4), values))
+                    if match.group(4) == "Baa" or not groups:
+                        groups.append([])
+                    groups[-1].append((match.group(1), match.group(4), values))
             # The atom is named on the middle one of its three rows.
-            for k in range(0, len(rows) - 2, 3):
-                atom = next((int(r[0]) for r in rows[k : k + 3] if r[0]), None)
+            for rows in groups:
+                atom = next((int(r[0]) for r in rows if r[0]), None)
                 if atom in nuclei:
                     nuclei[atom]["dipolar"] = [
                         {"label": label, "values": v[:4], "axis": v[4:]}
-                        for _atom, label, v in rows[k : k + 3]
+                        for _atom, label, v in rows
                     ]
         self.data["hyperfine"] = list(nuclei.values())
 
@@ -368,7 +370,7 @@ class _ResultsParsingMixin:
                 settings.append((match.group(1), match.group(2)))
                 continue
             if "Energy of the 0-0 transition" in line:
-                origin = _value(_NUMBERS.findall(line)[0])
+                origin = next(map(_value, _NUMBERS.findall(line)), None)
                 continue
             if "Spectrum progression:" in line:
                 progression = line.split(":", 1)[1].strip()

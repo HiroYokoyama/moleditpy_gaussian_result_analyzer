@@ -45,6 +45,7 @@
    "text": 181820417
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 24.0,
    "entries": 7,
@@ -134,6 +135,7 @@
    "text": 3551467225
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 6,
@@ -225,6 +227,7 @@
    "text": 3551467225
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 204.3048,
    "entries": 4,
@@ -326,6 +329,7 @@
    "text": 3005734489
   },
   "mult": 2,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -417,6 +421,7 @@
    "text": 3005734489
   },
   "mult": 2,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 31.0961,
    "entries": 4,
@@ -524,6 +529,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": true,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 4,
@@ -615,6 +621,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": true,
   "multipoles": {
    "abs_sum": 130.1562,
    "entries": 4,
@@ -710,6 +717,7 @@
    "text": 2338837949
   },
   "mult": 2,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 9.0,
    "entries": 4,
@@ -795,6 +803,7 @@
    "text": 2338837949
   },
   "mult": 2,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 75.9363,
    "entries": 4,
@@ -932,6 +941,7 @@
    "text": 928118200
   },
   "mult": 2,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 9.0,
    "entries": 4,
@@ -1017,6 +1027,7 @@
    "text": 928118200
   },
   "mult": 2,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 89.3046,
    "entries": 4,
@@ -1079,6 +1090,7 @@
    "text": 890822871
   },
   "mult": 1,
+  "multiconfigurational": false,
   "termination_status": "ERROR",
   "version": "Gaussian 16 ES64L-G16RevC.02"
  },
@@ -1130,6 +1142,7 @@
   },
   "is_scan": false,
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 12.0,
    "entries": 9,
@@ -1222,6 +1235,7 @@
    "text": 477821213
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -1304,6 +1318,7 @@
   },
   "is_scan": false,
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -1366,6 +1381,7 @@
    "text": 2796959379
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -1430,6 +1446,7 @@
   "energy_label": "ONIOM energy",
   "is_scan": false,
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -1486,6 +1503,7 @@
    "text": 1535000344
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nmr_shielding": {
    "abs_sum": 1063.3906,
    "entries": 9,
@@ -1562,6 +1580,7 @@
   },
   "is_scan": false,
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 20.0,
    "entries": 9,
@@ -1654,6 +1673,7 @@
    "text": 3074117993
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -1736,6 +1756,7 @@
   },
   "is_scan": true,
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 20.0,
    "entries": 9,
@@ -1799,6 +1820,7 @@
    "text": 2440452205
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -1863,6 +1885,7 @@
   "energy_label": "ONIOM energy",
   "is_scan": false,
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 20.0,
    "entries": 9,
@@ -1919,6 +1942,7 @@
    "text": 3898923444
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -1965,6 +1989,7 @@
   "energy_label": "ONIOM energy",
   "is_scan": false,
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -2009,6 +2034,7 @@
    "text": 2967731815
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 9,
@@ -2110,6 +2136,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 4,
@@ -2207,6 +2234,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 131.674,
    "entries": 4,
@@ -2320,6 +2348,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 4,
@@ -2417,6 +2446,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 131.0086,
    "entries": 4,
@@ -2472,6 +2502,7 @@
    "text": 2036801223
   },
   "mult": 1,
+  "multiconfigurational": false,
   "termination_status": "ERROR",
   "version": "Gaussian 16 ES64L-G16RevC.02"
  },
@@ -2530,6 +2561,7 @@
    "text": 1005166798
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 4,
@@ -2609,6 +2641,7 @@
    "text": 1005166798
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 129.8164,
    "entries": 4,
@@ -2692,6 +2725,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 4,
@@ -2771,6 +2805,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 132.6045,
    "entries": 4,
@@ -2866,6 +2901,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 4,
@@ -2945,6 +2981,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 130.4868,
    "entries": 4,
@@ -3046,6 +3083,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 5,
@@ -3119,6 +3157,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 132.6066,
    "entries": 4,
@@ -3232,6 +3271,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 16.0,
    "entries": 4,
@@ -3329,6 +3369,7 @@
    "text": 1425581427
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 135.5873,
    "entries": 4,
@@ -3442,6 +3483,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 18.0,
    "entries": 4,
@@ -3534,6 +3576,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 135.1194,
    "entries": 4,
@@ -3644,6 +3687,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 250.1712,
    "entries": 4,
@@ -3751,6 +3795,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 18.0,
    "entries": 4,
@@ -3843,6 +3888,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 124.6624,
    "entries": 4,
@@ -3950,6 +3996,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 18.0,
    "entries": 4,
@@ -4036,6 +4083,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 125.1404,
    "entries": 4,
@@ -4143,6 +4191,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 18.0,
    "entries": 4,
@@ -4229,6 +4278,7 @@
    "text": 2886789999
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 130.1624,
    "entries": 4,
@@ -4303,6 +4353,7 @@
    "text": 3492798198
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 18.0,
    "entries": 4,
@@ -4398,6 +4449,7 @@
    "text": 1074557974
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 14.0,
    "entries": 3,
@@ -4483,6 +4535,7 @@
    "text": 1074557974
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 134.242,
    "entries": 4,
@@ -4596,6 +4649,7 @@
    "text": 1074557974
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 14.0,
    "entries": 3,
@@ -4705,6 +4759,7 @@
    "text": 1074557974
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 137.3064,
    "entries": 4,
@@ -4824,6 +4879,7 @@
    "text": 1137424794
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 104.0,
    "entries": 53,
@@ -4915,6 +4971,7 @@
    "text": 1137424794
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 138.0,
    "entries": 53,
@@ -5016,6 +5073,7 @@
    "text": 1641647972
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 138.0,
    "entries": 53,
@@ -5101,6 +5159,7 @@
    "text": 1641647972
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 25713.1059,
    "entries": 4,
@@ -5208,6 +5267,7 @@
    "text": 493702938
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 8.0,
    "entries": 2,
@@ -5317,6 +5377,7 @@
    "text": 493702938
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 230.2926,
    "entries": 4,
@@ -5442,6 +5503,7 @@
    "text": 503645377
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 18.0,
    "entries": 6,
@@ -5557,6 +5619,7 @@
    "text": 503645377
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 188.9877,
    "entries": 4,
@@ -5682,6 +5745,7 @@
    "text": 503645377
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 18.0,
    "entries": 6,
@@ -5797,6 +5861,7 @@
    "text": 503645377
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 188.9877,
    "entries": 4,
@@ -5922,6 +5987,7 @@
    "text": 2491780068
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 9.0,
    "entries": 2,
@@ -6031,6 +6097,7 @@
    "text": 2491780068
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 86.7396,
    "entries": 4,
@@ -6131,6 +6198,7 @@
   },
   "is_scan": false,
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 26.0,
    "entries": 12,
@@ -6193,6 +6261,7 @@
    "text": 2039544110
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 34.0,
    "entries": 12,
@@ -6294,6 +6363,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -6403,6 +6473,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 46.7115,
    "entries": 4,
@@ -6510,6 +6581,7 @@
    "text": 2055574275
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -6625,6 +6697,7 @@
    "text": 2055574275
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 50.9918,
    "entries": 4,
@@ -6732,6 +6805,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -6805,6 +6879,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 46.1514,
    "entries": 4,
@@ -6900,6 +6975,7 @@
    "text": 4294530943
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -7015,6 +7091,7 @@
    "text": 4294530943
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 51.1285,
    "entries": 4,
@@ -7140,6 +7217,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -7249,6 +7327,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 46.4559,
    "entries": 4,
@@ -7344,6 +7423,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -7399,6 +7479,7 @@
    "text": 841995537
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -7482,6 +7563,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -7561,6 +7643,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 46.7247,
    "entries": 4,
@@ -7638,6 +7721,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -7693,6 +7777,7 @@
    "text": 236554147
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -7794,6 +7879,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -7891,6 +7977,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "multipoles": {
    "abs_sum": 46.4653,
    "entries": 4,
@@ -8004,6 +8091,7 @@
    "text": 3817409258
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 8.0,
    "entries": 3,
@@ -8119,6 +8207,7 @@
    "text": 3817409258
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -8208,6 +8297,7 @@
    "text": 1192267436
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,
@@ -8263,6 +8353,7 @@
    "text": 2837407757
   },
   "mult": 1,
+  "multiconfigurational": false,
   "nuclear_charges": {
    "abs_sum": 10.0,
    "entries": 3,

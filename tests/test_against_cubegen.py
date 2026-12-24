@@ -11,6 +11,7 @@ significant digits, which sets the tolerances.
 
 import lzma
 import os
+import re
 import sys
 import unittest
 from unittest.mock import MagicMock
@@ -112,6 +113,54 @@ class TestAgainstCubegen(unittest.TestCase):
         else:
             self.assertLess(difference.max(), LIMITS[source][2])
         self.assertLess(abs(found.sum() - expected.sum()) * volume, 5e-4)
+
+    def test_occupied_orbitals_are_normalised(self):
+        """Every shell type, contraction and position enters the overlap."""
+        for key, parser in self.parsers.items():
+            engine, matrix, _weights = self._orbitals(parser)
+            with self.subTest(job=key):
+                norms = self.density.orbital_norms(engine, matrix)
+                self.assertLess(np.abs(norms - 1.0).max(), 1e-4)
+
+    def test_orbitals_that_do_not_fit_basis_or_structure_are_found(self):
+        """PM6 uses an orthogonalised basis; Gaussian's scan checkpoint mixes points."""
+        folder = os.path.join(HERE, "sample_outputs", "job_outputs")
+        for name in ("water_pm6_optfreq.fchk", "water_mp2_rigidscan.fchk"):
+            parser = load_standalone_parser("norms").GaussianParser()
+            with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                parser.load_fchk(fh.read(), name)
+            engine, matrix, _weights = self._orbitals(parser)
+            with self.subTest(job=name):
+                norms = self.density.orbital_norms(engine, matrix)
+                self.assertGreater(np.abs(norms - 1.0).max(), 0.3)
+
+    def test_orbitals_missing_from_a_log_are_noticed(self):
+        """A few orbitals only, a cut table, and an alpha set without its beta one."""
+        h2co, nh2 = _read("h2co.out"), _read("nh2.out")
+        start = h2co.index("Molecular Orbital Coefficients:")
+        start = h2co.index("\n", start) + 1
+        block = re.search(r"\n +6 +7 +8 +9 +10\n", h2co[start:]).start() + start + 1
+        partial = {
+            "h2co, first block missing": h2co[:start] + h2co[block:],
+            "h2co, cut after the first block": h2co[:block],
+            "nh2, no beta set": nh2[
+                : nh2.index("Beta Molecular Orbital Coefficients:")
+            ],
+        }
+        for name, text in partial.items():
+            parser = load_standalone_parser("partial").GaussianParser()
+            parser.load_from_memory(text, "x.out")
+            data = parser.data
+            with self.subTest(case=name):
+                self.assertTrue(data["mo_coeffs"])
+                self.assertEqual(
+                    sum(o["occ"] for o in data["orbital_energies"]),
+                    16 if "h2co" in name else 9,
+                )
+                with self.assertRaises(self.density.IncompleteOrbitalsError):
+                    self.density.occupied_orbitals(
+                        data["mo_coeffs"], data["orbital_energies"]
+                    )
 
     def test_electron_density_at_every_grid_point(self):
         for name, (electrons, _unpaired) in SYSTEMS.items():

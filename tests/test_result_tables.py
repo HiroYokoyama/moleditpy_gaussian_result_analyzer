@@ -98,6 +98,40 @@ class TestEpr(unittest.TestCase):
         )
         self.assertEqual(g["shifts_ppm"], [-146.9, 1508.1, 5402.9])
 
+    def test_a_log_may_end_at_any_line(self):
+        for name, first in (
+            ("epr", "g tensor [g = g_e"),
+            ("epr", "Isotropic Fermi Contact Couplings"),
+            ("vibronic_absorption", "Energy of the 0-0 transition"),
+        ):
+            path = os.path.join(FOLDER, name + ".out")
+            with open(path, encoding="utf-8") as fh:
+                lines = fh.read().split("\n")
+            start = next(i for i, line in enumerate(lines) if first in line)
+            cuts = ["\n".join(lines[:i]) for i in range(start, start + 14)]
+            cuts.append(cuts[1][:-25])
+            for k, text in enumerate(cuts):
+                with self.subTest(section=first, cut=k):
+                    parser = load_standalone_parser("cut").GaussianParser()
+                    parser.load_from_memory(text, "x.out")
+
+    def test_an_unreadable_value_stays_with_its_atom(self):
+        with open(os.path.join(FOLDER, "epr.out"), encoding="utf-8") as fh:
+            text = fh.read()
+        whole = _data("epr")["hyperfine"]
+        head = text.index("Isotropic Fermi Contact Couplings")
+        fermi = f"{whole[0]['fermi'][1]:.5f}"
+        baa = f"{whole[0]['dipolar'][0]['values'][1]:.3f}"
+        tail = text[head:].replace(fermi, "*" * len(fermi), 1)
+        self.assertIn(baa, tail)
+        tail = tail.replace(baa, "*" * len(baa), 1)
+        parser = load_standalone_parser("stars").GaussianParser()
+        parser.load_from_memory(text[:head] + tail, "x.out")
+        found = parser.data["hyperfine"]
+        self.assertIsNone(found[0]["fermi"][1])
+        self.assertIsNone(found[0]["dipolar"][0]["values"][1])
+        self.assertEqual(found[1:], whole[1:])
+
     def test_hyperfine_couplings_belong_to_their_atom(self):
         nitrogen, first, second = _data("epr")["hyperfine"]
         self.assertEqual(

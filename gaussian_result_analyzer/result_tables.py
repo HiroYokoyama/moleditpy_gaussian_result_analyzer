@@ -105,31 +105,40 @@ def electric_tabs(data):
     return tabs
 
 
+def _fixed(value, form):
+    """*value* in *form*; asterisks for one that overflowed its field."""
+    return "***" if value is None else format(value, form)
+
+
 def epr_tabs(data):
     """g tensor, Fermi contact and spin-dipole couplings."""
     tabs = []
     g = data.get("g_tensor")
     if g:
         rows = [
-            [axis] + [f"{v:.7f}" for v in row] for axis, row in zip("XYZ", g["tensor"])
+            [axis] + [_fixed(v, ".7f") for v in row]
+            for axis, row in zip("XYZ", g["tensor"])
         ]
         if len(g["shifts_ppm"]) == 3:
             rows.append(["Shifts of xx, yy, zz from the free electron (ppm)"])
-            rows[-1] += [f"{v:.1f}" for v in g["shifts_ppm"]]
+            rows[-1] += [_fixed(v, ".1f") for v in g["shifts_ppm"]]
         tabs.append(("g Tensor", ["", "X", "Y", "Z"], rows))
     units = ["a.u.", "MHz", "Gauss", "10⁻⁴ cm⁻¹"]
     nuclei = data.get("hyperfine") or []
     rows = [
         [f"{n['atom_idx']} {n['atom_sym']}", f"{n['isotope']}{n['atom_sym']}"]
-        + [f"{v:.5f}" for v in n["fermi"]]
+        + [_fixed(v, ".5f") for v in n["fermi"]]
         for n in nuclei
     ]
     if rows:
         tabs.append(("Isotropic Fermi Contact", ["Atom", "Isotope"] + units, rows))
     rows = [
         [f"{n['atom_idx']} {n['atom_sym']}", part["label"]]
-        + [f"{v:.4f}" if k == 0 else f"{v:.3f}" for k, v in enumerate(part["values"])]
-        + ["  ".join(f"{v:.4f}" for v in part["axis"])]
+        + [
+            _fixed(v, ".4f") if k == 0 else _fixed(v, ".3f")
+            for k, v in enumerate(part["values"])
+        ]
+        + ["  ".join(_fixed(v, ".4f") for v in part["axis"])]
         for n in nuclei
         for part in n["dipolar"]
     ]

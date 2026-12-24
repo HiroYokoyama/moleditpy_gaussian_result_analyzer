@@ -69,6 +69,7 @@ class GaussianParser(
             "all_steps": [],
             "termination_status": "Running",
             "nuclear_charges": [],  # per atom, reduced by an ECP
+            "multiconfigurational": False,  # CASSCF, RASSCF or GVB
             "rotational_constants": [],  # GHz
             "multipoles": [],  # moments beyond the dipole
             "polarizabilities": [],
@@ -274,6 +275,7 @@ class GaussianParser(
         data["lattice"] = fchk.translation_vectors(sections) or []
         data["charge"] = sections.get("Charge", 0)
         data["nuclear_charges"] = sections.get("Nuclear charges") or []
+        data["multiconfigurational"] = "Multiconfigurational" in sections
         data["mult"] = sections.get("Multiplicity", 1)
         data["scf_energy"] = sections.get("SCF Energy", sections.get("Total Energy"))
         data["version"] = sections.get("Gaussian Version")

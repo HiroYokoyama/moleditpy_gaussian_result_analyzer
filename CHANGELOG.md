@@ -6,7 +6,8 @@ The new windows are in the `Analysis` menu. How the numbers were checked is desc
 
 ### Added
 
-- `Electron Density / ESP`: isosurfaces of the electron density and the spin density, and the electrostatic potential mapped on the electron density. They are computed from the basis set and the occupied orbitals of the log or the checkpoint, and refused when an occupied orbital is missing. After MP2, coupled cluster or TD-DFT they are those of the SCF orbitals.
+- `Electron Density / ESP`: isosurfaces of the electron density and the spin density, and the electrostatic potential mapped on the electron density. They are computed from the basis set and the occupied orbitals of the log or the checkpoint. After MP2, coupled cluster or TD-DFT they are those of the SCF orbitals.
+  - They are refused, with the reason, when an occupied orbital is missing (such as in the log of a running job) or when the orbitals are not normalised in the basis set at the structure shown, which is checked with analytic overlap integrals. The second check finds semi-empirical methods, and checkpoints of rigid scans that hold the orbitals and the structure of different points. CASSCF and GVB jobs are refused too, because their orbitals have fractional occupations.
   - Isovalue, colors, opacity and grid are kept separately for each of the three, and saved.
   - The potential has the color maps of the Mapped Cube Viewer plugin (`jet_r` by default: red where negative), an adjustable range and `Fit to Surface`. Its lowest and highest values on the surface are given in a.u. and kcal/mol.
   - Effective core potentials are taken into account in the nuclear charges. A log names them only with `GFInput` or `GFPrint`; without them the potential is refused when the charges do not add up.
@@ -25,15 +26,17 @@ Reference jobs were run for this release with Gaussian 16. All comparisons below
 
 What Gaussian prints is shown as printed. The tests compare it with numbers in the outputs: g tensor, hyperfine couplings, multipole moments, static and dynamic polarizability and hyperpolarizability, optical rotation, VCD, vibronic bands and curves, PCM, SMD and counterpoise.
 
+The norms of the occupied orbitals are 1 within 1e-4 for every log and checkpoint in the test suite, except for the semi-empirical jobs and three rigid scans that are refused for it.
+
 What the plugin computes itself is compared with Gaussian's own result for the same six molecules (H2CO, NH2, FeO, AgCl with effective core potentials, OH and O2; closed-shell, open-shell and ROHF), at every one of the 1,728 points of each grid:
 
 | Quantity | Reference | Largest difference from a checkpoint | from a log |
 |---|---|---|---|
-| Electron density | `cubegen FDensity` | 1.5e-5 (relative) | 4.4e-5 (relative) |
-| Spin density | `cubegen FSpin` | 1.8e-6 a.u. | 6.9e-6 a.u. |
+| Electron density, where above 1e-3 e/Bohr³ | `cubegen FDensity` | 1.5e-5 (relative) | 4.4e-5 (relative) |
+| Spin density (NH2, FeO, OH) | `cubegen FSpin` | 1.8e-6 a.u. | 6.9e-6 a.u. |
 | Electrostatic potential | `cubegen Potential` | 6.5e-5 a.u. close to a nucleus, where the potential is 13 a.u.; median below 4e-8 | 8.3e-5 a.u.; median below 1.4e-5 |
 
-`FDensity` and `FSpin` are used because `cubegen Density` leaves out the core orbitals. The log has fewer digits than the checkpoint, which explains its larger differences.
+`FDensity` and `FSpin` are used because `cubegen Density` leaves out the core orbitals. The log has fewer digits than the checkpoint, which explains its larger differences. Where the density is below 1e-3 e/Bohr³, it differs by less than 2e-8 e/Bohr³ from a checkpoint and 6e-8 from a log.
 
 ## 2.4.1 — 2026-12-23
 

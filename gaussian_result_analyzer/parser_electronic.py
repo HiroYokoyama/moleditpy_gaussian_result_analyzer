@@ -170,8 +170,10 @@ class _ElectronicParsingMixin:
         if self.data.get("mo_coeffs"):
             for mo in self.data["mo_coeffs"].values():
                 entries.append((mo["spin"], mo["id"], mo["energy"], mo["occ"]))
-        else:
-            entries = self._energies_from_summary()
+        summary = self._energies_from_summary()
+        # Pop=Regular lists a few orbitals only, and a log may end inside the table.
+        if sum(e[3] for e in summary) > sum(e[3] for e in entries):
+            entries = summary
         for spin, index, energy, occ in sorted(entries, key=lambda e: (e[0], e[1])):
             orb = {
                 "index": index,

@@ -242,6 +242,140 @@ class TestNaturalOrbitals(unittest.TestCase):
                 )
 
 
+class TestTransitionOrbitals(unittest.TestCase):
+    """Pop=(NTO,SaveNTO) stores weights where the energies belong."""
+
+    def test_the_checkpoint_shows_weights(self):
+        for name, spin, homo, weight in (
+            ("nto_rhf.fchk", "restricted", 7, 1.00136),
+            ("nto_uhf.fchk", "alpha", 4, 0.00177),
+            ("nto_uhf.fchk", "beta", 3, 2.00077),
+        ):
+            rows = [o for o in _data(name)["orbital_energies"] if o["spin"] == spin]
+            with self.subTest(checkpoint=name, spin=spin):
+                self.assertEqual({o["energy"] for o in rows}, {None})
+                self.assertAlmostEqual(rows[homo]["nto_weight"], weight, places=5)
+                self.assertAlmostEqual(rows[homo + 1]["nto_weight"], weight, places=5)
+                self.assertEqual(
+                    (rows[homo]["occ"] > 0, rows[homo + 1]["occ"]), (True, 0)
+                )
+
+    def test_a_checkpoint_alone_is_shown_as_written(self):
+        # Nothing in the file says what the values are.
+        data = _checkpoint_alone(_path("nto_rhf.fchk"))
+        self.assertAlmostEqual(data["orbital_energies"][7]["energy"], 1.00136, places=5)
+        self.assertNotIn("nto_weight", data["orbital_energies"][7])
+
+    def test_weights_need_the_keyword_in_the_route(self):
+        text = _text("nto_rhf.out")
+        self.assertIn("SaveNTO", text)
+        with tempfile.TemporaryDirectory() as folder:
+            shutil.copy(_path("nto_rhf.fchk"), folder)
+            path = os.path.join(folder, "nto_rhf.out")
+            with open(path, "w", encoding="utf-8") as handle:
+                handle.write(text.replace("SaveNTO", "Regular"))
+            data = CLI.parse_file(os.path.join(folder, "nto_rhf.fchk"))
+        self.assertNotIn("nto_weight", data["orbital_energies"][0])
+
+    def test_the_second_job_alone_prints_weights(self):
+        text = _text("nto_rhf.out")
+        data = _parse_text(text[text.index("Normal termination") :])
+        self.assertEqual({o["energy"] for o in data["orbital_energies"]}, {None})
+        self.assertEqual(data["orbital_energies"][7]["nto_weight"], 1.00136)
+
+    def test_the_output_beside_it_keeps_its_own_orbitals(self):
+        for name, energy, transition in (
+            ("nto_rhf.out", -0.26801, "8 -> 9 "),
+            ("nto_uhf.out", -0.31344, "4B -> 5B "),
+        ):
+            data = _data(name)
+            with self.subTest(output=name):
+                self.assertTrue(
+                    data["tddft"][0]["transitions"][0].startswith(transition)
+                )
+                self.assertIn(energy, [o["energy"] for o in data["orbital_energies"]])
+                self.assertFalse(
+                    any("nto_weight" in o for o in data["orbital_energies"])
+                )
+                self.assertIn("separate entry", data["fchk_note"])
+                self.assertFalse(data.get("fchk_path"))
+
+    def test_opening_the_checkpoint_shows_them_beside_the_output(self):
+        data = _data("nto_rhf.fchk")
+        self.assertIn("nto_weight", data["orbital_energies"][0])
+        self.assertEqual(
+            data["fchk_note"], "Natural transition orbitals from nto_rhf.fchk."
+        )
+        self.assertTrue(data["jobs"])  # the output was read too
+        self.assertEqual([s["transitions"] for s in data["tddft"]], [[]] * 3)
+
+    def test_both_sets_can_be_chosen(self):
+        loading = gui_harness.load_isolated("loading")
+        for name in ("nto_rhf.out", "nto_rhf.fchk"):
+            parser = loading.GaussianParser()
+            loading.parse_into(parser, _path(name), _text(name))
+            label, other = parser.views[-1]
+            with self.subTest(opened=name):
+                self.assertEqual(label, "Natural transition orbitals (nto_rhf.fchk)")
+                self.assertIs(other, parser.checkpoint_view)
+                self.assertIn("nto_weight", other["orbital_energies"][0])
+                self.assertEqual(parser.data is other, name.endswith(".fchk"))
+                self.assertIs(parser.views[parser.default_view()][1], parser.data)
+                self.assertTrue(parser.views[0][1]["tddft"][0]["transitions"])
+                self.assertEqual(
+                    [o["energy"] for o in parser.views[0][1]["orbital_energies"]][7],
+                    -0.26801,
+                )
+
+    def test_each_has_its_own_folder_of_cubes(self):
+        loading = gui_harness.load_isolated("loading")
+        utils = gui_harness.load_isolated("utils")
+        for name, wanted in (
+            ("nto_rhf.out", "nto_rhf.out_cubes"),
+            ("nto_rhf.fchk", "nto_rhf_cubes"),
+        ):
+            parser = loading.GaussianParser()
+            loading.parse_into(parser, _path(name), _text(name))
+            folder = utils.cube_folder(_path(name), parser)
+            with self.subTest(file=name):
+                self.assertEqual(os.path.basename(folder), wanted)
+
+    @unittest.skipIf(np is None, "numpy is not installed")
+    def test_their_density_is_that_of_the_molecular_orbitals(self):
+        # The occupied transition orbitals only mix the occupied molecular orbitals.
+        density = gui_harness.load_isolated("density")
+        for name in ("nto_rhf", "nto_uhf"):
+            matrices = []
+            for data in (
+                _data(name + ".out"),
+                _data(name + ".fchk"),
+            ):
+                rows, weights = density.occupied_orbitals(
+                    data["mo_coeffs"], data["orbital_energies"]
+                )
+                rows = np.asarray(rows)
+                matrices.append((rows.T * np.asarray(weights)) @ rows)
+            with self.subTest(job=name):
+                self.assertLess(np.abs(matrices[0] - matrices[1]).max(), 2e-4)
+
+    def test_the_orbital_window_names_the_pairs(self):
+        module = gui_harness.load_isolated("mo_analysis")
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(module, "__file__", os.path.join(folder, "mo.py")):
+                host = MagicMock()
+                host.parser.filename = os.path.join(folder, "job.fchk")
+                data = _data("nto_rhf.fchk")
+                window = module.MODialog(host, data["mo_coeffs"], result_dir=folder)
+        items = [
+            window.tree.topLevelItem(i) for i in range(window.tree.topLevelItemCount())
+        ]
+        rows = {i.text(0): [i.text(c) for c in range(1, 5)] for i in items}
+        self.assertEqual(rows["8"], ["Hole 1", "2.00", "1.0014", "-"])
+        self.assertEqual(rows["9"], ["Electron 1", "0.00", "1.0014", "-"])
+        self.assertEqual(rows["7"][0], "Hole 2")
+        self.assertEqual(rows["10"][0], "Electron 2")
+
+
 class TestLastGeometry(unittest.TestCase):
     """A job that stops after printing a new structure has no energy for it."""
 

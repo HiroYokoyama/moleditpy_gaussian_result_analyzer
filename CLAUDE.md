@@ -182,6 +182,9 @@ Match what `parser.py` actually produces, or tests pass against fiction:
 - `parser.data` starts as the whole file (last value of each kind). A file with several
   calculations fills `parser.views` with (label, data) for the whole file and each of
   them; the main window's job selector swaps `parser.data`, so never keep a reference.
+- A checkpoint with natural or natural transition orbitals beside an output with its own
+  MOs is `parser.checkpoint_view`, the last entry of `parser.views`. NTOs carry
+  `nto_weight` and no energy. Only the route or a heading decides this, never the values.
 
 ## Features follow the program
 

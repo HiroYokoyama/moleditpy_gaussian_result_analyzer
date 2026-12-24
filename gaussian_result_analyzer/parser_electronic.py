@@ -3,6 +3,8 @@
 import re
 import logging
 
+from .parser_structure import _route_text
+
 HARTREE_TO_EV = 27.211386245988
 
 _SHELL_L = {"S": 0, "P": 1, "D": 2, "F": 3, "G": 4, "H": 5, "I": 6}
@@ -31,6 +33,10 @@ def _is_number(text):
     except ValueError:
         return False
     return True
+
+
+#: Jobs that print or store natural orbitals: Guess=(...,NaturalOrbitals), Pop=SaveNO.
+_NATURAL = re.compile(r"NATURAL|\b(?:SAVE)?NO\b", re.IGNORECASE)
 
 
 class _ElectronicParsingMixin:
@@ -162,8 +168,12 @@ class _ElectronicParsingMixin:
             if key:
                 self.data[key] = True
 
-    def parse_orbital_energies(self):
-        """Orbital energies, from the MO table or else the eigenvalue summary."""
+    def parse_orbital_energies(self, checkpoint_route=None):
+        """Orbital energies, from the MO table or else the eigenvalue summary.
+
+        *checkpoint_route* is what the jobs that wrote a checkpoint asked for;
+        without it the orbitals are those of the output.
+        """
         self.data["orbital_energies"] = []
         self.data["mos"] = []
         entries = []
@@ -171,6 +181,8 @@ class _ElectronicParsingMixin:
             for mo in self.data["mo_coeffs"].values():
                 entries.append((mo["spin"], mo["id"], mo["energy"], mo["occ"]))
         summary = self._energies_from_summary()
+        if not entries:
+            entries = summary
         # Pop=Regular lists a few orbitals only, and a log may end inside the table.
         # The margin is for the fractional occupations of natural orbitals.
         more = sum(e[3] for e in summary) - sum(e[3] for e in entries)
@@ -180,7 +192,23 @@ class _ElectronicParsingMixin:
             and self._summary_heads_mo_table()
         ):
             entries = summary
-        entries = self._natural_occupations(entries)
+        # Gaussian stores occupations and weights in place of energies, and only the
+        # route or the heading tells: never conclude it from the numbers alone.
+        if _NATURAL.search(checkpoint_route or self._orbital_route()):
+            entries = self._natural_occupations(entries)
+        if checkpoint_route is None:
+            transition = entries is summary and self._summary_heads_transition_table()
+        else:
+            transition = "SAVENTO" in checkpoint_route.upper()
+        # Weights are positive; a job that failed before saving them left the energies.
+        if transition and any(e[2] is None or e[2] < -1e-4 for e in entries):
+            transition = False
+        weights = {(e[0], e[1]): max(0.0, e[2]) for e in entries} if transition else {}
+        if weights:
+            entries = [(spin, index, None, occ) for spin, index, _e, occ in entries]
+            for mo in self.data["mo_coeffs"].values():
+                mo["energy"] = None
+                mo["nto_weight"] = weights[mo["spin"], mo["id"]]
         # CASSCF prints a zero for every orbital.
         if len(entries) > 1 and all(e[2] == 0.0 for e in entries):
             # Also when a later job only prints them again (Guess=Only).
@@ -200,6 +228,8 @@ class _ElectronicParsingMixin:
                 "spin": spin,
                 "type": "occupied" if occ > 0.1 else "virtual",
             }
+            if weights:
+                orb["nto_weight"] = weights[spin, index]
             self.data["orbital_energies"].append(orb)
             self.data["mos"].append(orb)
 
@@ -255,6 +285,22 @@ class _ElectronicParsingMixin:
             ):
                 last_block = i
         return last_block
+
+    def _orbital_route(self):
+        """Route of the job that printed the last orbitals."""
+        printed = max(self._last_mo_blocks().values(), default=self._summary_line())
+        if printed is None:
+            return ""
+        start, end = next(r for r in self._job_ranges() if r[0] <= printed < r[1])
+        return _route_text(self.lines[start:end])
+
+    def _summary_heads_transition_table(self):
+        """Whether the last eigenvalue lines are those of transition orbitals."""
+        first = self._summary_line()
+        after = (
+            line for line in self.lines[first or 0 :] if "eigenvalues --" not in line
+        )
+        return "Natural Transition Orbital" in next(after, "")
 
     def _summary_heads_mo_table(self):
         """Whether the eigenvalue lines stand right above the last MO table."""

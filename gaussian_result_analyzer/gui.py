@@ -568,8 +568,9 @@ class GaussianResultAnalyzerDialog(QDialog):
         # Only shown for a file with several calculations
         self.cmb_job = QComboBox()
         self.cmb_job.setToolTip(
-            "This file holds several calculations. The whole file shows the last "
-            "value of each kind, which may come from different jobs."
+            "This file holds several calculations or sets of orbitals. The whole "
+            "file shows the last value of each kind, which may come from different "
+            "jobs."
         )
         self.cmb_job.setSizeAdjustPolicy(
             QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon
@@ -1071,6 +1072,7 @@ class GaussianResultAnalyzerDialog(QDialog):
         combo.setCurrentIndex(shown)
         combo.blockSignals(False)
         combo.setVisible(bool(views))
+        self._own_view = None  # entry left for the checkpoint's orbitals
         if views:
             self.parser.data = views[shown][1]
 
@@ -1089,6 +1091,25 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.update_file_info_labels()
         self.load_structure_3d(fit_camera=True)
         self.update_button_states()
+
+    def switch_orbitals(self):
+        """Reopen the orbital window with the checkpoint's or the output's orbitals."""
+        other = self.parser.checkpoint_view
+        shown = self.parser.data
+        own = self._own_view if shown is other else None
+        self._own_view = shown_view(self.parser)
+        if shown is not other:
+            target = next(
+                n
+                for n, (_l, data) in enumerate(job_views(self.parser))
+                if data is other
+            )
+        else:
+            target = own if own is not None else 0
+        self.cmb_job.setCurrentIndex(target)
+        self.select_job(self.cmb_job.currentIndex())
+        if self.parser.data is not shown:
+            self.show_mo_analyzer()
 
     def update_file_info_labels(self):
         """Update the file info labels (Path, Time, Versions)"""

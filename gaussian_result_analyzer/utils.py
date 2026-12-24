@@ -46,17 +46,24 @@ def cube_is_current(path, source):
         return True  # no output on disk to compare with
 
 
-def cube_folder(path):
+def cube_folder(path, parser=None):
     """Folder for the cubes of the output *path*: "job_cubes" beside "job.log".
 
     While the folder also has a "job.out", each gets its own, such as
-    "job.log_cubes"; one could otherwise be drawn with the other's orbitals.
+    "job.log_cubes"; one could otherwise be drawn with the other's orbitals. So
+    does an output whose checkpoint *parser* found to hold other orbitals.
     """
     directory, name = os.path.split(path)
     base, own = os.path.splitext(name)
-    twin = own.lower() in (".log", ".out") and any(
-        ext != own.lower() and os.path.exists(os.path.join(directory, base + ext))
-        for ext in (".log", ".out")
+    other = getattr(parser, "checkpoint_view", None)
+    if isinstance(other, dict) and parser.data is other:
+        return os.path.join(directory, f"{base}_cubes")
+    twin = own.lower() in (".log", ".out") and (
+        isinstance(other, dict)
+        or any(
+            ext != own.lower() and os.path.exists(os.path.join(directory, base + ext))
+            for ext in (".log", ".out")
+        )
     )
     return os.path.join(directory, f"{name if twin else base}_cubes")
 
@@ -83,7 +90,7 @@ def shown_view(parser):
 def job_suffix(parser):
     """ "_job2" while the second job of a file is shown, else "": each has its own orbitals."""
     shown = shown_view(parser)
-    if not shown:
+    if not shown or parser.data is getattr(parser, "checkpoint_view", None):
         return ""
     label = job_views(parser)[shown][0]  # "Job 2: route" or "Jobs 2-3: route"
     return "_job" + label.split(":")[0].split()[1]

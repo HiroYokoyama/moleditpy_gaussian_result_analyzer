@@ -156,6 +156,8 @@ def attach_fchk(parser, fchk_path):
     if reason:
         logging.warning("Not using the checkpoint %s: %s", fchk_path, reason)
         parser.data["fchk_note"] = f"{name} not used: {reason}."
+        if parser.checkpoint_view is not None:
+            _add_checkpoint_view(parser, fchk_path)
         return False
     parser.data["fchk_path"] = fchk_path
     parser.data["fchk_note"] = f"Orbitals from {name}."
@@ -163,6 +165,24 @@ def attach_fchk(parser, fchk_path):
         # The checkpoint is that of the last job.
         parser.views[-1][1].update({key: parser.data[key] for key in _FROM_FCHK})
     return True
+
+
+def _add_checkpoint_view(parser, fchk_path):
+    """Let the orbitals of a checkpoint be chosen beside those of the output."""
+    data = parser.checkpoint_view
+    kind = (
+        "Natural transition orbitals"
+        if any("nto_weight" in o for o in data["orbital_energies"])
+        else "Natural orbitals"
+    )
+    name = os.path.basename(fchk_path)
+    data["fchk_path"] = fchk_path
+    data["fchk_note"] = f"{kind} from {name}."
+    # The numbers in the transitions are those of the molecular orbitals.
+    data["tddft"] = [{**s, "transitions": []} for s in data.get("tddft") or []]
+    if not parser.views:
+        parser.views.append(("Molecular orbitals of the output", parser.data))
+    parser.views.append((f"{kind} ({name})", data))
 
 
 def _add_sibling_output(parser, fchk_path, progress):
@@ -181,7 +201,14 @@ def _add_sibling_output(parser, fchk_path, progress):
         return
     combined = GaussianParser()
     combined.load_from_memory(text, log_path, progress=progress)
-    if attach_fchk(combined, fchk_path):
+    taken = attach_fchk(combined, fchk_path)
+    if combined.checkpoint_view is not None:
+        combined.data = combined.checkpoint_view
+        combined.opened_view = len(combined.views) - 1
+        parser.checkpoint_view = combined.checkpoint_view
+        parser.opened_view = combined.opened_view
+        taken = True
+    if taken:
         parser.filename = combined.filename
         parser.raw_content = combined.raw_content
         parser.lines = combined.lines

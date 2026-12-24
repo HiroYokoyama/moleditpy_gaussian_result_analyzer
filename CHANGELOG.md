@@ -1,5 +1,16 @@
 # Changelog
 
+## 2.5.3 — 2026-12-25
+
+### Wrong results
+
+- Checkpoint with natural transition orbitals (`Pop=(NTO,SaveNTO)`): Gaussian writes the weight of each pair where the orbital energies belong, and it was shown as an energy, such as 27 eV for the HOMO of formaldehyde. With the output beside the checkpoint, the orbital window now calls the column `Weight` and the pairs `Hole 1` / `Electron 1`, and there is no energy, diagram or density of states.
+- An output with such a checkpoint, or one with natural orbitals, beside it: the checkpoint replaced the molecular orbitals of the output, so the orbital numbers of the excited states (`8 -> 9`) pointed to other orbitals, and the energies were lost. Both can now be chosen: the output opens with its own orbitals, the `.fchk` with those of the checkpoint, and a button in the orbital window, or the list in the main window, switches between them. Each has its own folder of cubes. This is decided by what the output says (`SaveNTO` in the route), not by the numbers. A checkpoint opened without its output says nothing about it: the values are shown as Gaussian wrote them. Pictures of molecular orbitals made from such an output with 2.5.2 and earlier show the orbitals of the checkpoint: make them again.
+
+### Verification
+
+- Checked with Gaussian 16 jobs of formaldehyde (closed shell) and the NH2 radical (open shell), TD-B3LYP/6-31G(d). They are in the test suite: the weights of each spin agree with the log and add up as printed, the orbitals of the output stay those of the output, and the electron density of the transition orbitals equals that of the molecular orbitals, as it must.
+
 ## 2.5.2 — 2026-12-25
 
 An audit of the whole plugin found 16 points, listed in issue 92. All are fixed here.

@@ -9,6 +9,7 @@
 ### Verification
 
 - Checked with Gaussian 16 jobs of formaldehyde that ask for state 1, 2 and 3: states 1 and 3 in jobs of their own reading one TD checkpoint (`%OldChk`), state 2 within the TD job. The number and the weights agree with each log. State 3 is in the test suite.
+- The orbitals themselves were compared with those written by Gaussian's `cubegen` from the same checkpoints, at each of 1,728 points: `Hole 1` and `Electron 1` of states 1 and 3 of formaldehyde, and of both spins of the NH2 radical. The largest difference is 4.9e-7 a.u., where the largest value of an orbital is 0.23 to 0.43 a.u.: they agree to the last of the six digits `cubegen` prints. These eight comparisons run in CI, like those of the molecular orbitals, the densities and the electrostatic potential (see 2.5.0).
 
 ## 2.5.3 — 2026-12-25
 

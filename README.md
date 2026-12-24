@@ -27,13 +27,26 @@ follows: orbitals as isosurfaces, modes as arrows and animation, steps as geomet
 |---|---|
 | ![Benzene out-of-plane C-H bend, the strongest IR band](img/frequencies.gif) | ![Ethane torsion scan, energy against dihedral](img/scan.gif) |
 
-**Main window**: one button per analysis, enabled when the output holds the data.
+**Main window**: a button for each common analysis, enabled when the output holds the
+data. The **Analysis** menu has these and the rest.
 
-![MoleditPy with the Gaussian Result Analyzer open on a benzene optimization and frequency job](img/main.png)
+![MoleditPy with the Gaussian Result Analyzer and its Analysis menu open on a benzene optimization and frequency job](img/main.png)
 
 | Molecular orbitals | Frequencies |
 |---|---|
 | ![Formaldehyde HOMO](img/mo.png) | ![Benzene IR-active mode with displacement vectors](img/frequencies.png) |
+
+| Electrostatic potential | Spin density |
+|---|---|
+| ![Electrostatic potential of formaldehyde on the 0.002 density surface](img/esp.png) | ![Spin density of the NH2 radical](img/spin_density.png) |
+
+| Density of states | Vibronic spectrum |
+|---|---|
+| ![Density of states of formaldehyde](img/dos.png) | ![Vibrationally resolved absorption spectrum of glyoxal](img/vibronic.png) |
+
+| VCD spectrum | |
+|---|---|
+| ![VCD spectrum of hydrogen peroxide](img/vcd.png) | |
 
 | Atomic charges | NMR |
 |---|---|
@@ -43,7 +56,7 @@ follows: orbitals as isosurfaces, modes as arrows and animation, steps as geomet
 |---|---|
 | ![Ethane torsion scan energy profile](img/scan.png) | ![Formaldehyde absorption spectrum](img/tddft.png) |
 
-All taken with MoleditPy 5.3.2 from the jobs in `tests/sample_outputs`.
+All taken from the jobs in `tests/sample_outputs`.
 
 ## Features
 
@@ -59,8 +72,15 @@ All taken with MoleditPy 5.3.2 from the jobs in `tests/sample_outputs`.
 - **Forces**: gradients for each geometry, rotated into the orientation shown.
 - **Atomic charges**: Mulliken, APT, CHELPG, Merz-Kollman, Hirshfeld, CM5, NPA.
   Atoms are numbered from 1, as in the log, in every table, label and export.
+- **Electron density, spin density and electrostatic potential (ESP)** in a window of
+  their own, each with its own isovalue, colors, opacity and grid. The potential is
+  mapped on an isosurface of the electron density, with a choice of color maps and an
+  adjustable range. They are computed from the occupied orbitals, so they need the same
+  keywords (or a `.fchk`) as the orbitals, and finished results are reused the next time.
+- **Density of states** (total) from the orbital energies, with alpha and beta mirrored.
 - **Dipole moment** as a vector on the structure.
-- **Frequencies**: normal modes with IR and Raman intensities and, from
+- **Frequencies**: normal modes with IR and Raman intensities, VCD rotational
+  strengths and spectrum from `Freq=VCD`, and, from
   `Freq=Raman`, the depolarization ratios for plane-polarized and unpolarized
   light (`Depolar (P)`, `Depolar (U)`), animated on the
   geometry the frequency job printed them for (`freq_coords`); after a later job
@@ -71,6 +91,14 @@ All taken with MoleditPy 5.3.2 from the jobs in `tests/sample_outputs`.
   (`Singlet-A2`). A closed-shell `TD=(50-50)` run opens on its singlets; the
   **States** selector also shows its triplets, or every state.
 - **NMR**: shieldings and J couplings (with Gaussian's sign), with simulated spectra.
+- **Vibronic spectra**: the Franck-Condon / Herzberg-Teller spectrum of `Freq=FC`, `HT`
+  or `FCHT`, in nm, eV or cm⁻¹, with Gaussian's parts by number of excited modes and the
+  assigned bands.
+- **EPR**: g tensor, isotropic Fermi contact and anisotropic spin-dipole couplings.
+- **Properties**: rotational constants, quadrupole to hexadecapole moments, static and
+  dynamic polarizability and hyperpolarizability, and optical rotation.
+- **Solvation and counterpoise**: model settings and non-electrostatic energies of PCM and
+  SMD; counterpoise energies with the BSSE.
 - **NBO**: natural orbitals and second-order E(2) interactions. An open-shell job
   shows its alpha and beta sets side by side, each row and Lewis total labelled
   with its spin set.
@@ -97,11 +125,18 @@ Most analyses work from standard output. Some need a keyword in the route sectio
 
 | Analysis | Route keywords |
 |---|---|
-| Orbitals in 3D | `Pop=Full GFInput IOp(6/7=3)` |
+| Orbitals in 3D, densities, ESP | `Pop=Full GFInput IOp(6/7=3)`, or a `.fchk` |
 | CHELPG or Merz-Kollman charges | `Pop=CHELPG` or `Pop=MK` |
 | Hirshfeld and CM5 charges | `Pop=Hirshfeld` |
 | NBO | `Pop=NBO` |
 | Raman | `Freq=Raman` |
+| VCD | `Freq=VCD` |
+| Vibronic spectrum | `Freq=(ReadFC,FCHT,ReadFCHT)` |
+| g tensor | `NMR` on an open-shell molecule |
+| Hyperfine couplings | none (open shell); `Prop=EPR` for EPR basis sets |
+| Dynamic polarizability | `Polar CPHF=RdFreq` |
+| Optical rotation | `Polar=OptRot CPHF=RdFreq` |
+| Counterpoise | `Counterpoise=N` |
 | Forces | `Force` or `Opt` with `#P` |
 | J couplings | `NMR=(GIAO,SpinSpin)` |
 | SCF trace | `#P` |
@@ -115,8 +150,14 @@ Every feature above has a real Gaussian 16 job in `tests/sample_outputs`.
 each job enables its button, and `tests/test_real_windows.py` opens each window under
 real Qt and presses its buttons.
 
+`tests/test_against_cubegen.py` compares the electron density, spin density and ESP
+that the plugin computes with `cubegen` at every point of six grids. The CHANGELOG
+gives the differences.
+
 ## Known limitations
 
+- After MP2, coupled cluster or TD-DFT, the densities and the ESP are those of the SCF
+  orbitals, not of the correlated or excited-state density.
 - Basis shells beyond i (`l >= 7`, such as k shells) are not supported. The orbital window
   refuses to draw them rather than showing an orbital that looks right and is not.
 

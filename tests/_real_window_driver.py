@@ -12,6 +12,7 @@ import faulthandler
 import importlib
 import json
 import os
+import shutil
 import sys
 import tempfile
 import traceback
@@ -178,6 +179,8 @@ def main():
     for fixture, slots in request.items():
         is_fchk = fixture.endswith(".fchk")
         path = os.path.join(SAMPLES, fixture if is_fchk else fixture + ".out")
+        # Windows write cube files beside the output.
+        path = shutil.copy(path, settings_home)
         parser = parser_cls()
         with open(path, encoding="utf-8") as handle:
             if is_fchk:

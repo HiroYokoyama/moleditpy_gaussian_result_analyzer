@@ -23,6 +23,19 @@ CLAIMS = [
     ("water_mp2", "show_energy_components", "EnergyComponentsDialog"),
     ("water_ccsdt", "show_energy_components", "EnergyComponentsDialog"),
     ("water_d3bj", "show_properties", "PropertiesDialog"),
+    ("result_tables/polar_dynamic", "show_properties", "PropertiesDialog"),
+    ("result_tables/optical_rotation", "show_properties", "PropertiesDialog"),
+    ("o2_triplet_uhf_opt", "show_density", "DensityDialog"),
+    ("water_6d_mo", "show_density", "DensityDialog"),
+    ("result_tables/epr", "show_dos", "DosDialog"),
+    ("water_6d_mo", "show_dos", "DosDialog"),
+    ("result_tables/epr", "show_epr", "ResultTableDialog"),
+    ("result_tables/smd", "show_solvation", "ResultTableDialog"),
+    ("result_tables/pcm", "show_solvation", "ResultTableDialog"),
+    ("result_tables/counterpoise", "show_counterpoise", "ResultTableDialog"),
+    ("result_tables/vibronic_absorption", "show_vibronic", "VibronicDialog"),
+    ("result_tables/vibronic_emission", "show_vibronic", "VibronicDialog"),
+    ("result_tables/vcd", "show_freq", "FrequencyDialog"),
     ("water_6d_mo", "show_properties", "PropertiesDialog"),
 ]
 
@@ -31,6 +44,7 @@ CLAIMS += [
     ("water_fk_plain.fchk", "show_mo_analyzer", "MODialog"),
     ("h2co_fk_5d7f.fchk", "show_mo_analyzer", "MODialog"),
     ("o2_fk_uhf.fchk", "show_mo_analyzer", "MODialog"),
+    ("o2_fk_uhf.fchk", "show_density", "DensityDialog"),
     ("water_fk_opt.fchk", "show_trajectory", "TrajectoryResultDialog"),
     ("ethane_fk_scan.fchk", "show_trajectory", "TrajectoryResultDialog"),
     ("water_fk_force.fchk", "show_forces", "ForceViewerDialog"),
@@ -51,12 +65,24 @@ CONTROLS = [
     ),
     ("h2co_tddft", "show_tddft", {"Absorption", "CD"}, set()),
     ("methanol_nmr", "show_nmr", {"Simulate Coupling"}, set()),
-    ("water_raman", "show_freq", {"Open IR/Raman Spectrum..."}, {"Show Dipole Change"}),
+    (
+        "water_raman",
+        "show_freq",
+        {"Open Spectrum (IR / Raman / VCD)..."},
+        {"Show Dipole Change"},
+    ),
 ]
 
 TABS = [
     ("water_6d_mo", "show_bond_analysis", "NBO Orbitals", "Mayer"),
     ("water_raman", "show_freq", "Mode Vectors", "Dipole"),
+    (
+        "result_tables/polar_dynamic",
+        "show_properties",
+        "Hyperpolarizability",
+        "Optical",
+    ),
+    ("result_tables/epr", "show_epr", "g Tensor", "Mössbauer"),
 ]
 
 # (fixture, button attribute): a job that has the result enables the button.
@@ -98,6 +124,7 @@ RESULTS = [
     ("h2co_tddft", "tddft", "label"),
     ("h2co_fk_tddft.fchk", "tddft", "mult"),
     ("water_raman", "frequencies", "depolar_p"),
+    ("result_tables/vcd", "frequencies", "vcd"),
     ("water_raman", "frequencies", "depolar_u"),
     ("water_fk_raman.fchk", "frequencies", "depolar_p"),
     ("water_fk_raman.fchk", "frequencies", "depolar_u"),

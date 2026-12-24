@@ -27,6 +27,7 @@ _HEADER = re.compile(r"^(\S.{0,39}?)\s+([IRCL])(\s+N=)?\s+(\S+)\s*$")
 
 #: Sections read; the rest of a large file is skipped without converting it.
 _WANTED = {
+    "Nuclear charges",
     "Number of atoms",
     "Route",
     "Charge",
@@ -194,6 +195,15 @@ def looks_like_fchk(text):
     )
 
 
+#: Methods whose orbitals are not simply full or empty, as a route names them.
+_MULTICONFIGURATIONAL = re.compile(r"\b(?:RO|R|U)?(?:CAS(?:SCF)?|RAS(?:SCF)?|GVB)\b")
+
+
+def multiconfigurational(route):
+    """Whether *route* asks for a CASSCF, RASSCF or GVB wavefunction."""
+    return _MULTICONFIGURATIONAL.search((route or "").upper()) is not None
+
+
 def read_sections(text):
     """The wanted sections as {name: scalar or list}; numbers are converted."""
     if not looks_like_fchk(text):
@@ -201,6 +211,8 @@ def read_sections(text):
     lines = text.splitlines()
     # The method stands after the job type; an ONIOM file has no other mark.
     sections = {"ONIOM": True} if "ONIOM" in lines[1].upper() else {}
+    if _MULTICONFIGURATIONAL.search(lines[1].upper()):
+        sections["Multiconfigurational"] = True
     i = 2
     while i < len(lines):
         match = _HEADER.match(lines[i])

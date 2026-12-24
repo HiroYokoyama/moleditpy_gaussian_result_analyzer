@@ -1,0 +1,552 @@
+ Gaussian 16, Revision C.02,
+ M. J. Frisch, G. W. Trucks, H. B. Schlegel, G. E. Scuseria, 
+ M. A. Robb, J. R. Cheeseman, G. Scalmani, V. Barone, 
+ G. A. Petersson, H. Nakatsuji, X. Li, M. Caricato, A. V. Marenich, 
+ J. Bloino, B. G. Janesko, R. Gomperts, B. Mennucci, H. P. Hratchian, 
+ J. V. Ortiz, A. F. Izmaylov, J. L. Sonnenberg, D. Williams-Young, 
+ F. Ding, F. Lipparini, F. Egidi, J. Goings, B. Peng, A. Petrone, 
+ T. Henderson, D. Ranasinghe, V. G. Zakrzewski, J. Gao, N. Rega, 
+ G. Zheng, W. Liang, M. Hada, M. Ehara, K. Toyota, R. Fukuda, 
+ J. Hasegawa, M. Ishida, T. Nakajima, Y. Honda, O. Kitao, H. Nakai, 
+ T. Vreven, K. Throssell, J. A. Montgomery, Jr., J. E. Peralta, 
+ F. Ogliaro, M. J. Bearpark, J. J. Heyd, E. N. Brothers, K. N. Kudin, 
+ V. N. Staroverov, T. A. Keith, R. Kobayashi, J. Normand, 
+ K. Raghavachari, A. P. Rendell, J. C. Burant, S. S. Iyengar, 
+ J. Tomasi, M. Cossi, J. M. Millam, M. Klene, C. Adamo, R. Cammi, 
+ J. W. Ochterski, R. L. Martin, K. Morokuma, O. Farkas, 
+ J. B. Foresman, and D. J. Fox, Gaussian, Inc., Wallingford CT, 2019.
+ 
+ ******************************************
+ Gaussian 16:  ES64L-G16RevC.02  7-Dec-2021
+                25-Dec-2026 
+ ******************************************
+ %chk=p_epr.chk
+ %nprocshared=4
+ Will use up to    4 processors via shared memory.
+ %mem=6GB
+ -----------------------------
+ #p ub3lyp/epr-ii nmr prop=epr
+ -----------------------------
+ 1/38=1,172=1/1;
+ 2/12=2,17=6,18=5,40=1/2;
+ 3/5=21,11=2,25=1,30=1,74=-5,116=2/1,2,3,8;
+ 4//1;
+ 5/5=2,38=5/2;
+ 8/6=1,10=90,11=11/1;
+ 10/13=100,45=16/2;
+ 6/7=2,8=2,9=2,10=2,17=2,22=-1,26=4,28=1,82=1/1,2;
+ 99/9=1/99;
+ -----
+ p_epr
+ -----
+ Symbolic Z-matrix:
+ Charge =  0 Multiplicity = 2
+ N                     0.        0.        0.14 
+ H                     0.        0.8      -0.49 
+ H                     0.       -0.8      -0.49 
+ 
+ ITRead=  0  0  0
+ MicOpt= -1 -1 -1
+ NAtoms=      3 NQM=        3 NQMF=       0 NMMI=      0 NMMIF=      0
+                NMic=       0 NMicF=      0.
+                    Isotopes and Nuclear Properties:
+ (Nuclear quadrupole moments (NQMom) in fm**2, nuclear magnetic moments (NMagM)
+  in nuclear magnetons)
+
+  Atom         1           2           3
+ IAtWgt=          14           1           1
+ AtmWgt=  14.0030740   1.0078250   1.0078250
+ NucSpn=           2           1           1
+ AtZEff=  -0.0000000  -0.0000000  -0.0000000
+ NQMom=    2.0440000   0.0000000   0.0000000
+ NMagM=    0.4037610   2.7928460   2.7928460
+ AtZNuc=   7.0000000   1.0000000   1.0000000
+                          Input orientation:                          
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+      1          7           0        0.000000    0.000000    0.140000
+      2          1           0        0.000000    0.800000   -0.490000
+      3          1           0        0.000000   -0.800000   -0.490000
+ ---------------------------------------------------------------------
+                    Distance matrix (angstroms):
+                    1          2          3
+     1  N    0.000000
+     2  H    1.018283   0.000000
+     3  H    1.018283   1.600000   0.000000
+ Stoichiometry    H2N(2)
+ Framework group  C2V[C2(N),SGV(H2)]
+ Deg. of freedom     2
+ Full point group                 C2V     NOp   4
+ Largest Abelian subgroup         C2V     NOp   4
+ Largest concise Abelian subgroup C2      NOp   2
+                         Standard orientation:                         
+ ---------------------------------------------------------------------
+ Center     Atomic      Atomic             Coordinates (Angstroms)
+ Number     Number       Type             X           Y           Z
+ ---------------------------------------------------------------------
+      1          7           0        0.000000   -0.000000    0.140000
+      2          1           0        0.000000    0.800000   -0.490000
+      3          1           0       -0.000000   -0.800000   -0.490000
+ ---------------------------------------------------------------------
+ Rotational constants (GHZ):         722.6458262         391.7618004         254.0408224
+ Standard basis: EPR-II (5D, 7F)
+ Ernie: Thresh=  0.10000D-02 Tol=  0.10000D-05 Strict=F.
+ There are    17 symmetry adapted cartesian basis functions of A1  symmetry.
+ There are     2 symmetry adapted cartesian basis functions of A2  symmetry.
+ There are     4 symmetry adapted cartesian basis functions of B1  symmetry.
+ There are     9 symmetry adapted cartesian basis functions of B2  symmetry.
+ There are    16 symmetry adapted basis functions of A1  symmetry.
+ There are     2 symmetry adapted basis functions of A2  symmetry.
+ There are     4 symmetry adapted basis functions of B1  symmetry.
+ There are     9 symmetry adapted basis functions of B2  symmetry.
+    31 basis functions,    49 primitive gaussians,    32 cartesian basis functions
+     5 alpha electrons        4 beta electrons
+       nuclear repulsion energy         7.6062003483 Hartrees.
+ IExCor=  402 DFT=T Ex+Corr=B3LYP ExCW=0 ScaHFX=  0.200000
+ ScaDFX=  0.800000  0.720000  1.000000  0.810000 ScalE2=  1.000000  1.000000
+ IRadAn=      5 IRanWt=     -1 IRanGd=            0 ICorTp=0 IEmpDi=  4
+ NAtoms=    3 NActive=    3 NUniq=    2 SFac= 2.25D+00 NAtFMM=   60 NAOKFM=F Big=F
+ Integral buffers will be    131072 words long.
+ Raffenetti 2 integral format.
+ Two-electron integral symmetry is turned on.
+ NPDir=0 NMtPBC=     1 NCelOv=     1 NCel=       1 NClECP=     1 NCelD=      1
+         NCelK=      1 NCelE2=     1 NClLst=     1 CellRange=     0.0.
+ One-electron integrals computed using PRISM.
+ One-electron integral symmetry used in STVInt
+ NBasis=    31 RedAO= T EigKep=  1.86D-02  NBF=    16     2     4     9
+ NBsUse=    31 1.00D-06 EigRej= -1.00D+00 NBFU=    16     2     4     9
+ Precomputing XC quadrature grid using
+ IXCGrd= 4 IRadAn=           5 IRanWt=          -1 IRanGd=           0 AccXCQ= 0.00D+00.
+ Generated NRdTot=       0 NPtTot=           0 NUsed=           0 NTot=          32
+ NSgBfM=    32    32    32    32    32 MxSgAt=     3 MxSgA2=     3.
+ DipDrv:  MaxL=1.
+ ExpMin= 6.67D-02 ExpMax= 5.91D+03 ExpMxC= 8.87D+02 IAcc=3 IRadAn=         5 AccDes= 0.00D+00
+ Harris functional with IExCor=  402 and IRadAn=       5 diagonalized for initial guess.
+ HarFok:  IExCor=  402 AccDes= 0.00D+00 IRadAn=         5 IDoV= 1 UseB2=F ITyADJ=14
+ ICtDFT=  3500011 ScaDFX=  1.000000  1.000000  1.000000  1.000000
+ FoFCou: FMM=F IPFlag=           0 FMFlag=      100000 FMFlg1=           0
+         NFxFlg=           0 DoJE=T BraDBF=F KetDBF=T FulRan=T
+         wScrn=  0.000000 ICntrl=       500 IOpCl=  0 I1Cent=   200000004 NGrid=           0
+         NMat0=    1 NMatS0=      1 NMatT0=    0 NMatD0=    1 NMtDS0=    0 NMtDT0=    0
+ Petite list used in FoFCou.
+ Harris En= -55.8647410273874    
+ JPrj=0 DoOrth=F DoCkMO=F.
+ Initial guess orbital symmetries:
+ Alpha Orbitals:
+       Occupied  (A1) (A1) (B2) (A1) (B1)
+       Virtual   (A1) (B2) (A1) (B2) (B1) (A1) (B2) (A1) (A1) (A1)
+                 (A2) (B1) (B2) (A1) (B2) (B1) (A2) (A1) (A1) (B2)
+                 (B2) (A1) (A1) (B2) (A1) (A1)
+ Beta  Orbitals:
+       Occupied  (A1) (A1) (B2) (A1)
+       Virtual   (B1) (A1) (B2) (A1) (B2) (B1) (A1) (B2) (A1) (A1)
+                 (A1) (A2) (B1) (B2) (A1) (B2) (B1) (A2) (A1) (A1)
+                 (B2) (B2) (A1) (A1) (B2) (A1) (A1)
+ The electronic state of the initial guess is 2-B1.
+ Initial guess <Sx>= 0.0000 <Sy>= 0.0000 <Sz>= 0.5000 <S**2>= 0.7500 S= 0.5000
+ Keep R1 and R2 ints in memory in symmetry-blocked form, NReq=3581115.
+ FoFCou: FMM=F IPFlag=           0 FMFlag=           0 FMFlg1=           0
+         NFxFlg=           0 DoJE=F BraDBF=F KetDBF=F FulRan=T
+         wScrn=  0.000000 ICntrl=       600 IOpCl=  0 I1Cent=           0 NGrid=           0
+         NMat0=    1 NMatS0=    496 NMatT0=    0 NMatD0=    1 NMtDS0=    0 NMtDT0=    0
+ Petite list used in FoFCou.
+ UHF open shell SCF:
+ Using DIIS extrapolation, IDIIS=  1040.
+ NGot=   805306368 LenX=   805228875 LenY=   805227410
+ Requested convergence on RMS density matrix=1.00D-08 within 128 cycles.
+ Requested convergence on MAX density matrix=1.00D-06.
+ Requested convergence on             energy=1.00D-06.
+ No special actions if energy rises.
+ Integral accuracy reduced to 1.0D-05 until final iterations.
+
+ Cycle   1  Pass 0  IDiag  1:
+ E= -55.8684521683911    
+ DIIS: error= 2.51D-02 at cycle   1 NSaved=   1.
+ NSaved= 1 IEnMin= 1 EnMin= -55.8684521683911     IErMin= 1 ErrMin= 2.51D-02
+ ErrMax= 2.51D-02  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.10D-01 BMatP= 1.10D-01
+ IDIUse=3 WtCom= 7.49D-01 WtEn= 2.51D-01
+ Coeff-Com:  0.100D+01
+ Coeff-En:   0.100D+01
+ Coeff:      0.100D+01
+ Gap=     0.289 Goal=   None    Shift=    0.000
+ Gap=     0.194 Goal=   None    Shift=    0.000
+ GapD=    0.194 DampG=1.000 DampE=0.500 DampFc=0.5000 IDamp=-1.
+ Damping current iteration by 5.00D-01
+ RMSDP=1.03D-02 MaxDP=1.45D-01              OVMax= 1.21D-01
+
+ Cycle   2  Pass 0  IDiag  1:
+ E= -55.8793754021983     Delta-E=       -0.010923233807 Rises=F Damp=T
+ DIIS: error= 9.11D-03 at cycle   2 NSaved=   2.
+ NSaved= 2 IEnMin= 2 EnMin= -55.8793754021983     IErMin= 2 ErrMin= 9.11D-03
+ ErrMax= 9.11D-03  0.00D+00 EMaxC= 1.00D-01 BMatC= 8.89D-03 BMatP= 1.10D-01
+ IDIUse=3 WtCom= 9.09D-01 WtEn= 9.11D-02
+ Coeff-Com:  0.641D-01 0.936D+00
+ Coeff-En:   0.124D+00 0.876D+00
+ Coeff:      0.696D-01 0.930D+00
+ Gap=     0.352 Goal=   None    Shift=    0.000
+ Gap=     0.188 Goal=   None    Shift=    0.000
+ RMSDP=1.24D-03 MaxDP=2.78D-02 DE=-1.09D-02 OVMax= 6.11D-02
+
+ Cycle   3  Pass 0  IDiag  1:
+ E= -55.8935333813028     Delta-E=       -0.014157979105 Rises=F Damp=F
+ DIIS: error= 2.09D-03 at cycle   3 NSaved=   3.
+ NSaved= 3 IEnMin= 3 EnMin= -55.8935333813028     IErMin= 3 ErrMin= 2.09D-03
+ ErrMax= 2.09D-03  0.00D+00 EMaxC= 1.00D-01 BMatC= 3.58D-04 BMatP= 8.89D-03
+ IDIUse=3 WtCom= 9.79D-01 WtEn= 2.09D-02
+ Coeff-Com: -0.396D-01 0.704D-01 0.969D+00
+ Coeff-En:   0.000D+00 0.000D+00 0.100D+01
+ Coeff:     -0.388D-01 0.690D-01 0.970D+00
+ Gap=     0.354 Goal=   None    Shift=    0.000
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ RMSDP=2.81D-04 MaxDP=5.49D-03 DE=-1.42D-02 OVMax= 4.57D-03
+
+ Cycle   4  Pass 0  IDiag  1:
+ E= -55.8936307523446     Delta-E=       -0.000097371042 Rises=F Damp=F
+ DIIS: error= 4.49D-04 at cycle   4 NSaved=   4.
+ NSaved= 4 IEnMin= 4 EnMin= -55.8936307523446     IErMin= 4 ErrMin= 4.49D-04
+ ErrMax= 4.49D-04  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.22D-05 BMatP= 3.58D-04
+ IDIUse=3 WtCom= 9.96D-01 WtEn= 4.49D-03
+ Coeff-Com: -0.314D-02-0.101D-01-0.131D-01 0.103D+01
+ Coeff-En:   0.000D+00 0.000D+00 0.000D+00 0.100D+01
+ Coeff:     -0.312D-02-0.101D-01-0.130D-01 0.103D+01
+ Gap=     0.355 Goal=   None    Shift=    0.000
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ RMSDP=8.20D-05 MaxDP=1.36D-03 DE=-9.74D-05 OVMax= 1.39D-03
+
+ Cycle   5  Pass 0  IDiag  1:
+ E= -55.8936368260215     Delta-E=       -0.000006073677 Rises=F Damp=F
+ DIIS: error= 1.46D-04 at cycle   5 NSaved=   5.
+ NSaved= 5 IEnMin= 5 EnMin= -55.8936368260215     IErMin= 5 ErrMin= 1.46D-04
+ ErrMax= 1.46D-04  0.00D+00 EMaxC= 1.00D-01 BMatC= 1.30D-06 BMatP= 1.22D-05
+ IDIUse=3 WtCom= 9.99D-01 WtEn= 1.46D-03
+ Coeff-Com:  0.264D-02-0.411D-02-0.741D-01-0.754D-02 0.108D+01
+ Coeff-En:   0.000D+00 0.000D+00 0.000D+00 0.000D+00 0.100D+01
+ Coeff:      0.264D-02-0.410D-02-0.740D-01-0.753D-02 0.108D+01
+ Gap=     0.355 Goal=   None    Shift=    0.000
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ RMSDP=3.47D-05 MaxDP=5.23D-04 DE=-6.07D-06 OVMax= 4.91D-04
+
+ Cycle   6  Pass 0  IDiag  1:
+ E= -55.8936376139114     Delta-E=       -0.000000787890 Rises=F Damp=F
+ DIIS: error= 3.39D-05 at cycle   6 NSaved=   6.
+ NSaved= 6 IEnMin= 6 EnMin= -55.8936376139114     IErMin= 6 ErrMin= 3.39D-05
+ ErrMax= 3.39D-05  0.00D+00 EMaxC= 1.00D-01 BMatC= 6.34D-08 BMatP= 1.30D-06
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com:  0.633D-04 0.823D-03 0.112D-01-0.679D-01-0.136D+00 0.119D+01
+ Coeff:      0.633D-04 0.823D-03 0.112D-01-0.679D-01-0.136D+00 0.119D+01
+ Gap=     0.355 Goal=   None    Shift=    0.000
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ RMSDP=1.09D-05 MaxDP=1.52D-04 DE=-7.88D-07 OVMax= 1.49D-04
+
+ Cycle   7  Pass 0  IDiag  1:
+ E= -55.8936376613886     Delta-E=       -0.000000047477 Rises=F Damp=F
+ DIIS: error= 3.30D-06 at cycle   7 NSaved=   7.
+ NSaved= 7 IEnMin= 7 EnMin= -55.8936376613886     IErMin= 7 ErrMin= 3.30D-06
+ ErrMax= 3.30D-06  0.00D+00 EMaxC= 1.00D-01 BMatC= 7.62D-10 BMatP= 6.34D-08
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com: -0.737D-04 0.195D-04 0.306D-03 0.838D-02-0.107D-01-0.158D+00
+ Coeff-Com:  0.116D+01
+ Coeff:     -0.737D-04 0.195D-04 0.306D-03 0.838D-02-0.107D-01-0.158D+00
+ Coeff:      0.116D+01
+ Gap=     0.355 Goal=   None    Shift=    0.000
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ RMSDP=1.56D-06 MaxDP=1.71D-05 DE=-4.75D-08 OVMax= 2.19D-05
+
+ Initial convergence to 1.0D-05 achieved.  Increase integral accuracy.
+ Cycle   8  Pass 1  IDiag  1:
+ E= -55.8936378684519     Delta-E=       -0.000000207063 Rises=F Damp=F
+ DIIS: error= 6.34D-07 at cycle   1 NSaved=   1.
+ NSaved= 1 IEnMin= 1 EnMin= -55.8936378684519     IErMin= 1 ErrMin= 6.34D-07
+ ErrMax= 6.34D-07  0.00D+00 EMaxC= 1.00D-01 BMatC= 2.82D-11 BMatP= 2.82D-11
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com:  0.100D+01
+ Coeff:      0.100D+01
+ Gap=     0.355 Goal=   None    Shift=    0.000
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ RMSDP=1.56D-06 MaxDP=1.71D-05 DE=-2.07D-07 OVMax= 2.37D-06
+
+ Cycle   9  Pass 1  IDiag  1:
+ E= -55.8936378684621     Delta-E=       -0.000000000010 Rises=F Damp=F
+ DIIS: error= 1.05D-07 at cycle   2 NSaved=   2.
+ NSaved= 2 IEnMin= 2 EnMin= -55.8936378684621     IErMin= 2 ErrMin= 1.05D-07
+ ErrMax= 1.05D-07  0.00D+00 EMaxC= 1.00D-01 BMatC= 9.68D-13 BMatP= 2.82D-11
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com: -0.819D-01 0.108D+01
+ Coeff:     -0.819D-01 0.108D+01
+ Gap=     0.355 Goal=   None    Shift=    0.000
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ RMSDP=3.64D-08 MaxDP=4.95D-07 DE=-1.02D-11 OVMax= 6.13D-07
+
+ Cycle  10  Pass 1  IDiag  1:
+ E= -55.8936378684627     Delta-E=       -0.000000000001 Rises=F Damp=F
+ DIIS: error= 3.71D-08 at cycle   3 NSaved=   3.
+ NSaved= 3 IEnMin= 3 EnMin= -55.8936378684627     IErMin= 3 ErrMin= 3.71D-08
+ ErrMax= 3.71D-08  0.00D+00 EMaxC= 1.00D-01 BMatC= 8.29D-14 BMatP= 9.68D-13
+ IDIUse=1 WtCom= 1.00D+00 WtEn= 0.00D+00
+ Coeff-Com: -0.293D-01-0.129D-01 0.104D+01
+ Coeff:     -0.293D-01-0.129D-01 0.104D+01
+ Gap=     0.355 Goal=   None    Shift=    0.000
+ Gap=     0.190 Goal=   None    Shift=    0.000
+ RMSDP=9.22D-09 MaxDP=8.29D-08 DE=-5.97D-13 OVMax= 1.59D-07
+
+ SCF Done:  E(UB3LYP) =  -55.8936378685     A.U. after   10 cycles
+            NFock= 10  Conv=0.92D-08     -V/T= 2.0057
+ <Sx>= 0.0000 <Sy>= 0.0000 <Sz>= 0.5000 <S**2>= 0.7528 S= 0.5014
+ <L.S>=  0.00000000000    
+ KE= 5.557677716942D+01 PE=-1.459018652389D+02 EE= 2.682524985276D+01
+ Annihilation of the first spin contaminant:
+ S**2 before annihilation     0.7528,   after     0.7500
+ DoSCS=F DFT=T ScalE2(SS,OS)=  1.000000  1.000000
+ Range of M.O.s used for correlation:     1    31
+ NBasis=    31 NAE=     5 NBE=     4 NFC=     0 NFV=     0
+ NROrb=     31 NOA=     5 NOB=     4 NVA=    26 NVB=    27
+ Minotr:  UHF open shell wavefunction.
+          Direct CPHF calculation.
+          Differentiating once with respect to magnetic field using GIAOs.
+          Electric field/nuclear overlap derivatives assumed to be zero.
+          Using symmetry in CPHF.
+          Requested convergence is 1.0D-08 RMS, and 1.0D-07 maximum.
+          Secondary convergence is 1.0D-12 RMS, and 1.0D-12 maximum.
+          NewPWx=T KeepS1=F KeepF1=F KeepIn=T MapXYZ=F SortEE=F KeepMc=T.
+          895 words used for storage of precomputed grid.
+ Keep R3 ints in memory in symmetry-blocked form, NReq=5608703.
+ FoFCou: FMM=F IPFlag=           0 FMFlag=           0 FMFlg1=           0
+         NFxFlg=           0 DoJE=F BraDBF=F KetDBF=F FulRan=T
+         wScrn=  0.000000 ICntrl=       600 IOpCl=  0 I1Cent=           0 NGrid=           0
+         NMat0=    1 NMatS0=    496 NMatT0=    0 NMatD0=    1 NMtDS0=    0 NMtDT0=    0
+ Petite list used in FoFCou.
+ Two-electron integral symmetry used by symmetrizing perturbed Fock matrices.
+          MDV=     805306368 using IRadAn=       1.
+          Solving linear equations simultaneously, MaxMat=       0.
+ FoFJK:  IHMeth= 1 ICntrl=    6127 DoSepK=F KAlg= 0 I1Cent=           0 FoldK=F
+ IRaf=         1 NMat=       1 IRICut=       1 DoRegI=T DoRafI=F ISym2E= 0 IDoP0=0 IntGTp=1.
+          There are     3 degrees of freedom in the 1st order CPHF.  IDoFFX=0 NUNeed=     3.
+      3 vectors produced by pass  0 Test12= 7.93D-15 3.33D-08 XBig12= 5.83D+00 2.40D+00.
+ AX will form     3 AO Fock derivatives at one time.
+      3 vectors produced by pass  1 Test12= 7.93D-15 3.33D-08 XBig12= 8.50D-03 5.63D-02.
+      3 vectors produced by pass  2 Test12= 7.93D-15 3.33D-08 XBig12= 1.91D-05 2.46D-03.
+      3 vectors produced by pass  3 Test12= 7.93D-15 3.33D-08 XBig12= 4.36D-08 1.16D-04.
+      3 vectors produced by pass  4 Test12= 7.93D-15 3.33D-08 XBig12= 6.28D-11 4.14D-06.
+      1 vectors produced by pass  5 Test12= 7.93D-15 3.33D-08 XBig12= 4.84D-14 9.76D-08.
+ InvSVY:  IOpt=1 It=  1 EMax= 4.44D-16
+ Solved reduced A of dimension    16 with     3 vectors.
+ Calculating GIAO nuclear magnetic shielding tensors.
+ SCF GIAO Magnetic shielding tensor (ppm):
+      1  N    Isotropic =  -243.7328   Anisotropy =   746.4876
+   XX=   253.9256   YX=    -0.0000   ZX=     0.0000
+   XY=    -0.0000   YY=  -886.9812   ZY=    -0.0000
+   XZ=    -0.0000   YZ=    -0.0000   ZZ=   -98.1429
+   Eigenvalues:  -886.9812   -98.1429   253.9256
+      2  H    Isotropic =    15.0600   Anisotropy =    21.5315
+   XX=    27.6761   YX=    -0.0000   ZX=    -0.0000
+   XY=    -0.0000   YY=    -7.1134   ZY=    23.3773
+   XZ=     0.0000   YZ=     3.0970   ZZ=    24.6174
+   Eigenvalues:   -11.9104    27.6761    29.4144
+      3  H    Isotropic =    15.0600   Anisotropy =    21.5315
+   XX=    27.6761   YX=    -0.0000   ZX=    -0.0000
+   XY=     0.0000   YY=    -7.1134   ZY=   -23.3773
+   XZ=     0.0000   YZ=    -3.0970   ZZ=    24.6174
+   Eigenvalues:   -11.9104    27.6761    29.4144
+ g value of the free electron [g_e]: 0.20023193D+01
+ relativistic mass correction [g_RMC]:-0.19972519D-03
+ diamagnetic correction to g tensor [g_DC]:
+   XX= 0.50369809D-04   YX=-0.10317499D-20   ZX=-0.10087591D-20
+   XY= 0.37596201D-21   YY= 0.10073592D-03   ZY=-0.21175824D-21
+   XZ= 0.32906950D-21   YZ= 0.00000000D+00   ZZ= 0.10329293D-03
+ orbital Zeeman and spin-orbit coupling contribution to g tensor [g_OZ/SOC]:
+   XX= 0.24738321D-05   YX=-0.84441399D-19   ZX= 0.15054681D-18
+   XY= 0.77031439D-20   YY= 0.55018462D-02   ZY=-0.56825173D-18
+   XZ= 0.21271422D-22   YZ=-0.16942222D-17   ZZ= 0.16045715D-02
+ g tensor [g = g_e + g_RMC + g_DC + g_OZ/SOC]:
+   XX= 0.20021724D+01   YX=-0.85473149D-19   ZX= 0.14953805D-18
+   XY= 0.80791060D-20   YY= 0.20077222D+01   ZY=-0.56846349D-18
+   XZ= 0.35034092D-21   YZ=-0.16942222D-17   ZZ= 0.20038274D+01
+ g shifts relative to the free electron (ppm):
+   xx=         -146.9   yy=         1508.1   zz=         5402.9
+ End of Minotr F.D. properties file   721 does not exist.
+ End of Minotr F.D. properties file   722 does not exist.
+ End of Minotr F.D. properties file   788 does not exist.
+ Copying SCF densities to generalized density rwf, IOpCl= 1 IROHF=0.
+
+ **********************************************************************
+
+            Population analysis using the SCF Density.
+
+ **********************************************************************
+
+ Orbital symmetries:
+ Alpha Orbitals:
+       Occupied  (A1) (A1) (B2) (A1) (B1)
+       Virtual   (A1) (B2) (A1) (B2) (B1) (A1) (B2) (A1) (A1) (A2)
+                 (A1) (B1) (B2) (A1) (B2) (B1) (A2) (A1) (A1) (B2)
+                 (B2) (A1) (A1) (B2) (A1) (A1)
+ Beta  Orbitals:
+       Occupied  (A1) (A1) (B2) (A1)
+       Virtual   (B1) (A1) (B2) (A1) (B2) (A1) (B1) (B2) (A1) (A1)
+                 (A1) (A2) (B1) (B2) (A1) (B2) (B1) (A2) (A1) (A1)
+                 (B2) (B2) (A1) (A1) (B2) (A1) (A1)
+ The electronic state is 2-B1.
+ Alpha  occ. eigenvalues --  -14.35948  -0.85933  -0.47809  -0.32581  -0.31591
+ Alpha virt. eigenvalues --    0.03891   0.16951   0.21726   0.43802   0.44732
+ Alpha virt. eigenvalues --    0.47695   0.78772   0.86920   0.94389   1.13827
+ Alpha virt. eigenvalues --    1.14226   1.28143   1.56282   1.87482   1.97842
+ Alpha virt. eigenvalues --    2.12314   2.16919   2.41450   2.61103   2.74028
+ Alpha virt. eigenvalues --    4.83947   4.97578   6.89659  36.46741  36.55593
+ Alpha virt. eigenvalues --   40.83662
+  Beta  occ. eigenvalues --  -14.34048  -0.80623  -0.46354  -0.30072
+  Beta virt. eigenvalues --   -0.11112   0.04666   0.17531   0.22770   0.44321
+  Beta virt. eigenvalues --    0.48964   0.52082   0.79177   0.87724   0.97244
+  Beta virt. eigenvalues --    1.15245   1.16257   1.30999   1.56021   1.93997
+  Beta virt. eigenvalues --    1.98385   2.17576   2.22284   2.42789   2.63329
+  Beta virt. eigenvalues --    2.75171   4.83559   4.97276   6.94405  36.45598
+  Beta virt. eigenvalues --   36.54453  40.86225
+          Condensed to atoms (all electrons):
+               1          2          3
+     1  N    6.867273   0.287588   0.287588
+     2  H    0.287588   0.514784  -0.023597
+     3  H    0.287588  -0.023597   0.514784
+          Atomic-Atomic Spin Densities.
+               1          2          3
+     1  N    1.071693  -0.003252  -0.003252
+     2  H   -0.003252  -0.031543   0.002200
+     3  H   -0.003252   0.002200  -0.031543
+ Mulliken charges and spin densities:
+               1          2
+     1  N   -0.442449   1.065189
+     2  H    0.221225  -0.032595
+     3  H    0.221225  -0.032595
+ Sum of Mulliken charges =   0.00000   1.00000
+ Mulliken charges and spin densities with hydrogens summed into heavy atoms:
+               1          2
+     1  N    0.000000   1.000000
+ Electronic spatial extent (au):  <R**2>=             21.6253
+ Charge=              0.0000 electrons
+ Dipole moment (field-independent basis, Debye):
+    X=             -0.0000    Y=             -0.0000    Z=             -2.0854  Tot=              2.0854
+ Quadrupole moment (field-independent basis, Debye-Ang):
+   XX=             -7.0116   YY=             -5.4453   ZZ=             -7.5163
+   XY=              0.0000   XZ=              0.0000   YZ=             -0.0000
+ Traceless Quadrupole moment (field-independent basis, Debye-Ang):
+   XX=             -0.3538   YY=              1.2124   ZZ=             -0.8585
+   XY=              0.0000   XZ=              0.0000   YZ=             -0.0000
+ Octapole moment (field-independent basis, Debye-Ang**2):
+  XXX=              0.0000  YYY=              0.0000  ZZZ=             -2.2517  XYY=             -0.0000
+  XXY=              0.0000  XXZ=             -0.5709  XZZ=              0.0000  YZZ=             -0.0000
+  YYZ=             -1.3107  XYZ=             -0.0000
+ Hexadecapole moment (field-independent basis, Debye-Ang**3):
+ XXXX=             -6.1622 YYYY=             -9.0760 ZZZZ=            -10.3297 XXXY=             -0.0000
+ XXXZ=             -0.0000 YYYX=             -0.0000 YYYZ=             -0.0000 ZZZX=             -0.0000
+ ZZZY=              0.0000 XXYY=             -2.7766 XXZZ=             -2.7763 YYZZ=             -2.9496
+ XXYZ=             -0.0000 YYXZ=              0.0000 ZZXY=             -0.0000
+ N-N= 7.606200348305D+00 E-N=-1.459018651925D+02  KE= 5.557677716942D+01
+ Symmetry A1   KE= 5.114252039704D+01
+ Symmetry A2   KE= 2.507792457354D-34
+ Symmetry B1   KE= 1.728110470176D+00
+ Symmetry B2   KE= 2.706146302201D+00
+ Symmetry A1   SP=-3.265624621263D-15
+ Symmetry A2   SP= 4.272818954907D-35
+ Symmetry B1   SP= 1.000000000000D+00
+ Symmetry B2   SP=-2.326036679130D-15
+                          Isotropic Fermi Contact Couplings
+        Atom                 a.u.       MegaHertz       Gauss      10(-4) cm-1
+     1  N(14)              0.08311      26.85187       9.58141       8.95682
+     2  H(1)              -0.01385     -61.88687     -22.08278     -20.64324
+     3  H(1)              -0.01385     -61.88687     -22.08278     -20.64324
+ --------------------------------------------------------
+       Center         ----  Spin Dipole Couplings  ----
+                      3XX-RR        3YY-RR        3ZZ-RR
+ --------------------------------------------------------
+     1   Atom        2.150786     -1.060590     -1.090196
+     2   Atom       -0.017500      0.040620     -0.023120
+     3   Atom       -0.017500      0.040620     -0.023120
+ --------------------------------------------------------
+                        XY            XZ            YZ
+ --------------------------------------------------------
+     1   Atom       -0.000000      0.000000     -0.000000
+     2   Atom       -0.000000     -0.000000     -0.108801
+     3   Atom       -0.000000     -0.000000      0.108801
+ --------------------------------------------------------
+
+
+ ---------------------------------------------------------------------------------
+              Anisotropic Spin Dipole Couplings in Principal Axis System
+ ---------------------------------------------------------------------------------
+
+       Atom             a.u.   MegaHertz   Gauss  10(-4) cm-1        Axes
+
+              Baa    -1.0902   -42.046   -15.003   -14.025  0.0000  0.0000  1.0000
+     1 N(14)  Bbb    -1.0606   -40.905   -14.596   -13.644 -0.0000  1.0000 -0.0000
+              Bcc     2.1508    82.951    29.599    27.669  1.0000  0.0000  0.0000
+ 
+              Baa    -0.1046   -55.822   -19.919   -18.620  0.0000  0.5995  0.8003
+     2 H(1)   Bbb    -0.0175    -9.337    -3.332    -3.115  1.0000 -0.0000  0.0000
+              Bcc     0.1221    65.159    23.250    21.735  0.0000  0.8003 -0.5995
+ 
+              Baa    -0.1046   -55.822   -19.919   -18.620  0.0000 -0.5995  0.8003
+     3 H(1)   Bbb    -0.0175    -9.337    -3.332    -3.115  1.0000  0.0000  0.0000
+              Bcc     0.1221    65.159    23.250    21.735 -0.0000  0.8003  0.5995
+ 
+
+ ---------------------------------------------------------------------------------
+
+ Calculating spin-rotation constants.
+
+ **********************************************************************
+
+            Electrostatic Properties Using The SCF Density.
+
+ **********************************************************************
+
+
+ Warning!  Using spin rather than total density!
+
+ --- Only the electronic contributions will be computed ---
+       Atomic Center    1 is at   0.000000  0.000000  0.140000
+       Atomic Center    2 is at   0.000000  0.800000 -0.490000
+       Atomic Center    3 is at  -0.000000 -0.800000 -0.490000
+ --------------------------------------------------------
+       Center         ----  Spin Dipole Couplings  ----
+                      3XX-RR        3YY-RR        3ZZ-RR
+ --------------------------------------------------------
+     1   Atom        2.150828     -1.060611     -1.090217
+     2   Atom       -0.017499      0.040619     -0.023120
+     3   Atom       -0.017499      0.040619     -0.023120
+ --------------------------------------------------------
+                        XY            XZ            YZ
+ --------------------------------------------------------
+     1   Atom       -0.000000      0.000000      0.000000
+     2   Atom       -0.000000     -0.000000     -0.108800
+     3   Atom       -0.000000     -0.000000      0.108800
+ --------------------------------------------------------
+
+
+ ---------------------------------------------------------------------------------
+              Anisotropic Spin Dipole Couplings in Principal Axis System
+ ---------------------------------------------------------------------------------
+
+       Atom             a.u.   MegaHertz   Gauss  10(-4) cm-1        Axes
+
+              Baa    -1.0902   -42.047   -15.004   -14.025  0.0000  0.0000  1.0000
+     1 N(14)  Bbb    -1.0606   -40.905   -14.596   -13.645 -0.0000  1.0000 -0.0000
+              Bcc     2.1508    82.953    29.600    27.670  1.0000 -0.0000 -0.0000
+ 
+              Baa    -0.1046   -55.821   -19.918   -18.620  0.0000  0.5995  0.8003
+     2 H(1)   Bbb    -0.0175    -9.337    -3.332    -3.114  1.0000 -0.0000  0.0000
+              Bcc     0.1221    65.158    23.250    21.734  0.0000  0.8003 -0.5995
+ 
+              Baa    -0.1046   -55.821   -19.918   -18.620  0.0000 -0.5995  0.8003
+     3 H(1)   Bbb    -0.0175    -9.337    -3.332    -3.114  1.0000  0.0000  0.0000
+              Bcc     0.1221    65.158    23.250    21.734 -0.0000  0.8003  0.5995
+ 
+
+ ---------------------------------------------------------------------------------
+
+ Unable to Open any file for archive entry.
+ 1\1\HOST\SP\UB3LYP\EPR-II\H2N1(2)\USER\DATE\0\\#p ub3lyp/epr-ii nmr pr
+ op=epr\\p_epr\\0,2\N,0,0.,0.,0.14\H,0,0.,0.8,-0.49\H,0,0.,-0.8,-0.49\\
+ Version=ES64L-G16RevC.02\State=2-B1\HF=-55.8936379\S2=0.752756\S2-1=0.
+ \S2A=0.750004\RMSD=9.221e-09\Dipole=0.,0.,-0.8204744\Quadrupole=-0.263
+ 0767,0.9013867,-0.63831,0.,0.,0.\PG=C02V [C2(N1),SGV(H2)]\\@
+ Normal termination of Gaussian 16 at Fri Dec 25 00:46:37 2026.

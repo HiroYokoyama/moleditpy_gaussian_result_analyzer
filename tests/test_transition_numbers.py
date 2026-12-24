@@ -22,6 +22,8 @@ NAMES = (
     "job_outputs/ch3_utd.out",
     "job_outputs/h2co_td_opt.out",
     "result_tables/tda_opt.out",
+    "result_tables/nto_rhf.out",
+    "result_tables/nto_uhf.out",
 )
 MINIMUM = 35
 

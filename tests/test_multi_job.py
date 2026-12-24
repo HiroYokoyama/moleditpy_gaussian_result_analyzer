@@ -157,6 +157,25 @@ class TestJobSelector(unittest.TestCase):
         self.dlg.select_job(0)
         self.assertEqual(len(self.parser.data["jobs"]), 2)
 
+    def test_the_button_switches_between_the_two_sets_of_orbitals(self):
+        path = _sample("result_tables/nto_rhf.out")
+        parser = L.GaussianParser()
+        L.parse_into(parser, path, L.read_gaussian_text(path))
+        dlg = G.GaussianResultAnalyzerDialog(
+            MagicMock(), parser, "", context=MagicMock()
+        )
+        with (
+            patch.object(dlg, "load_structure_3d"),
+            patch.object(dlg, "show_mo_analyzer") as opened,
+        ):
+            dlg.select_job(1)
+            dlg.cmb_job.setCurrentIndex(1)
+            own = parser.data
+            for expected in (parser.checkpoint_view, own):
+                dlg.switch_orbitals()
+                self.assertIs(parser.data, expected)
+        self.assertEqual(opened.call_count, 2)
+
     def test_a_refused_close_keeps_the_current_job(self):
         shown = self.parser.data
         with patch.object(self.dlg, "close_all_sub_dialogs", return_value=False):

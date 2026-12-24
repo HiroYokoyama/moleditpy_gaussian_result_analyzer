@@ -29,6 +29,7 @@ CLAIMS = [
     ("water_6d_mo", "show_density", "DensityDialog"),
     ("result_tables/epr", "show_dos", "DosDialog"),
     ("water_6d_mo", "show_dos", "DosDialog"),
+    ("result_tables/nto_rhf", "show_mo_analyzer", "MODialog"),
     ("result_tables/epr", "show_epr", "ResultTableDialog"),
     ("result_tables/smd", "show_solvation", "ResultTableDialog"),
     ("result_tables/pcm", "show_solvation", "ResultTableDialog"),

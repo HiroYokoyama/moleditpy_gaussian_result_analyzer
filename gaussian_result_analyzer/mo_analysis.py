@@ -32,7 +32,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QMenu,
 )
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QColor, QBrush
 from .utils import (
     BOHR_TO_ANGSTROM,
@@ -221,7 +221,7 @@ class MODialog(QDialog):
         if hasattr(parser, "filename") and parser.filename:
             fpath = parser.filename
             filename_base = os.path.splitext(os.path.basename(fpath))[0]
-            out_dir = cube_folder(fpath)
+            out_dir = cube_folder(fpath, parser)
 
             # Just return the path, don't create dir here (lazy creation requested)
             # Sanitize display ID (which might contain "1 (a)")
@@ -274,6 +274,26 @@ class MODialog(QDialog):
         """Build the orbital tree, visualization controls and action buttons."""
         # Use simpler Vertical Layout to fill the window
         layout = QVBoxLayout(self)
+
+        parser = getattr(self.parent_dlg, "parser", None)
+        other = getattr(parser, "checkpoint_view", None)
+        if isinstance(other, dict):
+            if parser.data is other:
+                text = "Show Molecular Orbitals"
+            elif any("nto_weight" in o for o in other["orbital_energies"]):
+                text = "Show Natural Transition Orbitals"
+            else:
+                text = "Show Natural Orbitals"
+            self.btn_other_orbitals = QPushButton(text)
+            self.btn_other_orbitals.setAutoDefault(False)
+            self.btn_other_orbitals.setToolTip(
+                "The output and its checkpoint hold different orbitals"
+            )
+            # This window is closed by the switch, so its slot has to end first.
+            self.btn_other_orbitals.clicked.connect(
+                lambda: QTimer.singleShot(0, self.parent_dlg.switch_orbitals)
+            )
+            layout.addWidget(self.btn_other_orbitals)
 
         # 1. Visualization Settings (Grouping "Grid" vs "Calc")
         vis_grp = QGroupBox("Visualization Controls")
@@ -516,6 +536,10 @@ class MODialog(QDialog):
             for i, mo in enumerate(self.mo_list):
                 mo["_access_key"] = i
 
+        if any("nto_weight" in mo for mo in self.mo_list):
+            self.setWindowTitle("Natural Transition Orbitals")
+            self.tree.setHeaderLabels(["NTO", "Label", "Occ", "Weight", "E (Eh)"])
+
         # Separate HOMO/LUMO logic for each spin
         spin_mos = {"restricted": [], "alpha": [], "beta": []}
         for mo in self.mo_list:
@@ -624,6 +648,12 @@ class MODialog(QDialog):
                     e,
                 )
 
+            if "nto_weight" in mo:
+                # Pair 1 is the last occupied with the first virtual orbital.
+                pair = h - local_idx + 1 if local_idx <= h else local_idx - h
+                homo_lumo_label = f"{'Hole' if local_idx <= h else 'Electron'} {pair}"
+                ev_text, eh_text = f"{mo['nto_weight']:.4f}", "-"
+
             item = QTreeWidgetItem(
                 [label_id, homo_lumo_label, f"{occ:.2f}", ev_text, eh_text]
             )
@@ -654,7 +684,7 @@ class MODialog(QDialog):
         while iterator.value():
             item = iterator.value()
             # Check column 1 for Label "HOMO"
-            if "HOMO" in item.text(1):
+            if "HOMO" in item.text(1) or item.text(1) == "Hole 1":
                 self.tree.setCurrentItem(item)
                 self.tree.scrollToItem(
                     item, QAbstractItemView.ScrollHint.PositionAtCenter
@@ -1627,8 +1657,15 @@ class MODialog(QDialog):
         try:
             with open(filename, "w", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f)
+                transition = any("nto_weight" in mo for mo in self.mo_list)
                 writer.writerow(
-                    ["MO", "Label", "Occupation", "Energy (eV)", "Energy (Eh)"]
+                    [
+                        "NTO" if transition else "MO",
+                        "Label",
+                        "Occupation",
+                        "Weight" if transition else "Energy (eV)",
+                        "Energy (Eh)",
+                    ]
                 )
 
                 # Iterate tree items to respect current sort/display?
@@ -1687,7 +1724,8 @@ class MODialog(QDialog):
             QMessageBox.information(
                 self,
                 "No Orbital Energies",
-                "These orbitals have no energies to draw (as in a CASSCF run).",
+                "These orbitals have no energies to draw (as in a CASSCF run, or "
+                "natural and natural transition orbitals).",
             )
             return
 
@@ -1734,7 +1772,9 @@ class MODialog(QDialog):
             ):
                 res_dir = os.path.dirname(self.parent_dlg.parser.filename)
                 # Check for dedicated cube dir?
-                cube_dir = cube_folder(self.parent_dlg.parser.filename)
+                cube_dir = cube_folder(
+                    self.parent_dlg.parser.filename, self.parent_dlg.parser
+                )
                 if os.path.exists(cube_dir):
                     res_dir = cube_dir
 

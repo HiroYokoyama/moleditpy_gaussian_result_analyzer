@@ -44,9 +44,9 @@ data. The **Analysis** menu has these and the rest.
 |---|---|
 | ![Density of states of formaldehyde](img/dos.png) | ![Vibrationally resolved absorption spectrum of glyoxal](img/vibronic.png) |
 
-| VCD spectrum | |
+| VCD spectrum | Natural transition orbitals |
 |---|---|
-| ![VCD spectrum of hydrogen peroxide](img/vcd.png) | |
+| ![VCD spectrum of hydrogen peroxide](img/vcd.png) | ![Natural transition orbitals of formaldehyde with their weights](img/nto.png) |
 
 | Atomic charges | NMR |
 |---|---|
@@ -116,6 +116,12 @@ plugin handles it.
 ## Output files and formatted checkpoints
 
 The plugin reads the `.log`/`.out` and the `.fchk`/`.fch`, all through the same **Open** button, File > Open or a drop. Opening either one also uses the other when it sits beside it with the same name and comes from the same job, so a job without `Pop=Full` still shows 3D orbitals from `formchk job.chk job.fchk`. A checkpoint alone gives structure, orbitals, charges, dipole, forces, modes, excited states (multiplicity, length- and velocity-gauge oscillator and rotatory strengths, no symmetry labels or orbital contributions) and optimization steps; the SCF trace, thermochemistry, NMR, NBO tables and Hirshfeld charges need the log.
+
+When the checkpoint holds natural transition orbitals (`Pop=(NTO,SaveNTO)`) or natural orbitals (`Guess=(Save,Only,NaturalOrbitals)`) and the output its own molecular orbitals, both can be shown: a button in the MO window, or the list in the main window, switches between them.
+
+> **Note**: a checkpoint holds one set of orbitals, so `SaveNTO` replaces the molecular orbitals in it. The log keeps both, when each job prints them (`Pop=Full`). To keep both checkpoints, run the NTO job with `%OldChk=td.chk` and `%Chk=nto.chk`.
+>
+> A checkpoint does not say that it holds natural transition orbitals. Keep the `.log`/`.out` beside it: the plugin reads `SaveNTO` there. A `.fchk` opened alone is shown as Gaussian wrote it, with the weights of the transition orbitals in the energy columns.
 
 A rigid scan (`Scan`) prints its population analysis for the first point only, so the charges, dipole and orbital energies are left out rather than shown with the last point's structure.
 

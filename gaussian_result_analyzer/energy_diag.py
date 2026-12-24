@@ -404,7 +404,7 @@ class EnergyDiagramDialog(QDialog):
                     base = os.path.splitext(os.path.basename(main_dlg.parser.filename))[
                         0
                     ]
-                    cube_dir = cube_folder(main_dlg.parser.filename)
+                    cube_dir = cube_folder(main_dlg.parser.filename, main_dlg.parser)
                     own_cube_dir_name = os.path.basename(cube_dir)
                     if os.path.exists(cube_dir) and cube_dir not in search_dirs:
                         search_dirs.append(cube_dir)

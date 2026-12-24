@@ -28,6 +28,11 @@ class ParseCancelled(Exception):
     """Raised by a progress callback to abort ``parse_all`` between steps."""
 
 
+def _have_energies(data):
+    """Whether the orbitals of *data* are listed with their energies."""
+    return any(o["energy"] is not None for o in data["orbital_energies"])
+
+
 class GaussianParser(
     _StructureParsingMixin,
     _ElectronicParsingMixin,
@@ -87,6 +92,8 @@ class GaussianParser(
         }
         self.job_data = []
         self.views = []  # (label, data) to choose from, see _collect_views
+        self.checkpoint_view = None  # data with its natural or transition orbitals
+        self.opened_view = None  # index in views to start with, or None
         self._final_geometry_line = None  # set by parse_basic
 
     #: (method name, label) in execution order. Gradients must be parsed
@@ -202,13 +209,16 @@ class GaussianParser(
         """
         if not self.views:
             return 0
-        jobs = [data for _label, data in self.views[1:] if data.get("atoms")]
+        if self.opened_view is not None:
+            return self.opened_view
+        own = [v for v in self.views if v[1] is not self.checkpoint_view]
+        jobs = [data for _label, data in own[1:] if data.get("atoms")]
         if any(
             data.get(key) != jobs[0].get(key)
             for data in jobs
             for key in ("atoms", "charge", "mult")
         ):
-            return len(self.views) - 1
+            return len(own) - 1
         last = next((d for d in reversed(jobs) if d.get("orbital_energies")), {})
         if self.data.get("mo_coeffs") and last and not last.get("mo_coeffs"):
             energies = (
@@ -216,7 +226,7 @@ class GaussianParser(
                 *(d.get("scf_energy") for d in jobs if d.get("mo_coeffs")),
             )
             if None in energies or abs(energies[0] - energies[-1]) > 1e-6:
-                return len(self.views) - 1
+                return len(own) - 1
         return 0
 
     @staticmethod
@@ -332,10 +342,24 @@ class GaussianParser(
         """Take the orbitals from a checkpoint of this job; say why not otherwise."""
         sections = fchk.read_sections(content)
         reason = fchk.why_it_differs(self.data, sections)
-        if not reason:
+        if reason:
+            return reason
+        data = self.data
+        self.data = taken = dict(data)
+        try:
             if not self._take_orbitals(sections):
                 return "it has no complete molecular orbitals and basis set"
-        return reason
+        finally:
+            self.data = data
+        # The numbers of the output, as in its transitions, are those of its own MOs.
+        if _have_energies(data) and not _have_energies(taken):
+            self.checkpoint_view = taken
+            return (
+                "it holds natural or natural transition orbitals, not the molecular "
+                "orbitals of the output; they can be chosen as a separate entry"
+            )
+        data.update(taken)
+        return ""
 
     def _take_orbitals(self, sections):
         """Replace orbitals and basis with the checkpoint's, when it has them."""
@@ -352,7 +376,11 @@ class GaussianParser(
         self.data["basis_set_shells"] = shells
         if sections.get("Nuclear charges"):
             self.data["nuclear_charges"] = list(sections["Nuclear charges"])
-        self.parse_orbital_energies()
+        # The route in a checkpoint is not always that of the job that wrote last.
+        ranges = self._job_ranges() if self.lines else []
+        routes = [sections.get("Route", "")]
+        routes += [_route_text(self.lines[slice(*r)]) or "" for r in ranges[-1:]]
+        self.parse_orbital_energies(checkpoint_route=" ".join(routes))
         return True
 
     def parse_all(self, progress=None):

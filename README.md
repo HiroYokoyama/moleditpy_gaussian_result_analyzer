@@ -119,7 +119,9 @@ The plugin reads the `.log`/`.out` and the `.fchk`/`.fch`, all through the same 
 
 When the checkpoint holds natural transition orbitals (`Pop=(NTO,SaveNTO)`) or natural orbitals (`Guess=(Save,Only,NaturalOrbitals)`) and the output its own molecular orbitals, both can be shown: a button in the MO window, or the list in the main window, switches between them.
 
-> **Note**: a checkpoint does not say that it holds natural transition orbitals. Keep the `.log`/`.out` beside it: the plugin reads `SaveNTO` there. A `.fchk` opened alone is shown as Gaussian wrote it, with the weights of the transition orbitals in the energy columns.
+> **Note**: a checkpoint holds one set of orbitals, so `SaveNTO` replaces the molecular orbitals in it. The log keeps both, when each job prints them (`Pop=Full`). To keep both checkpoints, run the NTO job with `%OldChk=td.chk` and `%Chk=nto.chk`.
+>
+> A checkpoint does not say that it holds natural transition orbitals. Keep the `.log`/`.out` beside it: the plugin reads `SaveNTO` there. A `.fchk` opened alone is shown as Gaussian wrote it, with the weights of the transition orbitals in the energy columns.
 
 A rigid scan (`Scan`) prints its population analysis for the first point only, so the charges, dipole and orbital energies are left out rather than shown with the last point's structure.
 

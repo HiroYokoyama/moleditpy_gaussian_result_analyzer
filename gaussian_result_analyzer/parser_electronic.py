@@ -292,7 +292,7 @@ class _ElectronicParsingMixin:
         if printed is None:
             return ""
         start, end = next(r for r in self._job_ranges() if r[0] <= printed < r[1])
-        return _route_text(self.lines[start:end])
+        return _route_text(self.lines[start:end]) or ""
 
     def _summary_heads_transition_table(self):
         """Whether the last eigenvalue lines are those of transition orbitals."""

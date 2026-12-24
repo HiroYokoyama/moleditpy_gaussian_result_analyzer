@@ -379,7 +379,7 @@ class GaussianParser(
         # The route in a checkpoint is not always that of the job that wrote last.
         ranges = self._job_ranges() if self.lines else []
         routes = [sections.get("Route", "")]
-        routes += [_route_text(self.lines[slice(*r)]) for r in ranges[-1:]]
+        routes += [_route_text(self.lines[slice(*r)]) or "" for r in ranges[-1:]]
         self.parse_orbital_energies(checkpoint_route=" ".join(routes))
         return True
 

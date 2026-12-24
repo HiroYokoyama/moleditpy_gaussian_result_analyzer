@@ -172,8 +172,11 @@ class DosDialog(_CurveDialog):
     def curves(self):
         """Energy, then total and occupied DOS of each spin channel."""
         low, high = sorted((self.spin_min.value(), self.spin_max.value()))
-        grid = np.linspace(low, high if high > low else low + 1.0, 2000)
+        high = high if high > low else low + 1.0
         fwhm = self.spin_fwhm.value()
+        # Ten points per width, or narrow levels fall between the points.
+        count = min(50_000, max(2000, int(10 * (high - low) / fwhm)))
+        grid = np.linspace(low, high, count)
         headers, columns = ["Energy (eV)"], [grid]
         for spin, levels in self.levels.items():
             # A restricted level holds one state of each spin.

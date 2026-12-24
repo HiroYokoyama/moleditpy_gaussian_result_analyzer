@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.5.1 — 2026-12-25
+
+An audit of the ORCA Result Analyzer 6.5 was repeated on this plugin. Two of its twelve findings applied here.
+
+### Wrong results
+
+- (up to 2.5.0) Orbitals of a checkpoint of a rigid scan can belong to another point than the structure in the file. They were drawn without a warning. The orbital window now checks that the orbitals are normalised in the basis set at the structure shown, and says so when they are not. Semi-empirical orbitals, which refer to an orthogonalised basis, are announced too. Redo orbital figures made from checkpoints of rigid scans; a log with printed orbitals (`Pop=Full`) is not affected.
+
+### Fixed
+
+- (2.5.0) Density of states with a FWHM below about 0.05 eV: narrow levels fell between the points of the curve and had wrong heights.
+
+### Verification
+
+- 58 logs of optimizations, scans and IRC runs were cut at 14 places each, as in a running job. Wherever orbitals were shown, they were normalised at the structure shown.
+
 ## 2.5.0 — 2026-12-25
 
 The new windows are in the `Analysis` menu. How the numbers were checked is described under Verification.

@@ -46,6 +46,14 @@ def cube_is_current(path, source):
         return True  # no output on disk to compare with
 
 
+def nto_title(data):
+    """Name of the natural transition orbitals in *data*, with their state."""
+    state = (data or {}).get("nto_state")
+    if not state:
+        return "Natural Transition Orbitals"
+    return f"Natural Transition Orbitals (State{'s' if '-' in state else ''} {state})"
+
+
 def cube_folder(path, parser=None):
     """Folder for the cubes of the output *path*: "job_cubes" beside "job.log".
 

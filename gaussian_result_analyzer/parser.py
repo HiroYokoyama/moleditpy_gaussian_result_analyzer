@@ -88,6 +88,7 @@ class GaussianParser(
             "vibronic": None,
             "fchk_path": "",
             "fchk_note": "",
+            "nto_state": "",  # N of Density=Transition=N, when the orbitals are NTOs
             "jobs": [],  # One summary per Link1 job step; see job_summary
         }
         self.job_data = []
@@ -380,7 +381,7 @@ class GaussianParser(
         ranges = self._job_ranges() if self.lines else []
         routes = [sections.get("Route", "")]
         routes += [_route_text(self.lines[slice(*r)]) or "" for r in ranges[-1:]]
-        self.parse_orbital_energies(checkpoint_route=" ".join(routes))
+        self.parse_orbital_energies(checkpoint_route="\n".join(routes))
         return True
 
     def parse_all(self, progress=None):

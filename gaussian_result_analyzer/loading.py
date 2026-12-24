@@ -11,6 +11,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QApplication, QProgressDialog
 
 from .fchk import FCHK_EXTENSIONS, looks_like_fchk
+from .utils import nto_title
 from .parser import GaussianParser, ParseCancelled
 
 #: Tried in order for BOM-less files. UTF-16 is deliberately absent: almost any
@@ -31,6 +32,7 @@ _FROM_FCHK = (
     "cartesian_f",
     "basis_set_shells",
     "nuclear_charges",
+    "nto_state",
     "multiconfigurational",
     "orbital_energies",
     "mos",
@@ -171,9 +173,9 @@ def _add_checkpoint_view(parser, fchk_path):
     """Let the orbitals of a checkpoint be chosen beside those of the output."""
     data = parser.checkpoint_view
     kind = (
-        "Natural transition orbitals"
+        nto_title(data)
         if any("nto_weight" in o for o in data["orbital_energies"])
-        else "Natural orbitals"
+        else "Natural Orbitals"
     )
     name = os.path.basename(fchk_path)
     data["fchk_path"] = fchk_path

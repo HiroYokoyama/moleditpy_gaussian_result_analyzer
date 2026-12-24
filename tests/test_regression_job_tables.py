@@ -304,10 +304,33 @@ class TestTransitionOrbitals(unittest.TestCase):
         data = _data("nto_rhf.fchk")
         self.assertIn("nto_weight", data["orbital_energies"][0])
         self.assertEqual(
-            data["fchk_note"], "Natural transition orbitals from nto_rhf.fchk."
+            data["fchk_note"],
+            "Natural Transition Orbitals (State 1) from nto_rhf.fchk.",
         )
         self.assertTrue(data["jobs"])  # the output was read too
         self.assertEqual([s["transitions"] for s in data["tddft"]], [[]] * 3)
+
+    def test_the_state_is_the_one_asked_for(self):
+        state = gui_harness.load_isolated("parser_electronic")._transition_state
+        for route, expected in (
+            ("#p Density=(Check,Transition=3) Pop=(NTO,SaveNTO)", "3"),
+            ("#p density=transition=2 pop=(savento)", "2"),
+            ("#p Density=(Check,Transition=(3,1)) Pop=SaveNTO", "3-1"),
+            ("#p Density=(Check,Transition=(2,0)) Pop=SaveNTO", "2"),
+            ("#p Density=Transition=1 Pop=SaveNTO\n#p TD Density=Transition=4", "1"),
+            ("#p Pop=SaveNTO", ""),
+        ):
+            with self.subTest(route):
+                self.assertEqual(state(route), expected)
+
+    def test_a_job_of_its_own_for_another_state(self):
+        for name in ("nto_state3.out", "nto_state3.fchk"):
+            with self.subTest(name):
+                data = _data(name)
+                self.assertEqual(data["nto_state"], "3")
+                weights = [o["nto_weight"] for o in data["orbital_energies"]]
+                self.assertAlmostEqual(weights[7], 1.00125, places=5)
+                self.assertAlmostEqual(weights[7], weights[8], places=7)
 
     def test_both_sets_can_be_chosen(self):
         loading = gui_harness.load_isolated("loading")
@@ -316,7 +339,9 @@ class TestTransitionOrbitals(unittest.TestCase):
             loading.parse_into(parser, _path(name), _text(name))
             label, other = parser.views[-1]
             with self.subTest(opened=name):
-                self.assertEqual(label, "Natural transition orbitals (nto_rhf.fchk)")
+                self.assertEqual(
+                    label, "Natural Transition Orbitals (State 1) (nto_rhf.fchk)"
+                )
                 self.assertIs(other, parser.checkpoint_view)
                 self.assertIn("nto_weight", other["orbital_energies"][0])
                 self.assertEqual(parser.data is other, name.endswith(".fchk"))

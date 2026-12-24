@@ -39,6 +39,21 @@ def _is_number(text):
 _NATURAL = re.compile(r"NATURAL|\b(?:SAVE)?NO\b", re.IGNORECASE)
 
 
+_TRANSITION = re.compile(r"\bTRANSITION\s*=\s*(\d+|\(\s*\d+\s*(?:,\s*\d+\s*)?\))")
+
+
+def _transition_state(routes):
+    """What Density=Transition=N asks for: "3", "3-1" between two states, or ""."""
+    for route in reversed(routes.upper().splitlines()):
+        if "NTO" not in route:
+            continue
+        match = _TRANSITION.search(route)
+        numbers = re.findall(r"\d+", match.group(1)) if match else []
+        # The second state of (N,0) is the ground state.
+        return "-".join(numbers[:1] if numbers[1:] == ["0"] else numbers)
+    return ""
+
+
 class _ElectronicParsingMixin:
     """Parsing of orbitals, the basis set and SCF convergence."""
 
@@ -209,6 +224,9 @@ class _ElectronicParsingMixin:
             for mo in self.data["mo_coeffs"].values():
                 mo["energy"] = None
                 mo["nto_weight"] = weights[mo["spin"], mo["id"]]
+            self.data["nto_state"] = _transition_state(
+                self._orbital_route() if checkpoint_route is None else checkpoint_route
+            )
         # CASSCF prints a zero for every orbital.
         if len(entries) > 1 and all(e[2] == 0.0 for e in entries):
             # Also when a later job only prints them again (Guess=Only).

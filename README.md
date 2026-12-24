@@ -117,7 +117,7 @@ plugin handles it.
 
 The plugin reads the `.log`/`.out` and the `.fchk`/`.fch`, all through the same **Open** button, File > Open or a drop. Opening either one also uses the other when it sits beside it with the same name and comes from the same job, so a job without `Pop=Full` still shows 3D orbitals from `formchk job.chk job.fchk`. A checkpoint alone gives structure, orbitals, charges, dipole, forces, modes, excited states (multiplicity, length- and velocity-gauge oscillator and rotatory strengths, no symmetry labels or orbital contributions) and optimization steps; the SCF trace, thermochemistry, NMR, NBO tables and Hirshfeld charges need the log.
 
-When the checkpoint holds natural transition orbitals (`Pop=(NTO,SaveNTO)`) or natural orbitals (`Guess=(Save,Only,NaturalOrbitals)`) and the output its own molecular orbitals, both can be shown: a button in the MO window, or the list in the main window, switches between them.
+When the checkpoint holds natural transition orbitals (`Pop=(NTO,SaveNTO)`) or natural orbitals (`Guess=(Save,Only,NaturalOrbitals)`) and the output its own molecular orbitals, both can be shown: a button in the MO window, or the list in the main window, switches between them. The title says which excited state they belong to (`Density=Transition=N`). A checkpoint holds the orbitals of one state, so run one NTO job per state.
 
 > **Note**: a checkpoint holds one set of orbitals, so `SaveNTO` replaces the molecular orbitals in it. The log keeps both, when each job prints them (`Pop=Full`). To keep both checkpoints, run the NTO job with `%OldChk=td.chk` and `%Chk=nto.chk`.
 >

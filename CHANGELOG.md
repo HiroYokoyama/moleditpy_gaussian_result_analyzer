@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.5.4 — 2026-12-25
+
+### Improved
+
+- Natural transition orbitals: the title of the orbital window, its button and the list in the main window now say which excited state they belong to, such as `Natural Transition Orbitals (State 1)`. The number is the one the job asked for with `Density=Transition=N`; without it there is none.
+
+### Verification
+
+- Checked with Gaussian 16 jobs of formaldehyde that ask for state 1, 2 and 3: states 1 and 3 in jobs of their own reading one TD checkpoint (`%OldChk`), state 2 within the TD job. The number and the weights agree with each log. State 3 is in the test suite.
+
 ## 2.5.3 — 2026-12-25
 
 ### Wrong results

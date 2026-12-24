@@ -37,6 +37,7 @@ from PySide6.QtGui import QColor, QBrush
 from .utils import (
     BOHR_TO_ANGSTROM,
     cube_folder,
+    nto_title,
     cube_holds_other_orbital,
     cube_is_current,
     get_default_export_path,
@@ -281,7 +282,7 @@ class MODialog(QDialog):
             if parser.data is other:
                 text = "Show Molecular Orbitals"
             elif any("nto_weight" in o for o in other["orbital_energies"]):
-                text = "Show Natural Transition Orbitals"
+                text = f"Show {nto_title(other)}"
             else:
                 text = "Show Natural Orbitals"
             self.btn_other_orbitals = QPushButton(text)
@@ -537,7 +538,8 @@ class MODialog(QDialog):
                 mo["_access_key"] = i
 
         if any("nto_weight" in mo for mo in self.mo_list):
-            self.setWindowTitle("Natural Transition Orbitals")
+            data = getattr(getattr(self.parent_dlg, "parser", None), "data", None)
+            self.setWindowTitle(nto_title(data if isinstance(data, dict) else {}))
             self.tree.setHeaderLabels(["NTO", "Label", "Occ", "Weight", "E (Eh)"])
 
         # Separate HOMO/LUMO logic for each spin

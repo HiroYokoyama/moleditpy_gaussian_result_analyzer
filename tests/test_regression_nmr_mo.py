@@ -41,6 +41,7 @@ def _add_mo_helpers(stub):
     for name in (
         "BOHR_TO_ANGSTROM",
         "cube_folder",
+        "nto_title",
         "cube_holds_other_orbital",
         "mo_number",
     ):

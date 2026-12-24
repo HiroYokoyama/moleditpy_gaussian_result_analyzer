@@ -24,8 +24,9 @@ _PKG = os.path.normpath(
 # Ratchet. Lower it whenever handlers are narrowed; never raise it without a
 # reason in the commit message. Was 212 before the 3.12.2 narrowing pass, 50
 # before the 4.0.0 narrow-or-justify pass, 46 before the cancellable NMR
-# coupling simulation.
-_MAX_BROAD_HANDLERS = 40
+# coupling simulation. 40 before the thread that computes the electrostatic
+# potential, whose failure has to reach the window.
+_MAX_BROAD_HANDLERS = 41
 
 # A surviving broad handler must name one of these on the `except` line or
 # the line above it (see test_broad_handlers_carry_a_reason_category).
@@ -45,6 +46,7 @@ _FULLY_NARROWED = {
     "parser_electronic.py",
     "parser_properties.py",
     "parser_spectra.py",
+    "parser_results.py",
 }
 
 

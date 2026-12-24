@@ -23,9 +23,17 @@ from PySide6.QtWidgets import (
 )
 from PySide6.QtGui import QAction, QIcon, QDesktopServices
 from PySide6.QtCore import QSize, Qt, QObject, QEvent, QTimer, QUrl
+from .curve_analysis import DosDialog, VibronicDialog
+from .density_analysis import DensityDialog
 from .fixed_theme import FixedTheme
 from .loading import load_gaussian_parser
 from .parser import classify_imaginary
+from .result_tables import (
+    ResultTableDialog,
+    counterpoise_tabs,
+    epr_tabs,
+    solvation_tabs,
+)
 from .settings import load_section, save_section
 from .utils import (
     normalize_atom_symbol,
@@ -455,6 +463,13 @@ class GaussianResultAnalyzerDialog(QDialog):
             ("Properties", self.show_properties),
             ("Bond Analysis", self.show_bond_analysis),
             ("Energy Components", self.show_energy_components),
+            (None, None),
+            ("Electron Density / ESP", self.show_density),
+            ("Density of States", self.show_dos),
+            ("EPR", self.show_epr),
+            ("Vibronic Spectrum (FC / HT)", self.show_vibronic),
+            ("Solvation", self.show_solvation),
+            ("Counterpoise Correction", self.show_counterpoise),
         ]
         for label, slot in analysis_items:
             if label is None:
@@ -921,6 +936,12 @@ class GaussianResultAnalyzerDialog(QDialog):
             "props_dlg",
             "bond_dlg",
             "energy_dlg",
+            "density_dlg",
+            "dos_dlg",
+            "epr_dlg",
+            "vibronic_dlg",
+            "solvation_dlg",
+            "counterpoise_dlg",
         ]
         for attr in dialog_attrs:
             if getattr(self, attr, None) is not None:
@@ -1597,6 +1618,88 @@ class GaussianResultAnalyzerDialog(QDialog):
                 )
         self.bond_dlg = BondAnalysisDialog(self, data)
         self.bond_dlg.show()
+
+    def _replace_dialog(self, attr, dialog):
+        """Show *dialog* in place of the one *attr* holds."""
+        old = getattr(self, attr, None)
+        if old is not None:
+            try:
+                old.close()
+            except (RuntimeError, AttributeError) as e:
+                logging.warning("Could not close the existing %s: %s", attr, e)
+        setattr(self, attr, dialog)
+        dialog.show()
+
+    def _show_tables(self, attr, title, tabs):
+        """Open *tabs* in a table window, or say that there is no such data."""
+        if not tabs:
+            QMessageBox.information(self, title, "This output has no such data.")
+            return
+        self._replace_dialog(
+            attr, ResultTableDialog(self, title, tabs, self.parser.filename)
+        )
+
+    def show_density(self):
+        """Open the electron density, spin density and electrostatic potential."""
+        if not self.parser.data.get("mo_coeffs"):
+            QMessageBox.information(
+                self,
+                "Electron Density / ESP",
+                "This output has no orbital coefficients. Gaussian prints them with "
+                "Pop=Full GFInput IOp(6/7=3); a formatted checkpoint (.fchk) has them too.",
+            )
+            return
+        old = getattr(self, "density_dlg", None)
+        if old is not None:  # it saves its settings, which the new one reads
+            try:
+                old.close()
+            except RuntimeError as e:
+                logging.warning("Could not close the density window: %s", e)
+        self.load_structure_3d()
+        self._replace_dialog("density_dlg", DensityDialog(self))
+
+    def show_dos(self):
+        """Open the density of states of the orbital energies."""
+        orbitals = self.parser.data.get("orbital_energies")
+        if not orbitals:
+            QMessageBox.information(
+                self, "Density of States", "This output has no orbital energies."
+            )
+            return
+        self._replace_dialog("dos_dlg", DosDialog(self, orbitals, self.parser.filename))
+
+    def show_epr(self):
+        """Open the g tensor and hyperfine couplings."""
+        self._show_tables("epr_dlg", "EPR", epr_tabs(self.parser.data))
+
+    def show_solvation(self):
+        """Open the energies and settings of the solvent model."""
+        self._show_tables(
+            "solvation_dlg", "Solvation", solvation_tabs(self.parser.data)
+        )
+
+    def show_counterpoise(self):
+        """Open the counterpoise summary."""
+        self._show_tables(
+            "counterpoise_dlg",
+            "Counterpoise Correction",
+            counterpoise_tabs(self.parser.data),
+        )
+
+    def show_vibronic(self):
+        """Open the Franck-Condon / Herzberg-Teller spectrum."""
+        vibronic = self.parser.data.get("vibronic")
+        if not vibronic:
+            QMessageBox.information(
+                self,
+                "Vibronic Spectrum",
+                "This output has no Franck-Condon or Herzberg-Teller spectrum "
+                "(Freq=FC, HT or FCHT).",
+            )
+            return
+        self._replace_dialog(
+            "vibronic_dlg", VibronicDialog(self, vibronic, self.parser.filename)
+        )
 
     def show_energy_components(self):
         """Open the Energy Components dialog on the parsed post-HF energy terms."""

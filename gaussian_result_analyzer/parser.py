@@ -6,6 +6,7 @@ from .parser_structure import _JOB_STEP, _StructureParsingMixin, _route_text
 from . import fchk
 from .parser_electronic import _ElectronicParsingMixin
 from .parser_properties import _PropertyParsingMixin, AU_TO_DEBYE
+from .parser_results import _ResultsParsingMixin
 from .parser_spectra import (
     _SpectraParsingMixin,
     IMAGINARY_FREQ_THRESHOLD,
@@ -32,6 +33,7 @@ class GaussianParser(
     _ElectronicParsingMixin,
     _PropertyParsingMixin,
     _SpectraParsingMixin,
+    _ResultsParsingMixin,
 ):
     """Parser for Gaussian output files (.log, .out)"""
 
@@ -66,6 +68,18 @@ class GaussianParser(
             "scan_steps": [],
             "all_steps": [],
             "termination_status": "Running",
+            "nuclear_charges": [],  # per atom, reduced by an ECP
+            "rotational_constants": [],  # GHz
+            "multipoles": [],  # moments beyond the dipole
+            "polarizabilities": [],
+            "hyperpolarizabilities": [],
+            "isotropic_polarizabilities": [],
+            "optical_rotation": [],
+            "g_tensor": None,
+            "hyperfine": [],
+            "solvation": None,
+            "counterpoise": [],
+            "vibronic": None,
             "fchk_path": "",
             "fchk_note": "",
             "jobs": [],  # One summary per Link1 job step; see job_summary
@@ -102,6 +116,13 @@ class GaussianParser(
         ("parse_basis_set", "Reading basis set"),
         ("parse_scf_trace", "Reading SCF convergence"),
         ("parse_scan_results_table", "Reading scan results"),
+        ("parse_nuclear_charges", "Reading nuclear charges"),
+        ("parse_multipoles", "Reading multipole moments"),
+        ("parse_polarizabilities", "Reading polarizabilities"),
+        ("parse_epr", "Reading EPR parameters"),
+        ("parse_solvation", "Reading solvation model"),
+        ("parse_counterpoise", "Reading counterpoise correction"),
+        ("parse_vibronic", "Reading vibronic spectrum"),
     )
 
     def load_from_memory(self, content, filename="", progress=None):
@@ -252,6 +273,7 @@ class GaussianParser(
         data["coords"] = coords
         data["lattice"] = fchk.translation_vectors(sections) or []
         data["charge"] = sections.get("Charge", 0)
+        data["nuclear_charges"] = sections.get("Nuclear charges") or []
         data["mult"] = sections.get("Multiplicity", 1)
         data["scf_energy"] = sections.get("SCF Energy", sections.get("Total Energy"))
         data["version"] = sections.get("Gaussian Version")
@@ -325,6 +347,8 @@ class GaussianParser(
         self.data["cartesian_d"] = 2 in types
         self.data["cartesian_f"] = 3 in types
         self.data["basis_set_shells"] = shells
+        if sections.get("Nuclear charges"):
+            self.data["nuclear_charges"] = list(sections["Nuclear charges"])
         self.parse_orbital_energies()
         return True
 

@@ -353,6 +353,8 @@ class _StructureParsingMixin:
             "energy_components": [],
             "spin_s2": None,
             "dispersion": None,
+            "multipoles": [],
+            "hyperfine": [],
         }
         for key in self.data:
             if key.startswith("nbo_"):
@@ -438,6 +440,8 @@ class _StructureParsingMixin:
         self.data["mo_coeffs"] = {}
         self.data["orbital_energies"] = []
         self.data["mos"] = []
+        self.data["multipoles"] = []
+        self.data["hyperfine"] = []
         for key in (
             "nbo_orbitals",
             "nbo_perturbation",

@@ -1,5 +1,40 @@
 # Changelog
 
+## 2.5.0 — 2026-12-25
+
+The new windows are in the `Analysis` menu. How the numbers were checked is described under Verification.
+
+### Added
+
+- `Electron Density / ESP`: isosurfaces of the electron density and the spin density, and the electrostatic potential mapped on the electron density. They are computed from the basis set and the occupied orbitals of the log or the checkpoint, and refused when an occupied orbital is missing. After MP2, coupled cluster or TD-DFT they are those of the SCF orbitals.
+  - Isovalue, colors, opacity and grid are kept separately for each of the three, and saved.
+  - The potential has the color maps of the Mapped Cube Viewer plugin (`jet_r` by default: red where negative), an adjustable range and `Fit to Surface`. Its lowest and highest values on the surface are given in a.u. and kcal/mol.
+  - Effective core potentials are taken into account in the nuclear charges. A log names them only with `GFInput` or `GFPrint`; without them the potential is refused when the charges do not add up.
+  - Cube files and potentials already computed are reused as long as the orbitals, the geometry, the grid and the plugin version are the same.
+- Density of states from the orbital energies, with alpha and beta mirrored, adjustable broadening, and PNG and CSV export. It is the total one, not projected on atoms.
+- `VCD` in the spectrum window of the frequencies, and a VCD column in the mode table.
+- `Vibronic Spectrum (FC / HT)`: absorption, emission and ionization spectra of `Freq=FC`, `HT` and `FCHT` in nm, eV or cm⁻¹, with the parts by number of excited modes and the assigned bands.
+- `EPR`: g tensor, isotropic Fermi contact couplings and anisotropic spin-dipole couplings with their axes.
+- `Solvation`: settings of PCM and SMD, and their non-electrostatic energies.
+- `Counterpoise Correction`: corrected energy, BSSE and complexation energies.
+- `Properties` has tabs for the rotational constants, the quadrupole to hexadecapole moments, static and dynamic polarizability and hyperpolarizability, and optical rotation.
+
+### Verification
+
+Reference jobs were run for this release with Gaussian 16. All comparisons below are part of the test suite and run in CI.
+
+What Gaussian prints is shown as printed. The tests compare it with numbers in the outputs: g tensor, hyperfine couplings, multipole moments, static and dynamic polarizability and hyperpolarizability, optical rotation, VCD, vibronic bands and curves, PCM, SMD and counterpoise.
+
+What the plugin computes itself is compared with Gaussian's own result for the same six molecules (H2CO, NH2, FeO, AgCl with effective core potentials, OH and O2; closed-shell, open-shell and ROHF), at every one of the 1,728 points of each grid:
+
+| Quantity | Reference | Largest difference from a checkpoint | from a log |
+|---|---|---|---|
+| Electron density | `cubegen FDensity` | 1.5e-5 (relative) | 4.4e-5 (relative) |
+| Spin density | `cubegen FSpin` | 1.8e-6 a.u. | 6.9e-6 a.u. |
+| Electrostatic potential | `cubegen Potential` | 6.5e-5 a.u. close to a nucleus, where the potential is 13 a.u.; median below 4e-8 | 8.3e-5 a.u.; median below 1.4e-5 |
+
+`FDensity` and `FSpin` are used because `cubegen Density` leaves out the core orbitals. The log has fewer digits than the checkpoint, which explains its larger differences.
+
 ## 2.4.1 — 2026-12-23
 
 ### Added

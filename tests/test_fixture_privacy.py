@@ -1,5 +1,6 @@
 """Every committed fixture must be free of the machine, the account and the paths."""
 
+import lzma
 import os
 import re
 import unittest
@@ -48,17 +49,29 @@ def _checkpoints():
     return sorted(f for f in os.listdir(SAMPLES) if f.endswith(".fchk"))
 
 
+def _reference_outputs():
+    """Files of the property and grid jobs, as paths below SAMPLES."""
+    return [
+        f"{folder}/{name}"
+        for folder in ("result_tables", "cubegen")
+        for name in sorted(os.listdir(os.path.join(SAMPLES, folder)))
+    ]
+
+
 def _read(name):
-    with open(os.path.join(SAMPLES, name), encoding="utf-8") as handle:
+    path = os.path.join(SAMPLES, name)
+    opener = lzma.open if name.endswith(".xz") else open
+    with opener(path, "rt", encoding="utf-8") as handle:
         return handle.read()
 
 
 class TestFixturePrivacy(unittest.TestCase):
     def test_there_are_fixtures_to_check(self):
         self.assertGreater(len(_samples()), 10)
+        self.assertGreater(len(_reference_outputs()), 25)
 
     def test_no_identifying_text(self):
-        for name in _samples() + _job_outputs(".out"):
+        for name in _samples() + _job_outputs(".out") + _reference_outputs():
             text = _read(name)
             for label, pattern in _FORBIDDEN.items():
                 with self.subTest(fixture=name, kind=label):
@@ -75,7 +88,7 @@ class TestFixturePrivacy(unittest.TestCase):
                     self.assertIsNone(pattern.search(text))
 
     def test_archive_entries_carry_placeholders(self):
-        for name in _samples() + _job_outputs(".out"):
+        for name in _samples() + _job_outputs(".out") + _reference_outputs():
             lines = _read(name).splitlines()
             for i, line in enumerate(lines):
                 if not _ARCHIVE.match(line):

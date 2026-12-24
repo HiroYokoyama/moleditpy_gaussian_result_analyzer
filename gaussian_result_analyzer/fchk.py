@@ -27,6 +27,7 @@ _HEADER = re.compile(r"^(\S.{0,39}?)\s+([IRCL])(\s+N=)?\s+(\S+)\s*$")
 
 #: Sections read; the rest of a large file is skipped without converting it.
 _WANTED = {
+    "Nuclear charges",
     "Number of atoms",
     "Route",
     "Charge",

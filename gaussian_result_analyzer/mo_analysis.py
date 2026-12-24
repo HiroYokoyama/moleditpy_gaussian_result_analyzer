@@ -44,6 +44,7 @@ from .utils import (
     notify,
     orbital_source,
 )
+from .density import orbital_norms
 from .settings import load_section, save_section
 import logging
 
@@ -179,6 +180,8 @@ _RUNNING_WORKERS = set()
 
 class MODialog(QDialog):
     """Dialog listing MOs, generating their cube files and visualizing them in 3D."""
+
+    _norms_reported = False
 
     # pylint: disable=attribute-defined-outside-init
     # Qt/PyVista pattern: label/actor/state attrs are created lazily, not in __init__.
@@ -1185,6 +1188,24 @@ class MODialog(QDialog):
         worker.start()
         return True
 
+    def _check_norms(self, tasks):
+        """Say once when the orbitals do not belong to the basis at this structure."""
+        if self._norms_reported or not tasks:
+            return
+        norms = orbital_norms(tasks[0][2], np.column_stack([t[3] for t in tasks]))
+        if np.abs(norms - 1.0).max() < 0.02:
+            return
+        self._norms_reported = True
+        QMessageBox.warning(
+            self,
+            "Orbitals Do Not Fit",
+            "These orbitals are not normalised in the basis set at this structure "
+            f"(norms from {norms.min():.2f} to {norms.max():.2f}).\n\nThe checkpoint "
+            "of a rigid scan can hold the orbitals of another point; isosurfaces are "
+            "then wrong. Semi-empirical orbitals refer to an orthogonalised basis; "
+            "their isosurfaces are approximate.",
+        )
+
     def _generate_batch_mos(self, keys):
         """Prepare *keys* and compute uncached orbitals in parallel via BatchCalcWorker."""
         pending = []
@@ -1207,6 +1228,7 @@ class MODialog(QDialog):
                 self._display_cube(last_cached_path)
             return False
 
+        self._check_norms(pending)
         if len(pending) == 1:
             key, display_id, engine, dense_vec, out_path = pending[0]
             if not getattr(self, "generation_silent", False):
@@ -1293,6 +1315,7 @@ class MODialog(QDialog):
             self.process_generation_queue()
             return False
 
+        self._check_norms([(key, display_id, engine, dense_vec, out_path)])
         return self._start_single_worker(key, display_id, engine, dense_vec, out_path)
 
     def pick_color(self, which):

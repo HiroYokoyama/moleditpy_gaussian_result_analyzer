@@ -14,7 +14,7 @@ import os
 import re
 import sys
 import unittest
-from unittest.mock import MagicMock
+from unittest.mock import MagicMock, patch
 
 import numpy as np
 
@@ -133,6 +133,23 @@ class TestAgainstCubegen(unittest.TestCase):
             with self.subTest(job=name):
                 norms = self.density.orbital_norms(engine, matrix)
                 self.assertGreater(np.abs(norms - 1.0).max(), 0.3)
+
+    def test_the_orbital_window_announces_such_orbitals_once(self):
+        folder = os.path.join(HERE, "sample_outputs", "job_outputs")
+        for name, expected in (("water_mp2_rigidscan.fchk", 1), (None, 0)):
+            parser = self.parsers["h2co", "fchk"]
+            if name:
+                parser = load_standalone_parser("norms").GaussianParser()
+                with open(os.path.join(folder, name), encoding="utf-8") as fh:
+                    parser.load_fchk(fh.read(), name)
+            engine, matrix, _weights = self._orbitals(parser)
+            dialog = self.mo.MODialog.__new__(self.mo.MODialog)
+            tasks = [("k", "id", engine, column, "path") for column in matrix.T]
+            with self.subTest(job=name):
+                with patch.object(self.mo.QMessageBox, "warning") as warning:
+                    dialog._check_norms(tasks)
+                    dialog._check_norms(tasks)
+                self.assertEqual(warning.call_count, expected)
 
     def test_orbitals_missing_from_a_log_are_noticed(self):
         """A few orbitals only, a cut table, and an alpha set without its beta one."""

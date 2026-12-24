@@ -307,6 +307,20 @@ class TestDensityOfStates(unittest.TestCase):
         self.assertAlmostEqual(float(total.sum() * step), 6.0, 6)
         self.assertAlmostEqual(float(occupied.sum() * step), 3.0, 6)
 
+    def _dialog(self, levels, low, high, fwhm, cut=False):
+        dialog = self.curves.DosDialog.__new__(self.curves.DosDialog)
+        dialog.levels, dialog.homo, dialog.cut = {"restricted": levels}, None, cut
+        for name, value in (("spin_min", low), ("spin_max", high), ("spin_fwhm", fwhm)):
+            setattr(dialog, name, MagicMock(value=MagicMock(return_value=value)))
+        dialog.chk_shift = MagicMock(isChecked=MagicMock(return_value=False))
+        return dialog
+
+    def test_narrow_levels_keep_their_height(self):
+        dialog = self._dialog([(-5.00314, 2.0)], -20, 10, 0.01)
+        _headers, columns = dialog.curves()
+        peak = 2.0 * 2.0 * np.sqrt(np.log(2.0) / np.pi) / 0.01
+        self.assertAlmostEqual(columns[1].max() / peak, 1.0, 2)
+
     def test_levels_by_spin(self):
         levels = self.curves.orbital_levels(_data("epr")["orbital_energies"])
         self.assertEqual(set(levels), {"alpha", "beta"})

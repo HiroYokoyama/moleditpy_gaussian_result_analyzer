@@ -1007,7 +1007,14 @@ class TDDFTDialog(QDialog):
                 y_unit_main = "Intensity (Arb.)"
                 y_unit_sticks = "R (10⁻⁴⁰ cgs)"
 
+        # f = 1000 ln(10) m c^2 / (pi N e^2) * integral of epsilon d(nu), nu in cm-1,
+        # = 4.319e-9 * integral, so the area of a band is f / 4.319e-9 = 2.315e8 f.
+        # The curve is area / (sqrt(pi) sigma) * exp(-((nu - nu0) / sigma)^2) with
+        # sigma = FWHM / (2 sqrt(ln 2)).
         ABS_FACTOR = 2.315e8
+        # R = 3000 ln(10) h c / (32 pi^3 N) * integral of (delta epsilon / nu) d(nu)
+        # = 22.97e-40 cgs * integral; with nu = nu0 over the band, its area is
+        # R nu0 / 22.97 = 0.04355 R nu0, for R in 1e-40 cgs.
         CD_FACTOR = 0.04355
 
         processed_data = []

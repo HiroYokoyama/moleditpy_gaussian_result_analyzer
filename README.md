@@ -76,7 +76,8 @@ All taken from the jobs in `tests/sample_outputs`.
   their own, each with its own isovalue, colors, opacity and grid. The potential is
   mapped on an isosurface of the electron density, with a choice of color maps and an
   adjustable range. They are computed from the occupied orbitals, so they need the same
-  keywords (or a `.fchk`) as the orbitals, and finished results are reused the next time.
+  keywords (or a `.fchk`) as the orbitals, and finished results are
+  reused until **Regenerate** is pressed.
 - **Density of states** (total) from the orbital energies, with alpha and beta mirrored.
 - **Dipole moment** as a vector on the structure.
 - **Frequencies**: normal modes with IR and Raman intensities, VCD rotational

@@ -98,6 +98,10 @@ def state_title(item):
     return title
 
 
+#: Narrowest band width that can be entered in eV (0.8 cm-1).
+MIN_FWHM_EV = 0.0001
+
+
 class TDDFTDialog(QDialog):
     """Dialog plotting TD-DFT/TDA absorption or CD spectra with transition details."""
 
@@ -673,6 +677,8 @@ class TDDFTDialog(QDialog):
                 self.spin_sigma.blockSignals(True)
                 self.combo_sigma_unit.blockSignals(True)
 
+                if settings.get("sigma_unit_idx") == 1:
+                    self.spin_sigma.setMinimum(MIN_FWHM_EV)
                 if "sigma" in settings:
                     self.spin_sigma.setValue(float(settings["sigma"]))
 
@@ -726,6 +732,8 @@ class TDDFTDialog(QDialog):
             new_val = val
 
         self.spin_sigma.blockSignals(True)
+        # The other unit's minimum, 0.1, is 807 cm-1 when it is in eV.
+        self.spin_sigma.setMinimum(MIN_FWHM_EV if curr_idx == 1 else 0.1)
         self.spin_sigma.setValue(new_val)
         self.spin_sigma.setSingleStep(0.1 if curr_idx == 1 else 10.0)
         self.spin_sigma.blockSignals(False)
@@ -958,6 +966,7 @@ class TDDFTDialog(QDialog):
         self.combo_sigma_unit.blockSignals(False)
         self.chk_sticks.blockSignals(False)
         self.chk_physical.blockSignals(False)
+        self.spectrum.show_sticks = True  # its signal was blocked
 
         self.switch_spectrum_type()
 

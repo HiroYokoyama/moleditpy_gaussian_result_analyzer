@@ -799,5 +799,46 @@ class Nbo7OpenShellTablesOfTheWholeMolecule(unittest.TestCase):
         self.assertEqual(rows[0]["total"], 6.48671)
 
 
+class DipoleOfTheMethodsDensity(unittest.TestCase):
+    """The population analysis of a correlated job is of the SCF density."""
+
+    BASE = os.path.dirname(_SAMPLES)
+
+    def _dipole(self, name):
+        parser = _P.GaussianParser()
+        path = os.path.join(self.BASE, *name.split("/"))
+        with open(path, encoding="utf-8") as handle:
+            parser.load_from_memory(handle.read(), path)
+        return parser.data["dipoles"]
+
+    def test_it_is_the_dipole_of_the_forces(self):
+        # "Dipole        =" of each log, in atomic units.
+        for name in (
+            "job_outputs/water_mp2_optfreq.out",
+            "job_outputs/h2co_b2plyp_opt.out",
+            "result_tables/tda_opt.out",
+        ):
+            with self.subTest(name):
+                with open(
+                    os.path.join(self.BASE, *name.split("/")), encoding="utf-8"
+                ) as handle:
+                    line = [l for l in handle if l.startswith(" Dipole        =")][-1]
+                printed = [
+                    float(line[16 + 15 * i : 31 + 15 * i].replace("D", "E"))
+                    for i in range(3)
+                ]
+                dipole = self._dipole(name)
+                for shown, expected in zip(dipole["vector_au"], printed):
+                    self.assertAlmostEqual(shown, expected, places=6)
+                self.assertEqual(dipole["density"], "same as the forces")
+
+    def test_forces_of_another_geometry_are_not_used(self):
+        # G4 optimises with B3LYP; its last population analysis is of a later step.
+        self.assertNotEqual(
+            self._dipole("job_outputs/water_g4.out")["density"], "same as the forces"
+        )
+
+
+
 if __name__ == "__main__":
     unittest.main()

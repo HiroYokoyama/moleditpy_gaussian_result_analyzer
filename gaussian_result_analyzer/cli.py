@@ -195,7 +195,8 @@ def summary_lines(path, data):
         )
     dipole = data.get("dipole")
     if isinstance(dipole, dict) and dipole.get("magnitude_debye") is not None:
-        lines.append(f"Dipole:      {dipole['magnitude_debye']:.4f} D")
+        density = f" (density: {dipole['density']})" if dipole.get("density") else ""
+        lines.append(f"Dipole:      {dipole['magnitude_debye']:.4f} D{density}")
     steps = data.get("scan_steps") or []
     if steps:
         kinds = Counter(step.get("type", "step") for step in steps)

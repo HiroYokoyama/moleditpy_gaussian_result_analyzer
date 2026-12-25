@@ -354,5 +354,22 @@ class TestCopyTable(_ExportCase):
         self.assertEqual(len(lines), 3)
 
 
+class TestSignedCouplings(_ExportCase):
+    def test_the_mean_is_of_the_signed_couplings(self):
+        for values, text in (
+            ((-0.5, 2.5, -0.5), "=0.5"),
+            ((0.0, 12.0, 0.0), "=4.0"),
+            ((-6.0, 6.0, 0.0), ""),
+        ):
+            self.dlg.couplings = [
+                {"atom_idx1": i, "atom_idx2": 3, "coupling": j}
+                for i, j in enumerate(values)
+            ]
+            found = self.dlg.get_j_coupling_string([0, 1, 2])
+            self.assertIn(text, found)
+            self.assertEqual(bool(found), bool(text), found)
+
+
+
 if __name__ == "__main__":
     unittest.main()

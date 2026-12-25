@@ -192,15 +192,15 @@
   },
   "dipole": {
    "abs_sum": 0.0,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 0.0,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "hyperfine": {
    "abs_sum": 513.84524,
@@ -386,15 +386,15 @@
   },
   "dipole": {
    "abs_sum": 10.963825,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 10.963825,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "hyperfine": {
    "abs_sum": 2055.36386,
@@ -592,15 +592,15 @@
   },
   "dipole": {
    "abs_sum": 11.270663,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 11.270663,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 6.000023,
@@ -774,15 +774,15 @@
   },
   "dipole": {
    "abs_sum": 0.0,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 0.0,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "hyperfine": {
    "abs_sum": 1533.17306,
@@ -1004,15 +1004,15 @@
   },
   "dipole": {
    "abs_sum": 0.0,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 0.0,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "jobs": {
    "abs_sum": 46.596105,
@@ -1187,15 +1187,15 @@
   },
   "dipole": {
    "abs_sum": 9.044055,
-   "entries": 6,
+   "entries": 7,
    "sum": 8.530904,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 9.044055,
-   "entries": 6,
+   "entries": 7,
    "sum": 8.530904,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_label": "ONIOM energy",
   "freq_coords": {
@@ -1485,15 +1485,15 @@
   },
   "dipole": {
    "abs_sum": 9.99664,
-   "entries": 6,
+   "entries": 7,
    "sum": 8.910502,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 9.99664,
-   "entries": 6,
+   "entries": 7,
    "sum": 8.910502,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_label": "ONIOM energy",
   "jobs": {
@@ -1625,15 +1625,15 @@
   },
   "dipole": {
    "abs_sum": 10.926967,
-   "entries": 6,
+   "entries": 7,
    "sum": 9.006478,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 10.926967,
-   "entries": 6,
+   "entries": 7,
    "sum": 9.006478,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_label": "ONIOM energy",
   "freq_coords": {
@@ -1924,15 +1924,15 @@
   },
   "dipole": {
    "abs_sum": 10.92936,
-   "entries": 6,
+   "entries": 7,
    "sum": 9.399958,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 10.92936,
-   "entries": 6,
+   "entries": 7,
    "sum": 9.399958,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_label": "ONIOM energy",
   "jobs": {
@@ -2198,16 +2198,16 @@
    "text": 0
   },
   "dipole": {
-   "abs_sum": 11.79626,
-   "entries": 6,
-   "sum": -0.0,
-   "text": 982611087
+   "abs_sum": 10.708686,
+   "entries": 7,
+   "sum": 0.0,
+   "text": 792804441
   },
   "dipoles": {
-   "abs_sum": 11.79626,
-   "entries": 6,
-   "sum": -0.0,
-   "text": 982611087
+   "abs_sum": 10.708686,
+   "entries": 7,
+   "sum": 0.0,
+   "text": 792804441
   },
   "energy_components": {
    "abs_sum": 114.488812,
@@ -2410,16 +2410,16 @@
    "text": 0
   },
   "dipole": {
-   "abs_sum": 13.436239,
-   "entries": 6,
-   "sum": -0.0,
-   "text": 982611087
+   "abs_sum": 11.155455,
+   "entries": 7,
+   "sum": 0.0,
+   "text": 792804441
   },
   "dipoles": {
-   "abs_sum": 13.436239,
-   "entries": 6,
-   "sum": -0.0,
-   "text": 982611087
+   "abs_sum": 11.155455,
+   "entries": 7,
+   "sum": 0.0,
+   "text": 792804441
   },
   "energy_components": {
    "abs_sum": 228.652072,
@@ -2612,15 +2612,15 @@
   },
   "dipole": {
    "abs_sum": 12.727305,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 12.727305,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_components": {
    "abs_sum": 342.935737,
@@ -2782,15 +2782,15 @@
   },
   "dipole": {
    "abs_sum": 10.356851,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 10.356851,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "jobs": {
    "abs_sum": 121.500371,
@@ -2952,15 +2952,15 @@
   },
   "dipole": {
    "abs_sum": 13.071959,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 13.071959,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_components": {
    "abs_sum": 228.649159,
@@ -3134,15 +3134,15 @@
   },
   "dipole": {
    "abs_sum": 10.356851,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 10.356851,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "jobs": {
    "abs_sum": 120.500371,
@@ -3339,16 +3339,16 @@
    "text": 0
   },
   "dipole": {
-   "abs_sum": 12.33191,
-   "entries": 6,
-   "sum": 0.0,
-   "text": 982611087
+   "abs_sum": 7.771042,
+   "entries": 7,
+   "sum": -0.0,
+   "text": 792804441
   },
   "dipoles": {
-   "abs_sum": 12.33191,
-   "entries": 6,
-   "sum": 0.0,
-   "text": 982611087
+   "abs_sum": 7.771042,
+   "entries": 7,
+   "sum": -0.0,
+   "text": 792804441
   },
   "gradients": {
    "abs_sum": 6.000163,
@@ -3546,15 +3546,15 @@
   },
   "dipole": {
    "abs_sum": 6.103726,
-   "entries": 6,
+   "entries": 7,
    "sum": 6.103726,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 6.103726,
-   "entries": 6,
+   "entries": 7,
    "sum": 6.103726,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 6.121781,
@@ -3657,15 +3657,15 @@
   },
   "dipole": {
    "abs_sum": 5.560417,
-   "entries": 6,
+   "entries": 7,
    "sum": 5.030033,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 5.560417,
-   "entries": 6,
+   "entries": 7,
    "sum": 5.030033,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 6.077224,
@@ -3858,15 +3858,15 @@
   },
   "dipole": {
    "abs_sum": 4.401997,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 4.401997,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 6.001191,
@@ -4053,15 +4053,15 @@
   },
   "dipole": {
    "abs_sum": 7.733652,
-   "entries": 6,
+   "entries": 7,
    "sum": 7.733652,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 7.733652,
-   "entries": 6,
+   "entries": 7,
    "sum": 7.733652,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 6.004626,
@@ -4248,15 +4248,15 @@
   },
   "dipole": {
    "abs_sum": 8.50673,
-   "entries": 6,
+   "entries": 7,
    "sum": 8.50673,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 8.50673,
-   "entries": 6,
+   "entries": 7,
    "sum": 8.50673,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 6.113013,
@@ -4506,15 +4506,15 @@
   },
   "dipole": {
    "abs_sum": 6.180555,
-   "entries": 6,
+   "entries": 7,
    "sum": 6.180555,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 6.180555,
-   "entries": 6,
+   "entries": 7,
    "sum": 6.180555,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 3.061054,
@@ -4705,16 +4705,16 @@
    "text": 0
   },
   "dipole": {
-   "abs_sum": 6.501993,
-   "entries": 6,
-   "sum": 5.822258,
-   "text": 982611087
+   "abs_sum": 6.724637,
+   "entries": 7,
+   "sum": 6.724637,
+   "text": 792804441
   },
   "dipoles": {
-   "abs_sum": 6.501993,
-   "entries": 6,
-   "sum": 5.822258,
-   "text": 982611087
+   "abs_sum": 6.724637,
+   "entries": 7,
+   "sum": 6.724637,
+   "text": 792804441
   },
   "energy_components": {
    "abs_sum": 93.347524,
@@ -4942,15 +4942,15 @@
   },
   "dipole": {
    "abs_sum": 0.243891,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.010292,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 0.243891,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.010292,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 1378.059554,
@@ -5130,15 +5130,15 @@
   },
   "dipole": {
    "abs_sum": 0.493765,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.340585,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 0.493765,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.340585,
-   "text": 982611087
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 1378.865391,
@@ -5324,15 +5324,15 @@
   },
   "dipole": {
    "abs_sum": 4.042982,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 4.042982,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "freq_coords": {
    "abs_sum": 1.636223,
@@ -5560,15 +5560,15 @@
   },
   "dipole": {
    "abs_sum": 12.092088,
-   "entries": 6,
+   "entries": 7,
    "sum": -1.862089,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 12.092088,
-   "entries": 6,
+   "entries": 7,
    "sum": -1.862089,
-   "text": 982611087
+   "text": 1897680247
   },
   "freq_coords": {
    "abs_sum": 10.510337,
@@ -5802,15 +5802,15 @@
   },
   "dipole": {
    "abs_sum": 12.092088,
-   "entries": 6,
+   "entries": 7,
    "sum": -1.862089,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 12.092088,
-   "entries": 6,
+   "entries": 7,
    "sum": -1.862089,
-   "text": 982611087
+   "text": 1897680247
   },
   "freq_coords": {
    "abs_sum": 10.510337,
@@ -6044,15 +6044,15 @@
   },
   "dipole": {
    "abs_sum": 11.889126,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 11.889126,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "freq_coords": {
    "abs_sum": 0.97103,
@@ -6420,15 +6420,15 @@
   },
   "dipole": {
    "abs_sum": 10.030388,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 10.030388,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "freq_coords": {
    "abs_sum": 2.600826,
@@ -6638,15 +6638,15 @@
   },
   "dipole": {
    "abs_sum": 9.953798,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 9.953798,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_components": {
    "abs_sum": 305.262706,
@@ -6856,15 +6856,15 @@
   },
   "dipole": {
    "abs_sum": 10.655552,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 10.655552,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "jobs": {
    "abs_sum": 155.02101,
@@ -7032,15 +7032,15 @@
   },
   "dipole": {
    "abs_sum": 9.708711,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 9.708711,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_components": {
    "abs_sum": 305.369062,
@@ -7273,16 +7273,16 @@
    "text": 0
   },
   "dipole": {
-   "abs_sum": 10.746502,
-   "entries": 6,
-   "sum": -0.0,
-   "text": 982611087
+   "abs_sum": 10.532151,
+   "entries": 7,
+   "sum": 0.0,
+   "text": 792804441
   },
   "dipoles": {
-   "abs_sum": 10.746502,
-   "entries": 6,
-   "sum": -0.0,
-   "text": 982611087
+   "abs_sum": 10.532151,
+   "entries": 7,
+   "sum": 0.0,
+   "text": 792804441
   },
   "energy_components": {
    "abs_sum": 76.383903,
@@ -7614,15 +7614,15 @@
   },
   "dipole": {
    "abs_sum": 10.41573,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 10.41573,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "energy_components": {
    "abs_sum": 381.200888,
@@ -7941,16 +7941,16 @@
    "text": 0
   },
   "dipole": {
-   "abs_sum": 10.742194,
-   "entries": 6,
+   "abs_sum": 10.436763,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 792804441
   },
   "dipoles": {
-   "abs_sum": 10.742194,
-   "entries": 6,
+   "abs_sum": 10.436763,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 792804441
   },
   "energy_components": {
    "abs_sum": 152.589432,
@@ -8148,15 +8148,15 @@
   },
   "dipole": {
    "abs_sum": 9.900185,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "dipoles": {
    "abs_sum": 9.900185,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 1897680247
   },
   "freq_coords": {
    "abs_sum": 2.540795,

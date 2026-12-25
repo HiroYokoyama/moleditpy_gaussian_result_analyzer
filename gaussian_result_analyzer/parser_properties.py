@@ -1,14 +1,15 @@
 """Charges, dipole, spin, dispersion, post-HF energies and NBO from a Gaussian log."""
 
-import re
 import logging
+import math
+import re
 
 try:
     import numpy as np
 except ImportError:  # the pytest-only CI job has no numpy
     np = None
 
-from .parser_structure import _route_text
+from .parser_structure import _GEOMETRY_HEADER, _route_text
 
 #: Debye per atomic unit of dipole moment
 AU_TO_DEBYE = 2.541746473
@@ -19,6 +20,11 @@ _ATOM_CHARGE = re.compile(
 _DIPOLE = re.compile(
     r"X=\s*(-?\d+\.\d+)\s+Y=\s*(-?\d+\.\d+)\s+Z=\s*(-?\d+\.\d+)\s+Tot=\s*(-?\d+\.\d+)"
 )
+#: The dipole (a.u.) of the density whose forces follow, fused columns included.
+_FORCE_DIPOLE = re.compile(
+    r"^ Dipole        =" + r"\s*(-?\d\.\d+D[-+]\d\d)" * 3 + r"\s*$"
+)
+_DENSITY = re.compile(r"Population analysis using the (.+?) Density")
 _S2 = re.compile(r"^\s*<Sx>=.*<S\*\*2>=\s*(-?\d+\.\d+)")
 #: The method whose amplitudes a job converges, as its route names it.
 _CLUSTER_METHOD = re.compile(r"QCISD|CISD|CCSD|CCD|CID|\bBD\b")
@@ -140,7 +146,18 @@ class _PropertyParsingMixin:
             if vector is None:
                 return
             x, y, z = vector
+        density = next(
+            (m.group(1) for m in map(_DENSITY.search, reversed(self.lines[:i])) if m),
+            None,
+        )
+        forces = None if "ONIOM" in self.lines[i] else self._force_dipole(i)
+        if forces and max(abs(a - b) for a, b in zip(forces, (x, y, z))) > 0.002:
+            # MP2, CC, double hybrids, TD: the population analysis is of the SCF.
+            x, y, z = forces
+            total = math.sqrt(x * x + y * y + z * z)
+            density = "same as the forces"
         self.data["dipoles"] = {
+            "density": density,
             "vector_au": (x / AU_TO_DEBYE, y / AU_TO_DEBYE, z / AU_TO_DEBYE),
             "vector_debye": (x, y, z),
             "magnitude_au": total / AU_TO_DEBYE,
@@ -149,6 +166,36 @@ class _PropertyParsingMixin:
             "magnitude": total,
         }
         self.data["dipole"] = self.data["dipoles"]
+
+    def _force_dipole(self, line):
+        """The dipole (Debye) printed with the forces, or None.
+
+        Only when it is of the job step and geometry of the one at *line*.
+        """
+        start, end = next(r for r in self._job_ranges() if r[0] <= line < r[1])
+        found = [
+            (n, match)
+            for n in range(start, end)
+            for match in [_FORCE_DIPOLE.match(self.lines[n])]
+            if match
+        ]
+        if not found:
+            return None
+        printed, match = found[-1]
+
+        def geometry(before):
+            header = self._last_index_between(_GEOMETRY_HEADER.match, start, before)
+            return self._read_geometry(header)[1] if header is not None else None
+
+        # No table before either: both are of the geometry the step began with.
+        own, shown = geometry(printed), geometry(line)
+        if own != shown:
+            if not own or not shown or len(own) != len(shown):
+                return None
+            pairs = zip(own, shown)
+            if any(abs(a - b) > 1e-4 for p, q in pairs for a, b in zip(p, q)):
+                return None
+        return tuple(float(v.replace("D", "E")) * AU_TO_DEBYE for v in match.groups())
 
     def _oniom_dipole_in_final_frame(self, line, vector):
         """An ONIOM dipole in the frame of data["coords"], or None.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.5.6 — 2026-12-25
+
+### Fixed
+
+- Trajectory window: the box shown for the point under the mouse was cut off at the right and top edges of the graph, and lay behind the color bar of the 2D map. It now opens on the side where it fits, in front of the color bar.
+- The box stayed open after the mouse had left the graph.
+- Points on the frame of the 2D map showed their box only when touched from inside the frame.
+
 ## 2.5.5 — 2026-12-25
 
 ### Improved

@@ -22,7 +22,7 @@ from _parser_loader import load_standalone_parser
 
 G = gui_harness.load_isolated("gui")
 
-_SAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_outputs")
+_SAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_outputs", "basic")
 _BOHR_TO_ANGSTROM = 0.529177249
 
 _PBC_OUTPUT = """\

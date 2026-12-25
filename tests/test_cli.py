@@ -17,7 +17,7 @@ import gui_harness
 
 M = gui_harness.load_isolated("cli")
 
-SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs")
+SAMPLES = os.path.join(os.path.dirname(__file__), "sample_outputs", "basic")
 
 
 def _run(*argv):

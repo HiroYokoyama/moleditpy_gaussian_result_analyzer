@@ -22,7 +22,8 @@ _ARCHIVE = re.compile(r"^ 1[\\|]1[\\|]")
 
 
 def _samples():
-    return sorted(f for f in os.listdir(SAMPLES) if f.endswith((".log", ".out")))
+    names = sorted(os.listdir(os.path.join(SAMPLES, "basic")))
+    return [f"basic/{name}" for name in names if name.endswith((".log", ".out"))]
 
 
 def _job_outputs(extension):
@@ -46,14 +47,15 @@ _SAFE_MOLECULES = {
 
 
 def _checkpoints():
-    return sorted(f for f in os.listdir(SAMPLES) if f.endswith(".fchk"))
+    names = sorted(os.listdir(os.path.join(SAMPLES, "basic")))
+    return [f"basic/{name}" for name in names if name.endswith(".fchk")]
 
 
 def _reference_outputs():
     """Files of the property and grid jobs, as paths below SAMPLES."""
     return [
         f"{folder}/{name}"
-        for folder in ("result_tables", "cubegen")
+        for folder in ("result_tables", "program_grids")
         for name in sorted(os.listdir(os.path.join(SAMPLES, folder)))
     ]
 
@@ -80,7 +82,7 @@ class TestFixturePrivacy(unittest.TestCase):
     def test_checkpoints_hold_no_identifying_text(self):
         self.assertGreater(len(_checkpoints()), 10)
         for name in _checkpoints():
-            self.assertIn(name.split("_")[0], _SAFE_MOLECULES)
+            self.assertIn(os.path.basename(name).split("_")[0], _SAFE_MOLECULES)
         for name in _checkpoints() + _job_outputs(".fchk"):
             text = _read(name)
             for label, pattern in _FORBIDDEN.items():

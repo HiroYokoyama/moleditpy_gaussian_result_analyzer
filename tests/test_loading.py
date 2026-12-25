@@ -157,7 +157,9 @@ class TestCheckpointsBesideOutputs(_LoadingCase):
     """Whichever of the pair is opened, the job's output and orbitals arrive together."""
 
     def _copy(self, fixture, name=None):
-        source = os.path.join(os.path.dirname(__file__), "sample_outputs", fixture)
+        source = os.path.join(
+            os.path.dirname(__file__), "sample_outputs", "basic", fixture
+        )
         with open(source, encoding="utf-8") as handle:
             return self._write(name or fixture, handle.read())
 

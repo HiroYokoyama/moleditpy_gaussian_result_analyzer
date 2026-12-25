@@ -36,44 +36,44 @@ def _run(*argv):
 
 class TestJobsList(unittest.TestCase):
     def test_each_step_has_its_route_and_energy(self):
-        jobs = M.parse_file(_sample("methanol_nmr.out"))["jobs"]
+        jobs = M.parse_file(_sample("basic/methanol_nmr.out"))["jobs"]
         self.assertEqual([j["index"] for j in jobs], [1, 2])
         self.assertTrue(jobs[0]["keywords"].startswith("#P B3LYP/6-31G(d,p) NMR"))
         self.assertNotEqual(jobs[0]["scf_energy"], jobs[1]["scf_energy"])
         self.assertEqual(jobs[1]["n_nmr_shieldings"], 6)
 
     def test_top_level_keys_are_unchanged(self):
-        data = M.parse_file(_sample("methanol_nmr.out"))
+        data = M.parse_file(_sample("basic/methanol_nmr.out"))
         self.assertEqual(data["scf_energy"], data["jobs"][1]["scf_energy"])
 
     def test_opt_freq_steps_are_listed_with_thermochemistry_on_the_freq_step(self):
-        jobs = M.parse_file(_sample("benzene_opt_freq.out"))["jobs"]
+        jobs = M.parse_file(_sample("basic/benzene_opt_freq.out"))["jobs"]
         self.assertEqual(len(jobs), 2)
         self.assertIsNone(jobs[0]["thermal"])
         self.assertIsNotNone(jobs[1]["thermal"]["gibbs"])
 
     def test_job_option_returns_one_step(self):
-        step1 = M.parse_file(_sample("methanol_nmr.out"), job=1)
+        step1 = M.parse_file(_sample("basic/methanol_nmr.out"), job=1)
         self.assertEqual(step1["nmr_shielding"], [])
         with self.assertRaises(KeyError):
-            M.parse_file(_sample("methanol_nmr.out"), job=3)
+            M.parse_file(_sample("basic/methanol_nmr.out"), job=3)
 
 
 class TestSummary(unittest.TestCase):
     def test_values_are_tagged_when_steps_disagree(self):
-        code, out, _ = _run("parse", _sample("methanol_nmr.out"))
+        code, out, _ = _run("parse", _sample("basic/methanol_nmr.out"))
         self.assertEqual(code, 0)
         scf = next(l for l in out.splitlines() if l.startswith("SCF energy:"))
         self.assertTrue(scf.endswith("[job 2]"))
         self.assertIn("  Job 1:     #P B3LYP/6-31G(d,p)", out)
 
     def test_opt_freq_summary_stays_untagged(self):
-        _, out, _ = _run("parse", _sample("benzene_opt_freq.out"))
+        _, out, _ = _run("parse", _sample("basic/benzene_opt_freq.out"))
         self.assertNotIn("[job", out)
         self.assertNotIn("Jobs:", out)
 
     def test_unknown_job_is_an_error(self):
-        code, _, err = _run("parse", _sample("methanol_nmr.out"), "--job", "5")
+        code, _, err = _run("parse", _sample("basic/methanol_nmr.out"), "--job", "5")
         self.assertEqual(code, 2)
         self.assertIn("no job 5", err)
 
@@ -88,20 +88,25 @@ class TestViews(unittest.TestCase):
         return parser
 
     def test_steps_gaussian_adds_itself_are_no_choice(self):
-        for name in ("water_cbsqb3.out", "benzene_opt_freq.out", "water_mp2.out"):
+        for name in (
+            "basic/water_cbsqb3.out",
+            "basic/benzene_opt_freq.out",
+            "basic/water_mp2.out",
+        ):
             with self.subTest(name):
                 self.assertEqual(self._parser(name).views, [])
 
     def test_a_later_job_is_told_from_an_internal_step(self):
         labels = [
-            label.split(" #")[0] for label, _d in self._parser("hcn_irc.out").views
+            label.split(" #")[0]
+            for label, _d in self._parser("basic/hcn_irc.out").views
         ]
         self.assertEqual(
             labels, ["Whole file (last value of each kind)", "Jobs 1-2:", "Job 3:"]
         )
 
     def test_the_whole_file_opens_when_all_jobs_have_the_same_molecule(self):
-        self.assertEqual(self._parser("hcn_irc.out").default_view(), 0)
+        self.assertEqual(self._parser("basic/hcn_irc.out").default_view(), 0)
 
     def test_the_last_job_opens_when_the_charge_differs(self):
         parser = self._parser("job_outputs/cation_after_neutral.out")

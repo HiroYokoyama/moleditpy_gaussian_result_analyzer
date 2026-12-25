@@ -28,7 +28,9 @@ import gui_harness
 CLI = gui_harness.load_isolated("cli")
 F = gui_harness.load_isolated("freq_analysis")
 
-SAMPLES = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sample_outputs")
+SAMPLES = os.path.join(
+    os.path.dirname(os.path.abspath(__file__)), "sample_outputs", "basic"
+)
 
 PRINTED = {
     "water_raman.out": ([0.5300, 0.1830, 0.7500], [0.6928, 0.3094, 0.8571]),

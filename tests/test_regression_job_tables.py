@@ -457,7 +457,7 @@ class TestTwoOptimizations(unittest.TestCase):
 
 class TestIntensitiesOfACheckpoint(unittest.TestCase):
     def test_no_raman_column_without_a_raman_calculation(self):
-        samples = os.path.join(HERE, "sample_outputs")
+        samples = os.path.join(HERE, "sample_outputs", "basic")
         ir = _checkpoint_alone(os.path.join(JOBS, "water_mp2_optfreq.fchk"))
         self.assertNotIn("raman", ir["frequencies"][0])
         raman = _checkpoint_alone(os.path.join(samples, "water_fk_raman.fchk"))

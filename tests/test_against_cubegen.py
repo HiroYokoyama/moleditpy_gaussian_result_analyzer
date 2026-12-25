@@ -2,7 +2,7 @@
 
 Electron density, spin density and electrostatic potential are compared at every one of
 the 1,728 points of each cube file, once from the orbitals of the formatted checkpoint
-and once from those printed in the log. The jobs in sample_outputs/cubegen
+and once from those printed in the log. The jobs in sample_outputs/program_grids
 (xz-compressed) were run with Gaussian 16; the cubes were made by its cubegen from the
 same checkpoint, with FDensity and FSpin because Density and Spin leave out the core
 orbitals. The log prints five decimals per coefficient and the cube files six
@@ -25,7 +25,7 @@ sys.path.insert(0, HERE)
 import gui_harness
 from _parser_loader import load_standalone_parser
 
-FOLDER = os.path.join(HERE, "sample_outputs", "cubegen")
+FOLDER = os.path.join(HERE, "sample_outputs", "program_grids")
 BOHR = 0.529177210903
 
 #: Job: (electrons, unpaired electrons or None without separate beta orbitals)

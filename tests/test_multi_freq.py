@@ -129,6 +129,7 @@ class TestMultiFrequencyBlocks(unittest.TestCase):
         path = os.path.join(
             os.path.dirname(__file__),
             "sample_outputs",
+            "basic",
             "water_multi_freq.out",
         )
         with open(path, encoding="utf-8") as fh:
@@ -155,7 +156,7 @@ class TestMultiFrequencyBlocks(unittest.TestCase):
 
 
 def _sample(name):
-    path = os.path.join(os.path.dirname(__file__), "sample_outputs", name)
+    path = os.path.join(os.path.dirname(__file__), "sample_outputs", "basic", name)
     with open(path, encoding="utf-8") as fh:
         return fh.read()
 

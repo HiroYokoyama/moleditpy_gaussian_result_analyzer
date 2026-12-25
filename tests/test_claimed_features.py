@@ -72,30 +72,37 @@ class TestClaimedResults(unittest.TestCase):
                 )
 
     def test_triplets_of_a_td_50_50_job_are_offered(self):
-        shown, every = G.tddft_window_states(_parse("h2co_tddft"))
+        shown, every = G.tddft_window_states(_parse("basic/h2co_tddft"))
         self.assertEqual({s["mult"] for s in shown}, {1})
         self.assertEqual({s["mult"] for s in every}, {1, 3})
 
     def test_velocity_gauge_and_rotatory_strengths_are_read(self):
-        state = next(s for s in _parse("h2co_tddft")["tddft"] if s["osc_len"] > 0.01)
+        state = next(
+            s for s in _parse("basic/h2co_tddft")["tddft"] if s["osc_len"] > 0.01
+        )
         self.assertGreater(state["osc_vel"], 0.0)
         self.assertIn("rot_len", state)
         self.assertIn("rot_vel", state)
 
     def test_j_couplings_are_read(self):
-        self.assertEqual(len(_parse("methanol_nmr")["nmr_couplings"]), 15)
+        self.assertEqual(len(_parse("basic/methanol_nmr")["nmr_couplings"]), 15)
 
     def test_nbo_results_are_read(self):
-        data = _parse("water_6d_mo")
+        data = _parse("basic/water_6d_mo")
         self.assertTrue(data["nbo_orbitals"])
         self.assertTrue(data["nbo_perturbation"])
 
     def test_mayer_is_not_claimed(self):
-        self.assertNotIn("mayer_bond_orders", _parse("water_6d_mo"))
+        self.assertNotIn("mayer_bond_orders", _parse("basic/water_6d_mo"))
 
     def test_every_listed_charge_scheme_is_read(self):
         found = set()
-        for name in ("water_6d_mo", "water_chelpg", "water_mk", "water_raman"):
+        for name in (
+            "basic/water_6d_mo",
+            "basic/water_chelpg",
+            "basic/water_mk",
+            "basic/water_raman",
+        ):
             found.update(_parse(name)["charges"])
         self.assertEqual(
             found,

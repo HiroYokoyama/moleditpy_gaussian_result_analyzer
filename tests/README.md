@@ -88,9 +88,22 @@ its Agg backend from `sys.modules` at call time.
 
 ## Sample output files
 
-Real Gaussian 16 output lives in `tests/sample_outputs/`, cleaned by
+`tests/sample_outputs/` holds real Gaussian output, one folder per purpose:
+
+| Folder | What | Read by |
+|---|---|---|
+| `basic/` | One typical file per kind of job, listed below | most parser and window tests |
+| `job_outputs/` | Every output of the reference jobs, failed runs included | `test_job_outputs.py` |
+| `result_tables/` | Jobs behind the property windows | `test_result_tables.py` |
+| `feature_reference/` | Jobs checked value by value | `test_feature_reference_*.py` |
+| `mo_reference/` | Orbitals with reference data to compare with | `test_mo_reference_*.py` |
+| `program_grids/` | Grids written by `cubegen` (xz-compressed) | `test_against_cubegen.py` |
+
+The files are cleaned by
 `tools/sanitize_gaussian_log.py`. `test_fixture_privacy.py` fails if a path, name,
 address or timing gets into one, so run new files through the tool first.
+
+Files in `basic/`, and two more:
 
 | File | Job | Key data |
 |---|---|---|

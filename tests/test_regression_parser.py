@@ -30,7 +30,7 @@ class NboTablesFollowTheFinalAnalysis(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        cls.data = _parse_text(_text("methyl_radical_nbo.out"))
+        cls.data = _parse_text(_text("basic/methyl_radical_nbo.out"))
 
     def test_population_matches_the_npa_charges(self):
         population = [(r["element"], r["charge"]) for r in self.data["nbo_population"]]
@@ -54,7 +54,7 @@ class ScanSummaryWithTouchingColumns(unittest.TestCase):
     """A scanned dihedral passing -100 degrees fuses two F10.5 columns."""
 
     def test_values_are_split_rather_than_aborting_the_load(self):
-        text = _text("ethane_scan.out").replace("Scan    ", "estimate")
+        text = _text("basic/ethane_scan.out").replace("Scan    ", "estimate")
         text = text.replace(
             " ! D3    D(3,1,2,8)             60.0006         estimate D2E/DX2",
             " ! D3    D(3,1,2,8)             60.0006         Scan    D2E/DX2",
@@ -72,7 +72,7 @@ class VelocityGaugeOscillatorStrength(unittest.TestCase):
     """Osc.(frdel) is the mixed length-velocity form; the velocity table has its own."""
 
     def test_velocity_strengths_come_from_the_velocity_table(self):
-        states = {s["state"]: s for s in _parse_text(_text("h2co_tddft.out"))["tddft"]}
+        states = {s["state"]: s for s in _parse_text(_text("basic/h2co_tddft.out"))["tddft"]}
         self.assertEqual(states[5]["osc_vel"], 0.0154)
         self.assertEqual(states[8]["osc_vel"], 0.0508)
         self.assertEqual(states[12]["osc_vel"], 0.0045)
@@ -118,19 +118,19 @@ class OverflowedOrbitalEnergy(unittest.TestCase):
 
 class ConvergedMeansTheLastOptimization(unittest.TestCase):
     def test_finished_jobs_are_converged(self):
-        for name in ("benzene_opt_freq.out", "ethane_scan.out", "water_raman.out"):
+        for name in ("basic/benzene_opt_freq.out", "basic/ethane_scan.out", "basic/water_raman.out"):
             with self.subTest(name):
                 self.assertTrue(_parse_text(_text(name))["converged"])
 
     def test_a_later_scan_point_still_running_is_not_converged(self):
-        text = _text("ethane_scan.out")
+        text = _text("basic/ethane_scan.out")
         done = [m.start() for m in re.finditer("Optimization completed", text)]
         step = text.rindex("Step number", 0, done[3])
         self.assertTrue(_parse_text(text[: done[2] + 60])["converged"])
         self.assertFalse(_parse_text(text[: text.index("\n", step) + 1])["converged"])
 
     def test_a_later_optimization_that_stops_is_not_converged(self):
-        good, bad = _text("benzene_opt_freq.out"), _text("tetratriacontane_opt.out")
+        good, bad = _text("basic/benzene_opt_freq.out"), _text("basic/tetratriacontane_opt.out")
         self.assertFalse(_parse_text(good + bad)["converged"])
 
 
@@ -142,7 +142,7 @@ class EnergiesAreTheMethodsOwn(unittest.TestCase):
         text = re.sub(
             r" SCF Done:.*",
             lambda m: m.group(0) + "\n" + extra % next(count),
-            _text("water_fk_opt.out"),
+            _text("basic/water_fk_opt.out"),
         )
         return [s["energy"] for s in _parse_text(text)["scan_steps"]]
 
@@ -160,7 +160,7 @@ class EnergiesAreTheMethodsOwn(unittest.TestCase):
             energy = float(match.group(1)) - 0.28
             return f"{match.group(0)}\n E2 = -0.28D+00 EUMP2 =  {energy / 100:.14f}D+02"
 
-        text = _text("hcn_irc.out")
+        text = _text("basic/hcn_irc.out")
         plain = _parse_text(text)["scan_steps"]
         text = re.sub(r" SCF Done:\s+E\(\S+\)\s*=\s*(-\d+\.\d+).*", mp2, text)
         text = text.replace("Chk =    -92.7919534", "Chk =    -93.0719534")
@@ -169,7 +169,7 @@ class EnergiesAreTheMethodsOwn(unittest.TestCase):
 
     def test_an_energy_with_an_exponent(self):
         text = re.sub(
-            r"E\(RHF\) = +-?\d+\.\d+", "E(RPM6) = -0.865377E-01", _text("water_fk_opt.out")
+            r"E\(RHF\) = +-?\d+\.\d+", "E(RPM6) = -0.865377E-01", _text("basic/water_fk_opt.out")
         )
         data = _parse_text(text)
         self.assertAlmostEqual(data["scf_energy"], -0.0865377)
@@ -267,7 +267,7 @@ class AnOniomReactionPath(unittest.TestCase):
 class IntensitiesTooWideForTheirField(unittest.TestCase):
     def test_they_are_unknown_not_zero(self):
         text, n = re.subn(
-            r"(?m)^( Raman Activ --\s+)\S+", r"\g<1>************", _text("water_raman.out")
+            r"(?m)^( Raman Activ --\s+)\S+", r"\g<1>************", _text("basic/water_raman.out")
         )
         self.assertTrue(n)
         modes = _parse_text(text)["frequencies"]
@@ -277,7 +277,7 @@ class IntensitiesTooWideForTheirField(unittest.TestCase):
 
 class GradientsBelongToTheirGeometry(unittest.TestCase):
     def test_forces_of_an_earlier_geometry_are_left_out(self):
-        text = _text("water_raman.out")
+        text = _text("basic/water_raman.out")
         moved = _parse_text(text)
         self.assertTrue(moved["gradients"])
         i = text.rindex("Standard orientation:")
@@ -287,7 +287,7 @@ class GradientsBelongToTheirGeometry(unittest.TestCase):
         self.assertEqual(_parse_text(text + rows)["gradients"], [])
 
     def test_a_large_molecule_read_from_the_checkpoint(self):
-        text = _text("heptadecane_force.out")
+        text = _text("basic/heptadecane_force.out")
         lines = text.split("\n")
         i = next(k for k, l in enumerate(lines) if "Symbolic Z-matrix" in l)
         j, rows = i + 2, []
@@ -308,7 +308,7 @@ class GradientsBelongToTheirGeometry(unittest.TestCase):
 
 class SeveralJobsInOneFile(unittest.TestCase):
     def test_a_second_scan_goes_on_numbering(self):
-        text = _text("ethane_scan.out")
+        text = _text("basic/ethane_scan.out")
         one = _parse_text(text)["scan_steps"]
         two = _parse_text(text + text)["scan_steps"]
         ids = {s["scan_step_id"] for s in one}
@@ -318,15 +318,15 @@ class SeveralJobsInOneFile(unittest.TestCase):
         )
 
     def test_an_optimization_after_a_scan_is_not_a_scan_point(self):
-        scan = _text("ethane_scan.out")
-        data = _parse_text(scan + _text("water_fk_opt.out"))
+        scan = _text("basic/ethane_scan.out")
+        data = _parse_text(scan + _text("basic/water_fk_opt.out"))
         self.assertEqual(
             len(CLI.trajectory_steps(data)),
             len(CLI.trajectory_steps(_parse_text(scan))),
         )
 
     def test_each_esp_scheme_keeps_its_name(self):
-        chelpg, mk = _text("water_chelpg.out"), _text("water_mk.out")
+        chelpg, mk = _text("basic/water_chelpg.out"), _text("basic/water_mk.out")
         both = _parse_text(chelpg + mk)["charges"]
         self.assertEqual(both["CHELPG"], _parse_text(chelpg)["charges"]["CHELPG"])
         self.assertEqual(

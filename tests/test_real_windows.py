@@ -67,7 +67,7 @@ class TestRealWindows(unittest.TestCase):
                 self.assertIn(cls, [w["class"] for w in self._windows(name, slot)])
 
     def test_optimizations_open_with_the_complete_trajectory(self):
-        for name in ("o2_triplet_uhf_opt", "water_fk_opt.fchk"):
+        for name in ("basic/o2_triplet_uhf_opt", "basic/water_fk_opt.fchk"):
             with self.subTest(fixture=name):
                 window = self._windows(name, "show_trajectory")[0]
                 self.assertGreater(window["all_trajectory_steps"], 1)
@@ -77,7 +77,7 @@ class TestRealWindows(unittest.TestCase):
                 self.assertFalse(window["showing_scan_points"])
 
     def test_relaxed_scans_still_default_to_scan_points(self):
-        for name in ("ethane_scan", "ethane_fk_scan.fchk"):
+        for name in ("basic/ethane_scan", "basic/ethane_fk_scan.fchk"):
             with self.subTest(fixture=name):
                 window = self._windows(name, "show_trajectory")[0]
                 self.assertGreater(window["trajectory_steps"], 1)

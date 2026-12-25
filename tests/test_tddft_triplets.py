@@ -10,7 +10,9 @@ import gui_harness
 M = gui_harness.load_isolated("cli")
 G = gui_harness.load_isolated("gui")
 
-SAMPLE = os.path.join(os.path.dirname(__file__), "sample_outputs", "h2co_tddft.out")
+SAMPLE = os.path.join(
+    os.path.dirname(__file__), "sample_outputs", "basic", "h2co_tddft.out"
+)
 
 
 class TestMultiplicityFromLabel(unittest.TestCase):

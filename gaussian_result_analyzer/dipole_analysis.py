@@ -143,6 +143,9 @@ class DipoleDialog(QDialog):
                 f"a.u.: {vec_au[0]:.5f}, {vec_au[1]:.5f}, {vec_au[2]:.5f}"
                 f" &nbsp;(|μ| = {mag_au:.5f})</span>"
             )
+        density = dipole_data.get("density")
+        if density:
+            info_text += f"<br><br>Density: {density}"
         lbl_info = QLabel(info_text)
         lbl_info.setWordWrap(True)
         info_layout.addWidget(lbl_info)

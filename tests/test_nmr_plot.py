@@ -16,6 +16,7 @@ the canvas/renderer is not involved.
 
 import os
 import sys
+import tempfile
 import unittest
 from unittest.mock import MagicMock, patch
 
@@ -642,7 +643,7 @@ class TestSimulateLineshape(unittest.TestCase):
         specs = [(1200.0, 2.0, [(7.0, 2)]), (1180.0, 1.0, [])]
         y = self.NP._simulate_lineshape(specs, x, 1.0, threading.Event())
         lines = [(1193.0, 0.5), (1200.0, 1.0), (1207.0, 0.5), (1180.0, 1.0)]
-        expected = sum(0.5 * i * 0.25 / (0.25 + (x - v) ** 2) for v, i in lines)
+        expected = sum(i * 0.5 / np.pi / (0.25 + (x - v) ** 2) for v, i in lines)
         np.testing.assert_allclose(y, expected, rtol=1e-9)
 
     def test_returns_none_once_cancelled(self):
@@ -695,6 +696,186 @@ class TestCouplingSimulationDialog(TestPlotSpectrumSmoke):
         self.assertFalse(self.dlg.chk_real_spectrum.isChecked())
         ax = self.dlg.figure.axes[0]
         self.assertIn("NMR", ax.get_title())
+
+
+class TestSecondOrderDialog(_DialogBase):
+    """Three H atoms, 1-2 and 2-3 coupled, through the real plot code."""
+
+    def setUp(self):
+        super().setUp()
+        self._pp.stop()
+        self.NP = sys.modules[N.__package__ + ".nmr_plot"]
+        self.SO = sys.modules[N.__package__ + ".nmr_second_order"]
+        self.dlg.data = [
+            {"atom_idx": k, "atom_sym": "H", "shielding": 28.0 + 0.02 * k}
+            for k in range(3)
+        ]
+        self.dlg.displayed_data = self.dlg.data
+        self.dlg.couplings = [
+            {"atom_idx1": 0, "atom_idx2": 1, "coupling": 8.0},
+            {"atom_idx1": 1, "atom_idx2": 2, "coupling": -11.0},
+        ]
+        self.dlg.current_nucleus = "H"
+        self.dlg.delta_ref, self.dlg.sigma_ref = 0.0, 31.8
+        for name in ("chk_real_spectrum", "chk_second_order", "chk_auto_x"):
+            setattr(self.dlg, name, self._box(True))
+        self.dlg.btn_calculate = MagicMock()
+        self.dlg.spin_mhz.setValue(400.0)
+        self.dlg.spin_real_width.setValue(1.0)
+        progress = patch.object(self.NP, "QProgressDialog", _FakeProgress)
+        progress.start()
+        self.addCleanup(progress.stop)
+        self.addCleanup(setattr, _FakeProgress, "press_cancel", False)
+        solve = patch.object(
+            self.SO,
+            "second_order_multiplets",
+            side_effect=self.SO.second_order_multiplets,
+        )
+        self.solve = solve.start()
+        self.addCleanup(solve.stop)
+
+    @staticmethod
+    def _box(checked):
+        box = MagicMock()
+        box.isChecked.return_value = checked
+        box.isEnabled.return_value = True
+        box.setChecked.side_effect = lambda v: setattr(box.isChecked, "return_value", v)
+        return box
+
+    def _curve(self):
+        self.dlg.plot_spectrum()
+        return self.dlg.figure.axes[0].lines[0].get_ydata()
+
+    def test_it_differs_from_the_first_order_and_keeps_the_sign_of_j(self):
+        second = self._curve()
+        peaks, links = self.solve.call_args.args[:2]
+        # Peaks go from high to low shift, here in the order of the atoms.
+        self.assertEqual(links, {(0, 1): 8.0, (1, 2): -11.0})
+        self.assertEqual([size for _, _, size, _ in peaks], [1, 1, 1])
+        self.dlg.chk_second_order.setChecked(False)
+        first = self._curve()
+        self.assertEqual(self.solve.call_count, 1)
+        self.assertGreater(abs(second - first).max(), 0.1)
+
+    def test_a_repeated_spectrum_comes_from_the_cache(self):
+        first = self._curve()
+        self.dlg.delta_ref = 1.0
+        self.dlg.spin_real_width.setValue(1.5)
+        self.assertGreater(abs(self._curve() - first).max(), 0)
+        self.assertEqual(self.solve.call_count, 1)
+        self.dlg.spin_mhz.setValue(600.0)
+        self._curve()
+        self.assertEqual(self.solve.call_count, 2)
+        for mhz in range(100, 1300, 100):
+            self.dlg.spin_mhz.setValue(float(mhz))
+            self._curve()
+        self.assertEqual(len(self.dlg._second_order_cache()), self.SO.CACHED_SPECTRA)
+
+    def test_cancel_goes_back_to_the_first_order(self):
+        class CancelOnce(_FakeProgress):
+            def show(self):
+                if self._on_cancel and not CancelOnce.used:
+                    CancelOnce.used = True
+                    self._on_cancel()
+
+        CancelOnce.used = False
+        with (
+            patch.object(self.NP, "QProgressDialog", CancelOnce),
+            patch.object(self.NP, "notify") as status,
+        ):
+            self.dlg.plot_spectrum()
+        self.assertEqual(
+            status.call_args.args[1], "Second-order calculation cancelled."
+        )
+        self.assertFalse(self.dlg.chk_second_order.isChecked())
+        self.assertTrue(self.dlg.chk_real_spectrum.isChecked())
+
+    def test_a_large_system_waits_for_the_button(self):
+        with patch.object(self.NP, "MAX_PAIRS_UNASKED", 1):
+            self._curve()
+            self.solve.assert_not_called()
+            self.dlg.btn_calculate.setEnabled.assert_called_with(True)
+            texts = [t.get_text() for t in self.dlg.figure.axes[0].texts]
+            self.assertTrue(any("2 coupled pairs" in t for t in texts))
+            self.dlg.calculate_second_order()
+            self.assertEqual(self.solve.call_count, 1)
+            self.dlg.btn_calculate.setEnabled.assert_called_with(False)
+            self._curve()  # cached now: drawn without another click
+            self.assertEqual(self.solve.call_count, 1)
+            self.dlg.spin_mhz.setValue(500.0)
+            self._curve()
+            self.assertEqual(self.solve.call_count, 1)
+
+    def _reopened(self, folder, **changes):
+        """Close the window, and a second one of the same output."""
+        self.dlg.second_order_file = os.path.join(folder, "a-nmr_second_order.npz")
+        self.dlg.combo_ref = MagicMock()
+        self.dlg.combo_ref.currentText.return_value = "TMS"
+        self.dlg.plot_spectrum()
+        for name, value in changes.items():
+            getattr(self.dlg, name).setChecked(value)
+        self.dlg.save_second_order()
+        first = self.dlg
+        super().setUp()
+        self._pp.stop()
+        for name in (
+            "data displayed_data couplings current_nucleus delta_ref sigma_ref "
+            "second_order_file"
+        ).split():
+            setattr(self.dlg, name, getattr(first, name))
+        for name in ("chk_real_spectrum", "chk_second_order", "chk_auto_x"):
+            setattr(self.dlg, name, self._box(False))
+        self.dlg.btn_calculate = MagicMock()
+        self.dlg.combo_ref = MagicMock()
+        self.dlg.combo_ref.findText.return_value = 1
+        self.dlg.nucleus_buttons = {"H": MagicMock()}
+        self.dlg.restore_second_order()
+        return first
+
+    def test_the_latest_spectrum_and_its_conditions_come_back(self):
+        self.dlg.spin_mhz.setValue(90.0)
+        self.dlg.spin_real_width.setValue(0.7)
+        with tempfile.TemporaryDirectory() as folder:
+            self._reopened(folder)
+            self.assertEqual(os.listdir(folder), ["a-nmr_second_order.npz"])
+        self.dlg.nucleus_buttons["H"].setChecked.assert_called_once_with(True)
+        self.dlg.combo_ref.setCurrentIndex.assert_called_once_with(1)
+        self.assertEqual(self.dlg.spin_mhz.value(), 90.0)
+        self.assertEqual(self.dlg.spin_real_width.value(), 0.7)
+        self.assertTrue(self.dlg.chk_real_spectrum.isChecked())
+        self.assertTrue(self.dlg.chk_second_order.isChecked())
+        self._curve()
+        self.assertEqual(self.solve.call_count, 1)
+
+    def test_a_spectrum_left_off_stays_off(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self._reopened(folder, chk_second_order=False)
+        self.assertFalse(self.dlg.chk_second_order.isChecked())
+        self.assertFalse(self.dlg.chk_real_spectrum.isChecked())
+
+    def test_opening_does_not_calculate_when_the_output_has_changed(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self._reopened(folder)
+        self.dlg.couplings = [dict(c, coupling=5.0) for c in self.dlg.couplings]
+        self.dlg._restoring = True
+        self._curve()
+        self.assertEqual(self.solve.call_count, 1)
+        self.dlg.btn_calculate.setEnabled.assert_called_with(True)
+
+    def test_a_damaged_file_is_ignored(self):
+        with tempfile.TemporaryDirectory() as folder:
+            self.dlg.second_order_file = os.path.join(folder, "a.npz")
+            for content in (b"", b"PK broken", b"[]"):
+                with open(self.dlg.second_order_file, "wb") as f:
+                    f.write(content)
+                with self.assertLogs(level="WARNING"):
+                    self.dlg.restore_second_order()
+            self.assertEqual(self.dlg._second_order_cache(), {})
+
+    def test_it_is_off_by_default(self):
+        dlg = NMRDialog(MagicMock(), _data(), couplings=_couplings(), file_path=None)
+        self.assertFalse(dlg.chk_second_order.isChecked())
+        self.assertFalse(dlg.btn_calculate.isEnabled())
 
 
 class TestCouplingControls(_DialogBase):

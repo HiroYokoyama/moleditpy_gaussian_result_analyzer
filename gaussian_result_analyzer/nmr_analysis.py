@@ -233,7 +233,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
     def __init__(self, parent, data, couplings=None, file_path=None, job=""):
         super().__init__(parent)
         self.setWindowTitle(f"Calculated NMR Spectrum (v{PLUGIN_VERSION})")
-        self.resize(600, 850)  # More compact width
+        self.resize(600, 900)  # More compact width
 
         # Make dialog modeless (non-blocking)
         self.setWindowModality(Qt.WindowModality.NonModal)
@@ -276,6 +276,12 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         # Settings file
         self.file_path = file_path
         self.merged_peaks_file = self._merged_peaks_path(file_path, data, job)
+        # The latest second-order spectrum, beside the output like the merges
+        self.second_order_file = (
+            os.path.splitext(file_path)[0] + f"{job}-nmr_second_order.npz"
+            if file_path
+            else None
+        )
 
         self.settings_file = os.path.join(os.path.dirname(__file__), "settings.json")
 
@@ -494,11 +500,11 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         spec_settings = QHBoxLayout()
 
         # Add checkbox to show all labels
-        self.chk_show_all_labels = QCheckBox("Show all atom labels")
+        self.chk_show_all_labels = QCheckBox("Atom labels")
         self.chk_show_all_labels.stateChanged.connect(self.toggle_all_labels)
         spec_settings.addWidget(self.chk_show_all_labels)
 
-        self.chk_label_shifts = QCheckBox("Show shift values")
+        self.chk_label_shifts = QCheckBox("Shift values")
         self.chk_label_shifts.setChecked(False)  # default: hide (labels stay compact)
         self.chk_label_shifts.setToolTip(
             "Add the chemical shift to 3D atom labels "
@@ -507,43 +513,33 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.chk_label_shifts.stateChanged.connect(self.on_label_shifts_toggled)
         spec_settings.addWidget(self.chk_label_shifts)
 
-        # Selection/merge workflow gets its own row: together with the two
-        # checkboxes and the export buttons a single line exceeds the
-        # dialog's 600px default width.
-        merge_row = QHBoxLayout()
-
         # Add button to clear selection
         btn_clear_selection = QPushButton("Clear Selection")
-        btn_clear_selection.setFixedWidth(120)
         btn_clear_selection.setAutoDefault(False)
         btn_clear_selection.setToolTip("Clear all selected peaks and labels")
         btn_clear_selection.clicked.connect(self.clear_peak_selection)
-        merge_row.addWidget(btn_clear_selection)
+        spec_settings.addWidget(btn_clear_selection)
 
         btn_merge = QPushButton("Merge Selected")
-        btn_merge.setFixedWidth(120)
         btn_merge.setAutoDefault(False)
         btn_merge.setToolTip("Merge selected peaks into one entry")
         btn_merge.clicked.connect(self.merge_selected_peaks)
-        merge_row.addWidget(btn_merge)
+        spec_settings.addWidget(btn_merge)
 
         btn_unmerge = QPushButton("Unmerge")
-        btn_unmerge.setFixedWidth(120)
         btn_unmerge.setAutoDefault(False)
         btn_unmerge.setToolTip("Separate merged peaks back to individuals")
         btn_unmerge.clicked.connect(self.unmerge_selected_peaks)
-        merge_row.addWidget(btn_unmerge)
+        spec_settings.addWidget(btn_unmerge)
 
         self.btn_save_merge = QPushButton("Save Merges")
-        self.btn_save_merge.setFixedWidth(120)
         self.btn_save_merge.setAutoDefault(False)
         self.btn_save_merge.setToolTip(
             "Persist merged peak groups to disk (merges are no longer auto-saved)"
         )
         self.btn_save_merge.setEnabled(False)  # enabled once there are unsaved changes
         self.btn_save_merge.clicked.connect(self.save_merges_clicked)
-        merge_row.addWidget(self.btn_save_merge)
-        merge_row.addStretch()
+        spec_settings.addWidget(self.btn_save_merge)
 
         # new line for Real Spectrum controls
         real_spec_layout = QHBoxLayout()
@@ -558,6 +554,21 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.chk_real_spectrum.stateChanged.connect(self.plot_spectrum)
         real_spec_layout.addWidget(self.chk_real_spectrum)
 
+        self.chk_second_order = QCheckBox("Second Order")
+        self.chk_second_order.setToolTip(
+            "Calculate the lines from the spin Hamiltonian, with the roof effect and "
+            "the extra lines of peaks that are close to each other. Merged atoms "
+            "count as magnetically equivalent."
+        )
+        self.chk_second_order.stateChanged.connect(lambda _state: self.plot_spectrum())
+
+        self.btn_calculate = QPushButton("Calculate")
+        self.btn_calculate.setToolTip(
+            "Large second-order spectra are only calculated on request"
+        )
+        self.btn_calculate.setEnabled(False)
+        self.btn_calculate.clicked.connect(lambda: self.calculate_second_order())
+
         # Broadening control
         self.lbl_width = QLabel(" Width (Hz):")
         real_spec_layout.addWidget(self.lbl_width)
@@ -570,12 +581,13 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.spin_real_width.valueChanged.connect(lambda val: self.plot_spectrum())
         real_spec_layout.addWidget(self.spin_real_width)
 
-        real_spec_layout.addWidget(QLabel(" Spectrometer (MHz):"))
+        real_spec_layout.addWidget(QLabel(" MHz:"))
         self.spin_mhz = QDoubleSpinBox()
         self.spin_mhz.setRange(10.0, 2000.0)
         self.spin_mhz.setValue(400.0)
         self.spin_mhz.setSingleStep(10.0)
         self.spin_mhz.setFixedWidth(100)
+        self.spin_mhz.setToolTip("1H frequency of the spectrometer")
         self.spin_mhz.valueChanged.connect(lambda val: self.plot_spectrum())
         real_spec_layout.addWidget(self.spin_mhz)
 
@@ -583,7 +595,8 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.toggle_simulation_controls()
 
         real_spec_layout.addStretch()
-        spec_layout.addLayout(real_spec_layout)
+        real_spec_layout.addWidget(self.chk_second_order)
+        real_spec_layout.addWidget(self.btn_calculate)
 
         # X-Axis Range row
         x_range_layout = QHBoxLayout()
@@ -616,25 +629,27 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         update_x_spins_enabled()
 
         x_range_layout.addStretch()
-        spec_layout.addLayout(x_range_layout)
-
-        spec_settings.addStretch()
-
-        # Add spec_settings to layout if not already (it was implied in previous context to be added)
-        # spec_layout.addLayout(spec_settings)
 
         btn_export = QPushButton("Export Image")
         btn_export.setAutoDefault(False)
         btn_export.clicked.connect(self.export_spectrum)
-        spec_settings.addWidget(btn_export)
+        x_range_layout.addWidget(btn_export)
 
         btn_export_csv = QPushButton("Export CSV")
         btn_export_csv.setAutoDefault(False)
         btn_export_csv.clicked.connect(self.export_spectrum_csv)
-        spec_settings.addWidget(btn_export_csv)
+        x_range_layout.addWidget(btn_export_csv)
 
-        spec_layout.addLayout(spec_settings)
-        spec_layout.addLayout(merge_row)
+        # In the order of use: the couplings are those of the merged peaks.
+        for title, row in (
+            ("View", x_range_layout),
+            ("Peaks", spec_settings),
+            ("J Coupling", real_spec_layout),
+        ):
+            section = QGroupBox(title)
+            row.setContentsMargins(8, 2, 8, 4)
+            section.setLayout(row)
+            spec_layout.addWidget(section)
 
         # Matplotlib canvas - adjusted for narrower dialog
         self.figure = Figure(figsize=(5.5, 4))  # Narrower to fit 600px width
@@ -1237,6 +1252,11 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
             self.spin_real_width.setEnabled(is_sim_active)
         if getattr(self, "spin_mhz", None) is not None:
             self.spin_mhz.setEnabled(is_sim_active)
+        if getattr(self, "chk_second_order", None) is not None:
+            self.chk_second_order.setEnabled(is_sim_active)
+        if getattr(self, "btn_calculate", None) is not None:
+            # Drawing the spectrum enables it when there is something to ask for.
+            self.btn_calculate.setEnabled(False)
 
     def reset_selection(self):
         """Reset all NMR selection state — call this on document reset."""
@@ -1277,6 +1297,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
                     return
             self._merged_dirty = False
 
+        self.save_second_order()
         self.save_settings()
         self.clear_atom_labels()
         # accept() not super().closeEvent(): QDialog.closeEvent calls reject(),

@@ -1,6 +1,6 @@
 # Gaussian Result Analyzer — Test Suite
 
-~1780 tests across 53 files, covering the Gaussian parser, the pure analysis
+Tests covering the Gaussian parser, the pure analysis
 logic, and every analysis dialog driven headlessly. No Qt binding, display, or
 Gaussian installation is required to run them.
 
@@ -35,9 +35,7 @@ are where the tests actually pin behaviour.
 
 ### Python version
 
-CI runs 3.11–3.13. The source uses 3.10+ syntax (`str | None`, `list[str]`), so
-on an older interpreter `tests/test_api.py` fails at collection. On 3.9,
-`--ignore=tests/test_api.py` lets the rest of the suite run, but treat CI as
+CI runs 3.9–3.13 and 3.15. Keep the source 3.9-compatible; treat CI as
 authoritative.
 
 ## How the suite is organised
@@ -48,7 +46,7 @@ within a commit; run `--collect-only` for the current picture.
 
 | Area | Files | What they cover |
 |---|---|---|
-| **Parser** | `test_gaussian_parser.py`, `test_parser_xyz_regressions.py` | Every parser against real output, and MO orthonormality on a real-space grid |
+| **Parser** | `test_gaussian_parser.py` | Every parser against real output, and MO orthonormality on a real-space grid |
 | **Fixtures** | `test_fixture_privacy.py` | No identifying text in a committed output file |
 | **Cube / MO engine** | `test_mo_engine.py`, `test_mo_overlap.py` | Cube parsing (including MO cubes with a negative atom count), basis-set evaluation |
 | **Analysis dialogs** | `test_*_dialog.py`, `test_*_analysis.py`, `test_small_dialogs.py`, `test_dialog_extras.py` | Each `QDialog` driven through `gui_harness` — construction, controls, exports, settings |
@@ -152,7 +150,7 @@ Real-context mode activates when the repos are siblings:
 
 | Job | Python | Main app | Tests |
 |---|---|---|---|
-| `test` | 3.11, 3.12, 3.13 | Cloned with `\|\| true` | Full suite with coverage; real-context tests run if the clone succeeded |
+| `test` | 3.9–3.13, 3.15 | Cloned (hard failure if the clone fails) | Full suite with coverage; real-context tests included |
 | `test-integration` | 3.11 | Cloned (hard failure if the clone fails) | `test_plugin_integration.py` + `test_api.py` including the real-context tier |
 
 ## Adding tests
@@ -161,6 +159,6 @@ Real-context mode activates when the repos are siblings:
   against fiction. The shapes that have caught people out are listed in
   [`CLAUDE.md`](../CLAUDE.md#fixture-shapes).
 - Parser behaviour that needs a new Gaussian feature belongs in a new sample file
-  under `sample_outputs/`, exercised from `test_parser_samples.py`.
+  under `sample_outputs/`, exercised from `test_gaussian_parser.py`.
 - New dialog behaviour goes through `gui_harness.load_isolated`, not a
   hand-rolled PySide6 stub.

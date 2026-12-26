@@ -235,8 +235,9 @@ section.
 
 ## Installation
 
-Install it through the MoleditPy Plugin Installer, or unpack the release zip into
-your plugins folder.
+Install it through the MoleditPy Plugin Installer, or download it from the
+[MoleditPy Plugin Explorer](https://hiroyokoyama.github.io/moleditpy-plugins/explorer/?n=Gaussian+Result+Analyzer)
+and unpack the zip into your plugins folder.
 
 ## Requirements
 

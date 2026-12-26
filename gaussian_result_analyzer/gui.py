@@ -452,11 +452,11 @@ class GaussianResultAnalyzerDialog(QDialog):
         analysis_items = [
             ("SCF Trace", self.show_scf_trace),
             ("MO Analysis", self.show_mo_analyzer),
-            ("Optimization / Scan", self.show_trajectory),
-            ("Forces", self.show_forces),
-            ("Convergence Thresholds", self.show_convergence_graph_direct),
             ("Atomic Charges", self.show_charges),
             ("Dipole Moment", self.show_dipole),
+            ("Forces", self.show_forces),
+            ("Convergence Thresholds", self.show_convergence_graph_direct),
+            ("Optimization / Scan", self.show_trajectory),
             ("Frequencies", self.show_freq),
             ("Thermochemistry", self.show_thermal),
             ("TD-DFT", self.show_tddft),
@@ -719,32 +719,32 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.btn_mo.setStyleSheet(button_style)
         grid.addWidget(self.btn_mo, 0, 1)
 
-        # Row 1: Geometry Trajectory
-        self.btn_traj = QPushButton("Optimization / Scan")
-        self.btn_traj.setIcon(self.get_icon("icon_traj.svg"))
-        self.btn_traj.setIconSize(icon_size)
-        self.btn_traj.setStyleSheet(button_style)
-        self.btn_traj.clicked.connect(self.show_trajectory)
-        grid.addWidget(self.btn_traj, 1, 0)
-
-        self.btn_forces = QPushButton("Forces")
-        self.btn_forces.setIcon(self.get_icon("icon_forces.svg"))
-        self.btn_forces.setIconSize(icon_size)
-        self.btn_forces.setStyleSheet(button_style)
-        grid.addWidget(self.btn_forces, 1, 1)
-
-        # Row 2: Atomic Properties
+        # Row 1: Atomic Properties
         self.btn_charge = QPushButton("Atomic Charges")
         self.btn_charge.setIcon(self.get_icon("icon_charge.svg"))
         self.btn_charge.setIconSize(icon_size)
         self.btn_charge.setStyleSheet(button_style)
-        grid.addWidget(self.btn_charge, 2, 0)
+        grid.addWidget(self.btn_charge, 1, 0)
 
         self.btn_dipole = QPushButton("Dipole Moment")
         self.btn_dipole.setIcon(self.get_icon("icon_dipole.svg"))
         self.btn_dipole.setIconSize(icon_size)
         self.btn_dipole.setStyleSheet(button_style)
-        grid.addWidget(self.btn_dipole, 2, 1)
+        grid.addWidget(self.btn_dipole, 1, 1)
+
+        # Row 2: Geometry Trajectory
+        self.btn_forces = QPushButton("Forces")
+        self.btn_forces.setIcon(self.get_icon("icon_forces.svg"))
+        self.btn_forces.setIconSize(icon_size)
+        self.btn_forces.setStyleSheet(button_style)
+        grid.addWidget(self.btn_forces, 2, 0)
+
+        self.btn_traj = QPushButton("Optimization / Scan")
+        self.btn_traj.setIcon(self.get_icon("icon_traj.svg"))
+        self.btn_traj.setIconSize(icon_size)
+        self.btn_traj.setStyleSheet(button_style)
+        self.btn_traj.clicked.connect(self.show_trajectory)
+        grid.addWidget(self.btn_traj, 2, 1)
 
         # Row 3: Vibrations & Thermodynamics
         self.btn_freq = QPushButton("Frequencies")
@@ -808,7 +808,7 @@ class GaussianResultAnalyzerDialog(QDialog):
                 self.btn_dipole,
                 self.show_dipole,
                 "Properties",
-                "icon_properties.svg",
+                "menu_output.svg",
                 self.show_properties,
             ),
             (

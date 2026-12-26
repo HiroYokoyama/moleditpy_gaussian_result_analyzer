@@ -121,6 +121,8 @@ def second_order_multiplets(peaks, links, tolerance, cancelled=None, report=None
     sizes = [n for _, _, n, _ in peaks]
     systems = {}
     for target in range(len(peaks)):
+        if cancelled is not None and cancelled():
+            return None
         systems.setdefault(_system_around(target, peaks, j_of), []).append(target)
 
     result = [None] * len(peaks)
@@ -166,25 +168,25 @@ def _system_around(target, peaks, j_of):
     if math.prod(peaks[k][2] + 1 for k in coupled) <= MAX_STATES:
         return tuple(sorted(coupled))
 
-    system, states = {target: 1.0}, peaks[target][2] + 1
-    skipped = set()
-    while True:
-        best, best_mixing = None, _WEAK
-        for k, mixing in system.items():
-            for other, j in j_of[k].items():
-                if other in system or other in skipped:
-                    continue
-                distance = abs(peaks[k][0] - peaks[other][0])
-                value = mixing * abs(j) / math.hypot(j, distance)
-                if value > best_mixing:
-                    best, best_mixing = other, value
-        if best is None:
-            return tuple(sorted(system))
-        if states * (peaks[best][2] + 1) > MAX_STATES:
-            skipped.add(best)
+    system, states = [], 1
+    mixings = {target: 1.0}  # of the peaks next to the system, along the best path
+    while mixings:
+        new = max(mixings, key=mixings.get)
+        mixing = mixings.pop(new)
+        if mixing <= _WEAK or states * 2 > MAX_STATES:
+            break
+        if system and states * (peaks[new][2] + 1) > MAX_STATES:
+            coupled.discard(new)
             continue
-        states *= peaks[best][2] + 1
-        system[best] = best_mixing
+        states *= peaks[new][2] + 1
+        system.append(new)
+        coupled.discard(new)
+        for other, j in j_of[new].items():
+            if other in coupled:  # neither taken nor too large
+                distance = abs(peaks[new][0] - peaks[other][0])
+                value = mixing * abs(j) / math.hypot(j, distance)
+                mixings[other] = max(value, mixings.get(other, 0.0))
+    return tuple(sorted(system))
 
 
 def _total_spins(size):

@@ -35,6 +35,7 @@ from .result_tables import (
     solvation_tabs,
 )
 from .settings import load_section, save_section
+from .shift_buttons import ShiftButtons
 from .utils import (
     normalize_atom_symbol,
     determine_bonds_without_dummies,
@@ -451,10 +452,11 @@ class GaussianResultAnalyzerDialog(QDialog):
         analysis_items = [
             ("SCF Trace", self.show_scf_trace),
             ("MO Analysis", self.show_mo_analyzer),
-            ("Optimization / Scan", self.show_trajectory),
-            ("Forces", self.show_forces),
             ("Atomic Charges", self.show_charges),
             ("Dipole Moment", self.show_dipole),
+            ("Forces", self.show_forces),
+            ("Convergence Thresholds", self.show_convergence_graph_direct),
+            ("Optimization / Scan", self.show_trajectory),
             ("Frequencies", self.show_freq),
             ("Thermochemistry", self.show_thermal),
             ("TD-DFT", self.show_tddft),
@@ -589,9 +591,9 @@ class GaussianResultAnalyzerDialog(QDialog):
         btns_top_layout = QVBoxLayout()
 
         # Large Open File Button
-        btn_open_large = QPushButton("Select File")
-        btn_open_large.setIcon(self.get_icon("menu_open.svg"))
-        btn_open_large.setStyleSheet("""
+        self.btn_open_large = QPushButton("Select File")
+        self.btn_open_large.setIcon(self.get_icon("menu_open.svg"))
+        self.btn_open_large.setStyleSheet("""
             QPushButton {
                 background-color: #0066cc;
                 color: white;
@@ -609,11 +611,10 @@ class GaussianResultAnalyzerDialog(QDialog):
                 background-color: #003d7a;
             }
         """)
-        btn_open_large.clicked.connect(self.open_file)
-        btn_open_large.setToolTip(
+        self.btn_open_large.setToolTip(
             "Select Gaussian Output File\nShift+Click: Select from Directory"
         )
-        btns_top_layout.addWidget(btn_open_large)
+        btns_top_layout.addWidget(self.btn_open_large)
 
         # Reload Button
         btn_reload = QPushButton("Reload")
@@ -716,39 +717,34 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.btn_mo.setIcon(self.get_icon("icon_mo.svg"))
         self.btn_mo.setIconSize(icon_size)
         self.btn_mo.setStyleSheet(button_style)
-        self.btn_mo.clicked.connect(self.show_mo_analyzer)
         grid.addWidget(self.btn_mo, 0, 1)
 
-        # Row 1: Geometry Trajectory
-        self.btn_traj = QPushButton("Optimization / Scan")
-        self.btn_traj.setIcon(self.get_icon("icon_traj.svg"))
-        self.btn_traj.setIconSize(icon_size)
-        self.btn_traj.setStyleSheet(button_style)
-        self.btn_traj.clicked.connect(self.show_trajectory)
-        grid.addWidget(self.btn_traj, 1, 0)
-
-        self.btn_forces = QPushButton("Forces")
-        self.btn_forces.setIcon(self.get_icon("icon_forces.svg"))
-        self.btn_forces.setIconSize(icon_size)
-        self.btn_forces.setStyleSheet(button_style)
-        # Shift+click → open convergence graph directly; plain click → force viewer
-        self.btn_forces.clicked.connect(self.show_forces)
-        grid.addWidget(self.btn_forces, 1, 1)
-
-        # Row 2: Atomic Properties
+        # Row 1: Atomic Properties
         self.btn_charge = QPushButton("Atomic Charges")
         self.btn_charge.setIcon(self.get_icon("icon_charge.svg"))
         self.btn_charge.setIconSize(icon_size)
         self.btn_charge.setStyleSheet(button_style)
-        self.btn_charge.clicked.connect(self.show_charges)
-        grid.addWidget(self.btn_charge, 2, 0)
+        grid.addWidget(self.btn_charge, 1, 0)
 
         self.btn_dipole = QPushButton("Dipole Moment")
         self.btn_dipole.setIcon(self.get_icon("icon_dipole.svg"))
         self.btn_dipole.setIconSize(icon_size)
         self.btn_dipole.setStyleSheet(button_style)
-        self.btn_dipole.clicked.connect(self.show_dipole)
-        grid.addWidget(self.btn_dipole, 2, 1)
+        grid.addWidget(self.btn_dipole, 1, 1)
+
+        # Row 2: Geometry Trajectory
+        self.btn_forces = QPushButton("Forces")
+        self.btn_forces.setIcon(self.get_icon("icon_forces.svg"))
+        self.btn_forces.setIconSize(icon_size)
+        self.btn_forces.setStyleSheet(button_style)
+        grid.addWidget(self.btn_forces, 2, 0)
+
+        self.btn_traj = QPushButton("Optimization / Scan")
+        self.btn_traj.setIcon(self.get_icon("icon_traj.svg"))
+        self.btn_traj.setIconSize(icon_size)
+        self.btn_traj.setStyleSheet(button_style)
+        self.btn_traj.clicked.connect(self.show_trajectory)
+        grid.addWidget(self.btn_traj, 2, 1)
 
         # Row 3: Vibrations & Thermodynamics
         self.btn_freq = QPushButton("Frequencies")
@@ -762,7 +758,6 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.btn_therm.setIcon(self.get_icon("icon_therm.svg"))
         self.btn_therm.setIconSize(icon_size)
         self.btn_therm.setStyleSheet(button_style)
-        self.btn_therm.clicked.connect(self.show_thermal)
         grid.addWidget(self.btn_therm, 3, 1)
 
         # Row 4: Advanced Spectroscopy
@@ -777,8 +772,57 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.btn_nmr.setIcon(self.get_icon("icon_nmr.svg"))
         self.btn_nmr.setIconSize(icon_size)
         self.btn_nmr.setStyleSheet(button_style)
-        self.btn_nmr.clicked.connect(self.show_nmr)
         grid.addWidget(self.btn_nmr, 4, 1)
+
+        self.shift_buttons = ShiftButtons(self)
+        for button, action, text, icon, shift_action in (
+            (
+                self.btn_open_large,
+                self.open_file,
+                "Select Dir",
+                "menu_open.svg",
+                self.open_directory,
+            ),
+            (
+                self.btn_mo,
+                self.show_mo_analyzer,
+                "Density / ESP",
+                "icon_density.svg",
+                self.show_density,
+            ),
+            (
+                self.btn_forces,
+                self.show_forces,
+                "Convergence",
+                "icon_convergence.svg",
+                self.show_convergence_graph_direct,
+            ),
+            (
+                self.btn_charge,
+                self.show_charges,
+                "Bond Analysis",
+                "icon_bond.svg",
+                self.show_bond_analysis,
+            ),
+            (
+                self.btn_dipole,
+                self.show_dipole,
+                "Properties",
+                "menu_output.svg",
+                self.show_properties,
+            ),
+            (
+                self.btn_therm,
+                self.show_thermal,
+                "Energy Components",
+                "icon_energy.svg",
+                self.show_energy_components,
+            ),
+            (self.btn_nmr, self.show_nmr, "EPR", "icon_epr.svg", self.show_epr),
+        ):
+            self.shift_buttons.add(
+                button, action, text, self.get_icon(icon), shift_action
+            )
 
         layout.addStretch()
 
@@ -996,11 +1040,7 @@ class GaussianResultAnalyzerDialog(QDialog):
         )
 
     def open_file(self):
-        """Prompt for an .out file to load, or the directory picker on Shift+click."""
-        # Shift+click → open directory picker instead
-        if QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier:
-            self.open_directory()
-            return
+        """Prompt for an .out file to load."""
         # Get last directory from current file
         start_dir = os.path.dirname(self.file_path) if self.file_path else ""
 
@@ -1210,6 +1250,7 @@ class GaussianResultAnalyzerDialog(QDialog):
     def update_button_states(self):
         """Enable/disable each analysis button based on what the parser found."""
         data = self.parser.data
+        self.shift_buttons.set_shifted(False)
 
         # Enable MO button if MO coefficients OR orbital energies exist
         # Strict check: must be non-empty dict or list
@@ -1226,6 +1267,8 @@ class GaussianResultAnalyzerDialog(QDialog):
                 "Orbital energies available (no coefficients for visualization).\n"
                 "Open the job's .fchk, or request them with Pop=Full GFInput IOp(6/7=3)."
             )
+        else:
+            tooltip = "Shift+Click: Open the electron density / ESP"
         self.btn_mo.setToolTip(tooltip)
 
         freqs = data.get("frequencies", [])
@@ -1275,6 +1318,30 @@ class GaussianResultAnalyzerDialog(QDialog):
         has_scf = bool(data.get("scf_traces"))
         self.btn_scf.setEnabled(has_scf)
         self.btn_scf.setToolTip("" if has_scf else "No SCF iteration data found")
+
+        self.btn_charge.setToolTip("Shift+Click: Bond analysis")
+        self.btn_dipole.setToolTip("Shift+Click: Properties")
+        self.btn_therm.setToolTip("Shift+Click: Post-HF energy components")
+        self.btn_nmr.setToolTip("Shift+Click: EPR parameters")
+
+        self._update_shift_faces(has_forces and bool(scan_steps))
+
+    def _update_shift_faces(self, has_steps):
+        """Set which windows Shift+click can open for the loaded file."""
+        data = self.parser.data
+        set_other = self.shift_buttons.set_other
+        set_other(self.btn_open_large, True)
+        set_other(self.btn_mo, data.get("mo_coeffs"), "Needs the orbital coefficients")
+        set_other(self.btn_forces, has_steps, "Needs optimization steps")
+        set_other(self.btn_charge, self._has_bond_data(), "Needs NBO results")
+        set_other(self.btn_dipole, data.get("atoms"), "Needs a loaded file")
+        set_other(self.btn_therm, data.get("energy_components"), "Needs a post-HF job")
+        set_other(self.btn_nmr, epr_tabs(data), "Needs EPR parameters")
+
+    def _has_bond_data(self):
+        """Whether the bond analysis window has something to show."""
+        data = self.parser.data
+        return bool(data.get("nbo_orbitals") or data.get("nbo_perturbation"))
 
     def _toggle_attach_cell(self, checked):
         """Persist the unit-cell option and redraw the structure with it applied."""
@@ -1464,7 +1531,7 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.traj_dlg.show()
 
     def show_convergence_graph_direct(self):
-        """Open the convergence graph directly (Shift+click shortcut), without the force viewer."""
+        """Open the convergence graph directly, without the force viewer."""
         scan_steps = self.parser.data.get("scan_steps", [])
         if not scan_steps:
             QMessageBox.warning(
@@ -1488,12 +1555,7 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.conv_graph_dlg.show()
 
     def show_forces(self):
-        """Open the Force Viewer, or the convergence graph directly on Shift+click."""
-        # Shift+click → open convergence graph directly instead
-        if QApplication.keyboardModifiers() & Qt.KeyboardModifier.ShiftModifier:
-            self.show_convergence_graph_direct()
-            return
-
+        """Open the Force Viewer on the gradients or optimization steps."""
         grads = self.parser.data.get("gradients", [])
         has_scan = bool(self.parser.data.get("scan_steps"))
 
@@ -1627,7 +1689,7 @@ class GaussianResultAnalyzerDialog(QDialog):
         from .bond_analysis import BondAnalysisDialog
 
         data = self.parser.data
-        if not (data.get("nbo_orbitals") or data.get("nbo_perturbation")):
+        if not self._has_bond_data():
             QMessageBox.warning(self, "No Info", "No bond-analysis data found.")
             return
         if getattr(self, "bond_dlg", None) is not None:

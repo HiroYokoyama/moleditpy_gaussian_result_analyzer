@@ -24,12 +24,24 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": true,
   "coords": {
    "abs_sum": 13.581717,
    "entries": 7,
    "sum": -3.824545,
    "text": 0
+  },
+  "dipole_densities": {
+   "abs_sum": 7.979936,
+   "entries": 1,
+   "sum": 1.693352,
+   "text": 1041571216
   },
   "energy_label": "ONIOM energy",
   "gradients": {
@@ -177,6 +189,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 16.354576,
    "entries": 1,
@@ -195,6 +213,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 0.0,
@@ -371,6 +395,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 1,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 5.3187,
    "entries": 1,
@@ -389,6 +419,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 10.963825,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 10.963825,
@@ -577,6 +613,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 6.722009,
    "entries": 1,
@@ -595,6 +637,12 @@
    "entries": 7,
    "sum": -0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 11.270663,
+   "entries": 1,
+   "sum": -0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 11.270663,
@@ -759,6 +807,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 4115571716
+  },
   "charges": {
    "abs_sum": 47.083647,
    "entries": 4,
@@ -777,6 +831,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 0.0,
@@ -989,6 +1049,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 8.497536,
    "entries": 1,
@@ -1007,6 +1073,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 0.0,
@@ -1178,6 +1250,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 2,
+   "sum": 0.0,
+   "text": 3728563352
+  },
   "converged": true,
   "coords": {
    "abs_sum": 19.567474,
@@ -1190,6 +1268,12 @@
    "entries": 7,
    "sum": 8.530904,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 9.044055,
+   "entries": 1,
+   "sum": 8.530904,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 9.044055,
@@ -1360,12 +1444,24 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": true,
   "coords": {
    "abs_sum": 19.573213,
    "entries": 9,
    "sum": 3.880995,
    "text": 0
+  },
+  "dipole_densities": {
+   "abs_sum": 10.663211,
+   "entries": 1,
+   "sum": 9.824553,
+   "text": 1041571216
   },
   "energy_label": "ONIOM energy",
   "gradients": {
@@ -1476,6 +1572,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": false,
   "coords": {
    "abs_sum": 19.446319,
@@ -1488,6 +1590,12 @@
    "entries": 7,
    "sum": 8.910502,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 9.99664,
+   "entries": 1,
+   "sum": 8.910502,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 9.99664,
@@ -1616,6 +1724,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": true,
   "coords": {
    "abs_sum": 19.664847,
@@ -1628,6 +1742,12 @@
    "entries": 7,
    "sum": 9.006478,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 10.926967,
+   "entries": 1,
+   "sum": 9.006478,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 10.926967,
@@ -1798,12 +1918,24 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": true,
   "coords": {
    "abs_sum": 19.585495,
    "entries": 9,
    "sum": 4.021423,
    "text": 0
+  },
+  "dipole_densities": {
+   "abs_sum": 11.157215,
+   "entries": 1,
+   "sum": 11.157215,
+   "text": 1041571216
   },
   "energy_label": "ONIOM energy",
   "gradients": {
@@ -1915,6 +2047,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": false,
   "coords": {
    "abs_sum": 19.446319,
@@ -1927,6 +2065,12 @@
    "entries": 7,
    "sum": 9.399958,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 10.92936,
+   "entries": 1,
+   "sum": 9.399958,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 10.92936,
@@ -2019,6 +2163,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": false,
   "coords": {
    "abs_sum": 19.446319,
@@ -2100,15 +2250,21 @@
   },
   "dipole": {
    "abs_sum": 10.708686,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 580619645
+  },
+  "dipole_densities": {
+   "abs_sum": 10.708686,
+   "entries": 1,
+   "sum": -0.0,
+   "text": 1762293312
   },
   "dipoles": {
    "abs_sum": 10.708686,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 580619645
   },
   "energy_components": {
    "abs_sum": 114.387392,
@@ -2184,6 +2340,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 6.741092,
    "entries": 1,
@@ -2202,6 +2364,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 792804441
+  },
+  "dipole_densities": {
+   "abs_sum": 10.708686,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 2189074529
   },
   "dipoles": {
    "abs_sum": 10.708686,
@@ -2312,15 +2480,21 @@
   },
   "dipole": {
    "abs_sum": 11.155455,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 852093848
+  },
+  "dipole_densities": {
+   "abs_sum": 11.155455,
+   "entries": 1,
+   "sum": -0.0,
+   "text": 3840299427
   },
   "dipoles": {
    "abs_sum": 11.155455,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 852093848
   },
   "energy_components": {
    "abs_sum": 114.167686,
@@ -2396,6 +2570,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 6.866224,
    "entries": 1,
@@ -2414,6 +2594,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 792804441
+  },
+  "dipole_densities": {
+   "abs_sum": 11.155455,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 2189074529
   },
   "dipoles": {
    "abs_sum": 11.155455,
@@ -2597,6 +2783,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 6.589746,
    "entries": 1,
@@ -2615,6 +2807,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 12.727305,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 12.727305,
@@ -2767,6 +2965,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 6.64081,
    "entries": 1,
@@ -2785,6 +2989,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 10.356851,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 10.356851,
@@ -2937,6 +3147,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 6.847117,
    "entries": 1,
@@ -2955,6 +3171,12 @@
    "entries": 7,
    "sum": -0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 13.071959,
+   "entries": 1,
+   "sum": -0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 13.071959,
@@ -3119,6 +3341,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 10.64081,
    "entries": 1,
@@ -3137,6 +3365,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 10.356851,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 10.356851,
@@ -3241,15 +3475,21 @@
   },
   "dipole": {
    "abs_sum": 7.771042,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 1826752915
+  },
+  "dipole_densities": {
+   "abs_sum": 7.771042,
+   "entries": 1,
+   "sum": -0.0,
+   "text": 1924826124
   },
   "dipoles": {
    "abs_sum": 7.771042,
-   "entries": 6,
+   "entries": 7,
    "sum": -0.0,
-   "text": 982611087
+   "text": 1826752915
   },
   "gradients": {
    "abs_sum": 6.000163,
@@ -3325,6 +3565,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 6.729712,
    "entries": 1,
@@ -3339,16 +3585,22 @@
    "text": 0
   },
   "dipole": {
-   "abs_sum": 7.771042,
+   "abs_sum": 12.33191,
    "entries": 7,
+   "sum": 0.0,
+   "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 20.102953,
+   "entries": 2,
    "sum": -0.0,
-   "text": 792804441
+   "text": 113681814
   },
   "dipoles": {
-   "abs_sum": 7.771042,
+   "abs_sum": 12.33191,
    "entries": 7,
-   "sum": -0.0,
-   "text": 792804441
+   "sum": 0.0,
+   "text": 1897680247
   },
   "gradients": {
    "abs_sum": 6.000163,
@@ -3531,6 +3783,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 7.659652,
    "entries": 1,
@@ -3549,6 +3807,12 @@
    "entries": 7,
    "sum": 6.103726,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 6.103726,
+   "entries": 1,
+   "sum": 6.103726,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 6.103726,
@@ -3642,6 +3906,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 7.670619,
    "entries": 1,
@@ -3660,6 +3930,12 @@
    "entries": 7,
    "sum": 5.030033,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 5.560417,
+   "entries": 1,
+   "sum": 5.030033,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 5.560417,
@@ -3843,6 +4119,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 7.668812,
    "entries": 1,
@@ -3861,6 +4143,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 4.401997,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 4.401997,
@@ -4038,6 +4326,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 7.657644,
    "entries": 1,
@@ -4056,6 +4350,12 @@
    "entries": 7,
    "sum": 7.733652,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 7.733652,
+   "entries": 1,
+   "sum": 7.733652,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 7.733652,
@@ -4233,6 +4533,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 7.650272,
    "entries": 1,
@@ -4251,6 +4557,12 @@
    "entries": 7,
    "sum": 8.50673,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 8.50673,
+   "entries": 1,
+   "sum": 8.50673,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 8.50673,
@@ -4338,12 +4650,24 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": false,
   "coords": {
    "abs_sum": 5.577587,
    "entries": 4,
    "sum": 3.677633,
    "text": 0
+  },
+  "dipole_densities": {
+   "abs_sum": 15.322023,
+   "entries": 1,
+   "sum": 15.322023,
+   "text": 1041571216
   },
   "is_scan": true,
   "jobs": {
@@ -4491,6 +4815,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 7.303834,
    "entries": 2,
@@ -4509,6 +4839,12 @@
    "entries": 7,
    "sum": 6.180555,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 6.180555,
+   "entries": 1,
+   "sum": 6.180555,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 6.180555,
@@ -4613,15 +4949,21 @@
   },
   "dipole": {
    "abs_sum": 6.724637,
-   "entries": 6,
+   "entries": 7,
    "sum": 6.724637,
-   "text": 982611087
+   "text": 580619645
+  },
+  "dipole_densities": {
+   "abs_sum": 6.724637,
+   "entries": 1,
+   "sum": 6.724637,
+   "text": 1762293312
   },
   "dipoles": {
    "abs_sum": 6.724637,
-   "entries": 6,
+   "entries": 7,
    "sum": 6.724637,
-   "text": 982611087
+   "text": 580619645
   },
   "energy_components": {
    "abs_sum": 93.074078,
@@ -4691,6 +5033,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 7.475562,
    "entries": 2,
@@ -4709,6 +5057,12 @@
    "entries": 7,
    "sum": 6.724637,
    "text": 792804441
+  },
+  "dipole_densities": {
+   "abs_sum": 6.724637,
+   "entries": 1,
+   "sum": 6.724637,
+   "text": 2189074529
   },
   "dipoles": {
    "abs_sum": 6.724637,
@@ -4927,6 +5281,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 1387.510953,
    "entries": 1,
@@ -4945,6 +5305,12 @@
    "entries": 7,
    "sum": -0.010292,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 0.243891,
+   "entries": 1,
+   "sum": -0.010292,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 0.243891,
@@ -5115,6 +5481,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 1381.559111,
    "entries": 1,
@@ -5133,6 +5505,12 @@
    "entries": 7,
    "sum": 0.340585,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 0.493765,
+   "entries": 1,
+   "sum": 0.340585,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 0.493765,
@@ -5309,6 +5687,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 2.116842,
    "entries": 2,
@@ -5327,6 +5711,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 4.042982,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 4.042982,
@@ -5545,6 +5935,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 16.89064,
    "entries": 1,
@@ -5563,6 +5959,12 @@
    "entries": 7,
    "sum": -1.862089,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 12.092088,
+   "entries": 1,
+   "sum": -1.862089,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 12.092088,
@@ -5787,6 +6189,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 16.89064,
    "entries": 1,
@@ -5805,6 +6213,12 @@
    "entries": 7,
    "sum": -1.862089,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 12.092088,
+   "entries": 1,
+   "sum": -1.862089,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 12.092088,
@@ -6029,6 +6443,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": -1,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 5.374714,
    "entries": 2,
@@ -6047,6 +6467,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 11.889126,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 11.889126,
@@ -6240,12 +6666,24 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": true,
   "coords": {
    "abs_sum": 31.91896,
    "entries": 12,
    "sum": 5.432822,
    "text": 0
+  },
+  "dipole_densities": {
+   "abs_sum": 9.027062,
+   "entries": 1,
+   "sum": 3.952511,
+   "text": 1041571216
   },
   "energy_label": "ONIOM energy",
   "gradients": {
@@ -6405,6 +6843,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 8.530993,
    "entries": 2,
@@ -6423,6 +6867,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 10.030388,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 10.030388,
@@ -6623,6 +7073,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 7.988461,
    "entries": 2,
@@ -6641,6 +7097,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 9.953798,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 9.953798,
@@ -6841,6 +7303,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 3,
+   "sum": 0.0,
+   "text": 3851686107
+  },
   "charges": {
    "abs_sum": 13.962576,
    "entries": 3,
@@ -6859,6 +7327,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 10.655552,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 10.655552,
@@ -7017,6 +7491,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 8.320127,
    "entries": 2,
@@ -7035,6 +7515,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 9.708711,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 9.708711,
@@ -7175,15 +7661,21 @@
   },
   "dipole": {
    "abs_sum": 10.532151,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 580619645
+  },
+  "dipole_densities": {
+   "abs_sum": 10.532151,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1762293312
   },
   "dipoles": {
    "abs_sum": 10.532151,
-   "entries": 6,
+   "entries": 7,
    "sum": 0.0,
-   "text": 982611087
+   "text": 580619645
   },
   "energy_components": {
    "abs_sum": 76.196848,
@@ -7259,6 +7751,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 8.82017,
    "entries": 2,
@@ -7277,6 +7775,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 792804441
+  },
+  "dipole_densities": {
+   "abs_sum": 10.532151,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 2189074529
   },
   "dipoles": {
    "abs_sum": 10.532151,
@@ -7458,12 +7962,24 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": false,
   "coords": {
    "abs_sum": 2.705316,
    "entries": 3,
    "sum": 0.867444,
    "text": 0
+  },
+  "dipole_densities": {
+   "abs_sum": 10.613667,
+   "entries": 1,
+   "sum": 0.183097,
+   "text": 1041571216
   },
   "energy_components": {
    "abs_sum": 76.380646,
@@ -7599,6 +8115,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 4.645417,
    "entries": 1,
@@ -7617,6 +8139,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 10.41573,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 10.41573,
@@ -7756,12 +8284,24 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": false,
   "coords": {
    "abs_sum": 2.563913,
    "entries": 3,
    "sum": -0.770887,
    "text": 0
+  },
+  "dipole_densities": {
+   "abs_sum": 10.988238,
+   "entries": 1,
+   "sum": 0.196261,
+   "text": 1041571216
   },
   "energy_components": {
    "abs_sum": 152.588194,
@@ -7927,6 +8467,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 4.728305,
    "entries": 1,
@@ -7945,6 +8491,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 792804441
+  },
+  "dipole_densities": {
+   "abs_sum": 10.436763,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 2189074529
   },
   "dipoles": {
    "abs_sum": 10.436763,
@@ -8133,6 +8685,12 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "charges": {
    "abs_sum": 8.588251,
    "entries": 2,
@@ -8151,6 +8709,12 @@
    "entries": 7,
    "sum": 0.0,
    "text": 1897680247
+  },
+  "dipole_densities": {
+   "abs_sum": 9.900185,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1041571216
   },
   "dipoles": {
    "abs_sum": 9.900185,
@@ -8332,12 +8896,24 @@
   "cartesian_h": false,
   "cartesian_i": false,
   "charge": 0,
+  "charge_densities": {
+   "abs_sum": 0.0,
+   "entries": 1,
+   "sum": 0.0,
+   "text": 1449288746
+  },
   "converged": false,
   "coords": {
    "abs_sum": 2.576036,
    "entries": 3,
    "sum": -0.82282,
    "text": 0
+  },
+  "dipole_densities": {
+   "abs_sum": 10.613667,
+   "entries": 1,
+   "sum": 0.183097,
+   "text": 1041571216
   },
   "energy_components": {
    "abs_sum": 228.79658,

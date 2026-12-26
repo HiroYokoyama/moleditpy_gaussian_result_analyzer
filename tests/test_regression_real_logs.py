@@ -804,19 +804,21 @@ class DipoleOfTheMethodsDensity(unittest.TestCase):
 
     BASE = os.path.dirname(_SAMPLES)
 
-    def _dipole(self, name):
+    def _data(self, name):
         parser = _P.GaussianParser()
         path = os.path.join(self.BASE, *name.split("/"))
         with open(path, encoding="utf-8") as handle:
             parser.load_from_memory(handle.read(), path)
-        return parser.data["dipoles"]
+        return parser.data
+
+    def _dipole(self, name):
+        return self._data(name)["dipoles"]
 
     def test_it_is_the_dipole_of_the_forces(self):
         # "Dipole        =" of each log, in atomic units.
         for name in (
             "job_outputs/water_mp2_optfreq.out",
             "job_outputs/h2co_b2plyp_opt.out",
-            "result_tables/tda_opt.out",
         ):
             with self.subTest(name):
                 with open(
@@ -832,12 +834,53 @@ class DipoleOfTheMethodsDensity(unittest.TestCase):
                     self.assertAlmostEqual(shown, expected, places=6)
                 self.assertEqual(dipole["density"], "same as the forces")
 
+    def test_an_excited_state_is_listed_after_the_ground_state(self):
+        for name, ground, excited in (
+            ("job_outputs/h2co_td_opt.out", 2.5762, 1.6234),
+            ("result_tables/tda_opt.out", 2.5734, 1.6401),
+        ):
+            with self.subTest(name):
+                data = self._data(name)
+                found = data["dipole_densities"]
+                self.assertEqual([k for k, _ in found], ["SCF", "excited state 1"])
+                self.assertIs(data["dipole"], found[0][1])
+                for (_label, dipole), expected in zip(found, (ground, excited)):
+                    self.assertAlmostEqual(
+                        dipole["magnitude_debye"], expected, places=4
+                    )
+                self.assertEqual(data["charge_densities"], {"Mulliken": "SCF"})
+
+    def test_a_transition_density_gives_no_charges_or_dipole(self):
+        data = self._data("result_tables/nto_rhf.out")  # TD job, then NTO job
+        self.assertAlmostEqual(data["dipole"]["magnitude_debye"], 2.16, places=3)
+        self.assertAlmostEqual(sum(a["charge"] for a in data["charges"]["Mulliken"]), 0)
+        data = self._data("result_tables/nto_state3.out")  # the NTO job alone
+        self.assertIsNone(data["dipole"])
+        self.assertEqual(data["charges"], {})
+
+    def test_the_density_of_the_charges_is_kept(self):
+        data = self._data("basic/water_fk_mp2.out")
+        self.assertEqual(data["charge_densities"]["Mulliken"], "MP2")
+
+    def test_a_checkpoint_names_the_density_of_its_dipole(self):
+        for name, label in (
+            ("job_outputs/h2co_td_opt.fchk", "excited state (TD / CIS)"),
+            ("job_outputs/h2co_ccsd_opt.fchk", "CC"),
+            ("basic/water_fk_mp2.fchk", "MP2"),
+            ("basic/water_fk_mo.fchk", None),
+        ):
+            with self.subTest(name):
+                parser = _P.GaussianParser()
+                path = os.path.join(self.BASE, *name.split("/"))
+                with open(path, encoding="utf-8") as handle:
+                    parser.load_fchk(handle.read(), path)
+                self.assertEqual(parser.data["dipole"].get("density"), label)
+
     def test_forces_of_another_geometry_are_not_used(self):
         # G4 optimises with B3LYP; its last population analysis is of a later step.
         self.assertNotEqual(
             self._dipole("job_outputs/water_g4.out")["density"], "same as the forces"
         )
-
 
 
 if __name__ == "__main__":

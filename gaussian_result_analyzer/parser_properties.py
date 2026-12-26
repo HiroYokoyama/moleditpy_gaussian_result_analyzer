@@ -24,7 +24,8 @@ _DIPOLE = re.compile(
 _FORCE_DIPOLE = re.compile(
     r"^ Dipole        =" + r"\s*(-?\d\.\d+D[-+]\d\d)" * 3 + r"\s*$"
 )
-_DENSITY = re.compile(r"Population analysis using the (.+?) Density")
+_POPULATION = re.compile(r"Population analysis using the (.+?) (Density|trans dens)")
+_EXCITED_STATE = re.compile(r"^\s*Excited State\s+(\d+):")
 _S2 = re.compile(r"^\s*<Sx>=.*<S\*\*2>=\s*(-?\d+\.\d+)")
 #: The method whose amplitudes a job converges, as its route names it.
 _CLUSTER_METHOD = re.compile(r"QCISD|CISD|CCSD|CCD|CID|\bBD\b")
@@ -126,15 +127,16 @@ class _PropertyParsingMixin:
         """The last dipole moment, printed in Debye in the standard orientation."""
         self.data["dipoles"] = None
         self.data["dipole"] = None
+        self.data["dipole_densities"] = []
         # An ONIOM job prints its own dipole after those of its layers.
         oniom = self._oniom_ranges()
-        i = None
-        for n, line in enumerate(self.lines):
+        i = density = None
+        for n, line, population in self._lines_with_density():
             if "ONIOM: Dipole moment (Debye)" in line or (
                 "Dipole moment (field-independent basis" in line
                 and not any(start <= n < end for start, end in oniom)
             ):
-                i = n
+                i, density = n, population
         if i is None or i + 1 >= len(self.lines):
             return
         match = _DIPOLE.search(self.lines[i + 1])
@@ -146,26 +148,65 @@ class _PropertyParsingMixin:
             if vector is None:
                 return
             x, y, z = vector
-        density = next(
-            (m.group(1) for m in map(_DENSITY.search, reversed(self.lines[:i])) if m),
-            None,
-        )
+        shown = [(density, (x, y, z), total)]
         forces = None if "ONIOM" in self.lines[i] else self._force_dipole(i)
         if forces and max(abs(a - b) for a, b in zip(forces, (x, y, z))) > 0.002:
             # MP2, CC, double hybrids, TD: the population analysis is of the SCF.
-            x, y, z = forces
-            total = math.sqrt(x * x + y * y + z * z)
-            density = "same as the forces"
-        self.data["dipoles"] = {
-            "density": density,
-            "vector_au": (x / AU_TO_DEBYE, y / AU_TO_DEBYE, z / AU_TO_DEBYE),
-            "vector_debye": (x, y, z),
-            "magnitude_au": total / AU_TO_DEBYE,
-            "magnitude_debye": total,
-            "vector": (x, y, z),
-            "magnitude": total,
-        }
+            of_forces = (forces, math.sqrt(sum(v * v for v in forces)))
+            state = self._excited_state(i)
+            if state:
+                shown.append((state, *of_forces))
+            else:
+                shown = [("same as the forces", *of_forces)]
+        self.data["dipole_densities"] = [
+            (
+                label,
+                {
+                    "density": label,
+                    "vector_au": tuple(v / AU_TO_DEBYE for v in vector),
+                    "vector_debye": vector,
+                    "magnitude_au": size / AU_TO_DEBYE,
+                    "magnitude_debye": size,
+                    "vector": vector,
+                    "magnitude": size,
+                },
+            )
+            for label, vector, size in shown
+        ]
+        self.data["dipoles"] = self.data["dipole_densities"][0][1]
         self.data["dipole"] = self.data["dipoles"]
+
+    def _lines_with_density(self):
+        """(index, line, density of the population analysis it belongs to).
+
+        Lines of the analysis of a transition density are left out: its charges
+        and dipole are not those of a state.
+        """
+        density, transition = None, False
+        for n, line in enumerate(self.lines):
+            match = _POPULATION.search(line)
+            if match:
+                transition = match.group(2) != "Density"
+                density = match.group(1)
+                if density == "CI":
+                    density = self._excited_state(n) or density
+            elif "Normal termination of Gaussian" in line:
+                density, transition = None, False
+            if not transition:
+                yield n, line, density
+
+    def _excited_state(self, line):
+        """Name of the TD or CIS state of interest in the job step of *line*, or None."""
+        start, end = next(r for r in self._job_ranges() if r[0] <= line < r[1])
+        chosen = self._last_index_between(
+            lambda text: "This state for optimization" in text, start, end
+        )
+        if chosen is None:
+            return None
+        header = self._last_index_between(_EXCITED_STATE.match, start, chosen)
+        if header is None:
+            return None
+        return f"excited state {_EXCITED_STATE.match(self.lines[header]).group(1)}"
 
     def _force_dipole(self, line):
         """The dipole (Debye) printed with the forces, or None.
@@ -817,11 +858,14 @@ class _PropertyParsingMixin:
         return "ESP"
 
     def parse_charges(self):
-        """Every charge scheme the job printed; the last print of each wins."""
-        self.data["charges"] = {}
-        charges = self.data["charges"]
+        """Every charge scheme the job printed; the last print of each wins.
+
+        "charge_densities" holds the density each scheme was computed from.
+        """
+        self.data["charges"] = charges = {}
+        self.data["charge_densities"] = densities = {}
         npa_read = False
-        for i, line in enumerate(self.lines):
+        for i, line, density in self._lines_with_density():
             text = line.strip()
             if text in (
                 "Mulliken charges:",
@@ -831,16 +875,19 @@ class _PropertyParsingMixin:
                 rows = self._charge_rows(i + 1, spin_column=True)
                 if rows:
                     charges["Mulliken"] = rows
+                    densities["Mulliken"] = density
             elif text == "ESP charges:":
                 rows = self._charge_rows(i + 1)
                 if rows:
                     charges[self._esp_scheme(i)] = rows
+                    densities[self._esp_scheme(i)] = density
             elif text in ("APT charges:", "APT atomic charges:"):
                 rows = self._charge_rows(i + 1)
                 if rows:
                     charges["APT"] = rows
             elif text.startswith("Hirshfeld charges, spin densities, dipoles, and CM5"):
                 self._read_hirshfeld(i + 2)
+                densities["Hirshfeld"] = densities["CM5"] = density
             elif text.startswith("SCF Done:"):
                 npa_read = False
             elif (
@@ -850,6 +897,7 @@ class _PropertyParsingMixin:
                 # An open-shell job repeats this table per spin afterwards, with
                 # spin populations rather than charges: only the first is charges.
                 npa_read = self._read_natural_population(i)
+                densities["NBO"] = density
 
     def _read_hirshfeld(self, start):
         """Hirshfeld and CM5 columns of the one table that prints them both."""

@@ -77,12 +77,13 @@ class ChargeDialog(QDialog):
     # pylint: disable=attribute-defined-outside-init,access-member-before-definition
     # Qt/PyVista pattern: label/actor/state attrs are created lazily, not in __init__.
 
-    def __init__(self, parent, all_charges):
+    def __init__(self, parent, all_charges, densities=None):
         super().__init__(parent)
         self.parent_dlg = parent  # GaussianResultAnalyzerDialog
         self.setWindowTitle("Atomic Charges")
         self.resize(550, 750)
         self.all_charges = all_charges
+        self.densities = densities or {}
         self.current_type = next(iter(self.all_charges)) if self.all_charges else ""
 
         # Color Schemes - default schemes
@@ -126,6 +127,8 @@ class ChargeDialog(QDialog):
         self.combo_type.addItems(list(self.all_charges.keys()))
         self.combo_type.currentTextChanged.connect(self.on_type_change)
         type_layout.addWidget(self.combo_type)
+        self.lbl_density = QLabel(self._density_text())
+        type_layout.addWidget(self.lbl_density)
         main_layout.addWidget(type_group)
 
         # 2. Data Table Section
@@ -226,9 +229,15 @@ class ChargeDialog(QDialog):
 
         self.update_table()
 
+    def _density_text(self):
+        """The density behind the charges shown, or "" when it is not known."""
+        density = self.densities.get(self.current_type)
+        return f"Density: {density}" if density else ""
+
     def on_type_change(self, text):
         """Switch the displayed charge type when the combo box selection changes."""
         self.current_type = text
+        self.lbl_density.setText(self._density_text())
         self.update_table()
         # What is drawn in the 3D view would otherwise stay the previous method's.
         if getattr(self, "_charge_scalar_bar", None) is not None:

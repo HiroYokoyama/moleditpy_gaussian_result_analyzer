@@ -82,7 +82,10 @@ def load_spectrum(path):
     if not path or not os.path.isfile(path):
         return None
     try:
-        with np.load(path, allow_pickle=False) as data:
+        kept = np.load(path, allow_pickle=False)
+        if isinstance(kept, np.ndarray):
+            raise ValueError("a single array")
+        with kept as data:
             conditions = json.loads(str(data["conditions"]))
             ends = np.cumsum(data["sizes"])
             lines, heights = data["lines"], data["heights"]

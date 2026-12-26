@@ -60,7 +60,6 @@ class TestSimulatedPeakHeights(unittest.TestCase):
             return NP._simulate_lineshape(specs, grid, width, threading.Event())
 
         with (
-            patch.object(NP, "first_order_multiplet", lambda sig, cpl: [sig]),
             patch.object(self.dlg, "_run_coupling_simulation", side_effect=run),
         ):
             self.dlg.plot_real_spectrum(ax)

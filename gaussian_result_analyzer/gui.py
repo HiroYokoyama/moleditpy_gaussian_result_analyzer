@@ -1677,6 +1677,7 @@ class GaussianResultAnalyzerDialog(QDialog):
             job=job_suffix(self.parser),
         )
         self.nmr_dlg.show()
+        self.nmr_dlg.restore_second_order()
 
     def show_scf_trace(self):
         """Open the SCF Trace dialog on the parsed convergence iterations."""

@@ -1,5 +1,20 @@
 # Changelog
 
+## 2.7.0 — 2026-12-26
+
+### Added
+
+- **NMR > Second Order**: draws the spectrum from the spin Hamiltonian, with the roof effect and the extra lines of peaks that are close to each other. It is off by default and works together with **Simulate Coupling**. Merged atoms count as magnetically equivalent.
+- The calculation can be cancelled. Above 100 coupled pairs of peaks it starts only when **Calculate** is pressed; the first-order spectrum is shown until then.
+- Spectra that were calculated before are not calculated again. The latest one is kept beside the output, in `<name>-nmr_second_order.npz`, and comes back with its nucleus, field, line width and range when the window is opened again. The file can be deleted at any time.
+- Up to twelve coupled nuclei, 19F and 31P included, are solved exactly. In larger systems each peak is solved with the nuclei that matter most to it: heights are mostly within 2 %, and up to about 10 % off where many peaks are crowded.
+
+### Changed
+
+- The controls of the **NMR** spectrum are grouped as **View**, **Peaks** and **J Coupling**, in the order of use.
+- **NMR > Simulate Coupling** always works: the plugin calculates the multiplets itself, and the optional `nmrsim` package is no longer needed.
+- Peaks with many different couplings no longer take exponentially long: lines closer than 1/100 of the line width are joined.
+
 ## 2.6.1 — 2026-12-26
 
 ### Fixed

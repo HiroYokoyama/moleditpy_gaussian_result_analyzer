@@ -253,6 +253,14 @@ and disables third-party plugin autoload so local runs match CI. See
 [docs/MO_CALCULATION.md](docs/MO_CALCULATION.md) explains how orbitals are evaluated
 and how to verify a change numerically. Read it before touching `mo_engine.py`.
 
+## Other result analyzers
+
+- [ORCA Result Analyzer](../../../moleditpy_orca_result_analyzer_plugin/): ORCA output
+- [GAMESS Result Analyzer](../../../moleditpy_gamess_result_analyzer/): GAMESS (US) output
+- [Molden Analyzer](../../../moleditpy_molden_analyzer/): Molden files from ORCA, Psi4, PySCF, Molpro, xtb and others
+- [Quantum ESPRESSO Result Analyzer](../../../moleditpy_quantum_espresso_result_analyzer/): `pw.x` output and the files of the post-processing programs
+- [VASP Result Analyzer](../../../moleditpy_vasp_result_analyzer/): `vasprun.xml`
+
 ## Sample output files
 
 `tests/sample_outputs/` holds output from small textbook molecules, cleaned by

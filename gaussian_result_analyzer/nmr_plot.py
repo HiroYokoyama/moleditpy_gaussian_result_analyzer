@@ -8,12 +8,6 @@ from PySide6.QtCore import Qt
 import pyvista as pv
 import numpy as np
 
-try:
-    from nmrsim.firstorder import multiplet as first_order_multiplet
-except ImportError as e:
-    logging.warning("NMR: nmrsim not available — multiplet simulation disabled (%s)", e)
-    first_order_multiplet = None
-
 from matplotlib.ticker import MaxNLocator
 
 from .nmr_merge import usable_merge_groups
@@ -35,11 +29,31 @@ def simulation_grid_points(span_hz, width_hz):
     return min(max(_MIN_GRID_POINTS, wanted), _MAX_GRID_POINTS)
 
 
-def _simulate_lineshape(specs, x_grid, width_hz, cancel):
-    """Sum nmrsim first-order multiplets as Lorentzians on x_grid; None if cancelled.
+def first_order_multiplet(signal, couplings, tolerance=1e-6):
+    """Lines of a first-order multiplet, as arrays of positions (Hz) and intensities.
 
-    specs is [(centre_hz, intensity, [(J, n_nuclei), ...]), ...]. The line
-    shape is nmrsim's lorentz(), evaluated directly on the plot grid.
+    signal is (centre_hz, intensity), couplings [(J, n_nuclei), ...] for spin-1/2
+    partners. Lines within *tolerance* (Hz) are joined at their mean position,
+    which keeps their number from doubling with every further coupling.
+    """
+    centre, intensity = signal
+    offsets, weights = np.zeros(1), np.ones(1)
+    for j, count in couplings:
+        for _ in range(count):
+            offsets = np.concatenate([offsets - j / 2, offsets + j / 2])
+            weights = np.concatenate([weights, weights]) / 2
+            _, line = np.unique(np.round(offsets / tolerance), return_inverse=True)
+            total = np.bincount(line, weights)
+            offsets = np.bincount(line, weights * offsets) / total
+            weights = total
+    return centre + offsets, intensity * weights
+
+
+def _simulate_lineshape(specs, x_grid, width_hz, cancel):
+    """Sum first-order multiplets as Lorentzians on x_grid; None if cancelled.
+
+    specs is [(centre_hz, intensity, [(J, n_nuclei), ...]), ...]. A line
+    0.5 Hz wide has its intensity as its height; wider ones are lower.
     """
     y = np.zeros_like(x_grid)
     hw2 = (0.5 * width_hz) ** 2
@@ -48,14 +62,14 @@ def _simulate_lineshape(specs, x_grid, width_hz, cancel):
     for centre, intensity, couplings in specs:
         if cancel.is_set():
             return None
-        peaks = np.asarray(
-            first_order_multiplet((centre, intensity), couplings), dtype=float
+        lines, heights = first_order_multiplet(
+            (centre, intensity), couplings, width_hz / 100
         )
-        for i in range(0, len(peaks), chunk):
+        for i in range(0, len(lines), chunk):
             if cancel.is_set():
                 return None
-            v0 = peaks[i : i + chunk, 0][:, None]
-            amp = peaks[i : i + chunk, 1][:, None]
+            v0 = lines[i : i + chunk][:, None]
+            amp = heights[i : i + chunk][:, None]
             y += (scale * amp * hw2 / (hw2 + (x_grid - v0) ** 2)).sum(axis=0)
     return y
 
@@ -738,18 +752,18 @@ class _NMRPlotMixin:
         y_total = np.zeros_like(x_hz_grid)
         gamma = width_hz / 2.0
 
-        # --- nmrsim, or the Lorentzian fallback ---
-        nmrsim_success = False
-        if all_multiplets and first_order_multiplet is not None:
+        # --- Multiplets, or plain Lorentzians when none is in view ---
+        simulated = False
+        if all_multiplets:
             y_sim = self._run_coupling_simulation(all_multiplets, x_hz_grid, width_hz)
             if y_sim is None:
                 self._cancel_coupling_simulation()
                 return
             y_total = y_sim
             if np.max(y_total) >= 1e-9:
-                nmrsim_success = True
+                simulated = True
 
-        if not nmrsim_success:
+        if not simulated:
             all_peaks = []
             for p in peaks_to_simulate:
                 freq = p[0] * spectrometer_freq

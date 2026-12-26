@@ -495,7 +495,6 @@ class TestCouplingPartners(unittest.TestCase):
             dialog._get_current_peaks = lambda: [(1.0, 1.0, False, [0])]
             module = sys.modules[type(dialog).plot_real_spectrum.__module__]
             with (
-                patch.object(module, "first_order_multiplet", object()),
                 patch.object(
                     dialog, "_run_coupling_simulation", return_value=None
                 ) as run,

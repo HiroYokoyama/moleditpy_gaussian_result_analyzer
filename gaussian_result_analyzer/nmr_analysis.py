@@ -25,12 +25,6 @@ from PySide6.QtCore import Qt, QTimer
 from .utils import notify
 from .settings import load_section, save_section
 
-try:
-    import nmrsim
-except ImportError as e:
-    logging.warning("NMR: nmrsim not available — multiplet simulation disabled (%s)", e)
-    nmrsim = None
-
 from matplotlib.backends.backend_qtagg import (
     FigureCanvasQTAgg as FigureCanvas,
     NavigationToolbar2QT,
@@ -559,9 +553,6 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
             "Simulate multiplets using J-couplings to nuclei of the same element, "
             "¹⁹F and ³¹P. Other nuclei than ¹H are shown proton-decoupled."
         )
-        if not nmrsim:
-            sim_tooltip += " (Requires nmrsim library)"
-            self.chk_real_spectrum.setEnabled(False)
         self.chk_real_spectrum.setToolTip(sim_tooltip)
         self.chk_real_spectrum.stateChanged.connect(self.toggle_simulation_controls)
         self.chk_real_spectrum.stateChanged.connect(self.plot_spectrum)
@@ -576,8 +567,6 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.spin_real_width.setValue(1.0)
         self.spin_real_width.setSingleStep(0.5)
         self.spin_real_width.setFixedWidth(100)
-        if not nmrsim:
-            self.spin_real_width.setEnabled(False)
         self.spin_real_width.valueChanged.connect(lambda val: self.plot_spectrum())
         real_spec_layout.addWidget(self.spin_real_width)
 
@@ -587,8 +576,6 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.spin_mhz.setValue(400.0)
         self.spin_mhz.setSingleStep(10.0)
         self.spin_mhz.setFixedWidth(100)
-        if not nmrsim:
-            self.spin_mhz.setEnabled(False)
         self.spin_mhz.valueChanged.connect(lambda val: self.plot_spectrum())
         real_spec_layout.addWidget(self.spin_mhz)
 
@@ -1014,7 +1001,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.update_x_range_defaults(nucleus)
 
         # Coupling simulation stays off until the user ticks "Simulate Coupling":
-        # nmrsim is too slow on large molecules and merged peaks to run unasked.
+        # drawing every line is slow for large molecules and merged peaks.
         self.apply_filter()
         if self.chk_show_all_labels.isChecked():
             self.toggle_all_labels()
@@ -1204,13 +1191,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
 
             # Request: For "All", disable coupling (it's confusing/invalid to mix them)
             # ALSO: If reference does not exist, disable (meaningless ppm)
-            if nmrsim is None:
-                self.chk_real_spectrum.setChecked(False)
-                self.chk_real_spectrum.setEnabled(False)
-                self.chk_real_spectrum.setToolTip(
-                    "Coupling simulation requires the nmrsim library"
-                )
-            elif self.current_nucleus == "All":
+            if self.current_nucleus == "All":
                 self.chk_real_spectrum.setChecked(False)
                 self.chk_real_spectrum.setEnabled(False)
                 self.chk_real_spectrum.setToolTip(
@@ -1249,9 +1230,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
             return
 
         is_sim_active = (
-            self.chk_real_spectrum.isChecked()
-            and self.chk_real_spectrum.isEnabled()
-            and nmrsim is not None
+            self.chk_real_spectrum.isChecked() and self.chk_real_spectrum.isEnabled()
         )
 
         if getattr(self, "spin_real_width", None) is not None:

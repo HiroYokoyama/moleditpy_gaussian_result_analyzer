@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.6.2 — 2026-12-26
+
+### Changed
+
+- **NMR > Simulate Coupling** always works: the first-order multiplets are calculated by the plugin itself, and the optional `nmrsim` package is no longer needed. Atoms with many different couplings are drawn faster, because lines closer than 1/100 of the line width are joined.
+
 ## 2.6.1 — 2026-12-26
 
 ### Fixed

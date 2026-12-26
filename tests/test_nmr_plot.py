@@ -558,14 +558,6 @@ class TestPlotSpectrumSmoke(_DialogBase):
 # ===========================================================================
 
 
-def _nmrsim_installed():
-    try:
-        import nmrsim  # noqa: F401  pylint: disable=unused-import,import-outside-toplevel
-    except ImportError:
-        return False
-    return True
-
-
 class _FakeProgress:
     """Model Qt cancellation both from the button and from closing the dialog."""
 
@@ -602,19 +594,55 @@ class TestSimulateLineshape(unittest.TestCase):
     def setUp(self):
         self.NP = sys.modules[N.__package__ + ".nmr_plot"]
 
-    @unittest.skipUnless(_nmrsim_installed(), "nmrsim not installed")
-    def test_matches_nmrsims_own_lorentzian_sum(self):
+    def _lines(self, couplings, **kw):
+        x, y = self.NP.first_order_multiplet((1000.0, 8.0), couplings, **kw)
+        return [(round(a - 1000.0, 6), round(b, 6)) for a, b in zip(x, y)]
+
+    def test_a_quartet_and_a_doublet_of_triplets(self):
+        self.assertEqual(self._lines([]), [(0.0, 8.0)])
+        self.assertEqual(
+            self._lines([(7.0, 3)]),
+            [(-10.5, 1.0), (-3.5, 3.0), (3.5, 3.0), (10.5, 1.0)],
+        )
+        expected = [(-6.0, 1.0), (-4.0, 2.0), (-2.0, 1.0)]
+        expected += [(-x, y) for x, y in reversed(expected)]
+        self.assertEqual(self._lines([(2.0, 2), (8.0, 1)]), expected)
+        self.assertEqual(self._lines([(8.0, 1), (2.0, 2)]), expected)
+
+    def test_lines_match_the_direct_sum_over_all_spin_states(self):
+        import itertools
+        from collections import Counter
+
+        js = [7.1, 7.1, 5.3, 3.3, 1.2, 1.1]
+        expected = Counter()
+        for spins in itertools.product((-0.5, 0.5), repeat=len(js)):
+            expected[round(sum(m * j for m, j in zip(spins, js)), 6)] += 8.0 / 64
+        got = self._lines([(7.1, 2), (5.3, 1), (3.3, 1), (1.2, 1), (1.1, 1)])
+        self.assertEqual({x + 0.0: y for x, y in got}, dict(expected))
+
+    def test_many_couplings_keep_the_number_of_lines_bounded(self):
+        import numpy as np
+
+        couplings = [(1.0 + 0.137 * k, 1) for k in range(30)]
+        x, y = self.NP.first_order_multiplet((1000.0, 2.0), couplings, 0.01)
+        self.assertLessEqual(len(x), sum(j for j, _ in couplings) / 0.01 + 2)
+        self.assertAlmostEqual(y.sum(), 2.0)
+        self.assertAlmostEqual((x * y).sum() / 2.0, 1000.0, places=6)
+        # Each spin-1/2 partner adds J^2/4 to the second moment.
+        moment = ((x - 1000.0) ** 2 * y).sum() / 2.0
+        np.testing.assert_allclose(
+            moment, sum(j * j for j, _ in couplings) / 4, rtol=1e-4
+        )
+
+    def test_lineshape_is_the_sum_of_the_lorentzians(self):
         import threading
         import numpy as np
-        from nmrsim import Multiplet
-        from nmrsim.math import add_lorentzians
 
         x = np.linspace(1150.0, 1250.0, 2048)
-        specs = [(1200.0, 2.0, [(7.0, 2), (2.5, 1)]), (1180.0, 1.0, [])]
+        specs = [(1200.0, 2.0, [(7.0, 2)]), (1180.0, 1.0, [])]
         y = self.NP._simulate_lineshape(specs, x, 1.0, threading.Event())
-        expected = sum(
-            add_lorentzians(x, Multiplet(v, i, j).peaklist(), 1.0) for v, i, j in specs
-        )
+        lines = [(1193.0, 0.5), (1200.0, 1.0), (1207.0, 0.5), (1180.0, 1.0)]
+        expected = sum(0.5 * i * 0.25 / (0.25 + (x - v) ** 2) for v, i in lines)
         np.testing.assert_allclose(y, expected, rtol=1e-9)
 
     def test_returns_none_once_cancelled(self):
@@ -623,10 +651,9 @@ class TestSimulateLineshape(unittest.TestCase):
 
         cancel = threading.Event()
         cancel.set()
-        with patch.object(self.NP, "first_order_multiplet", lambda sig, cpl: [sig]):
-            y = self.NP._simulate_lineshape(
-                [(100.0, 1.0, [])], np.linspace(0, 200, 64), 1.0, cancel
-            )
+        y = self.NP._simulate_lineshape(
+            [(100.0, 1.0, [])], np.linspace(0, 200, 64), 1.0, cancel
+        )
         self.assertIsNone(y)
 
 
@@ -640,7 +667,6 @@ class TestCouplingSimulationDialog(TestPlotSpectrumSmoke):
         self.dlg.sel_timer = MagicMock()
         self.dlg.current_nucleus = "H"
         patches = [
-            patch.object(self.NP, "first_order_multiplet", lambda sig, cpl: [sig]),
             patch.object(self.NP, "QProgressDialog", _FakeProgress),
         ]
         for p in patches:
@@ -672,31 +698,18 @@ class TestCouplingSimulationDialog(TestPlotSpectrumSmoke):
 
 
 class TestCouplingControls(_DialogBase):
-    def test_recalc_keeps_simulation_disabled_without_nmrsim(self):
-        self.dlg.current_nucleus = "H"
-        self.dlg.displayed_data = [d for d in _data() if d["atom_sym"] == "H"]
-        self.dlg.chk_real_spectrum.setChecked(True)
-        with patch.object(N, "nmrsim", None):
-            self.dlg.recalc()
-        self.assertFalse(self.dlg.chk_real_spectrum.isEnabled())
-        self.assertFalse(self.dlg.chk_real_spectrum.isChecked())
-        self.assertIn("nmrsim", self.dlg.chk_real_spectrum.toolTip())
-        self.assertFalse(self.dlg.spin_real_width.isEnabled())
-        self.assertFalse(self.dlg.spin_mhz.isEnabled())
-
     def test_toggle_controls_and_switch_to_all_view(self):
         self.dlg.current_nucleus = "H"
         self.dlg.displayed_data = [d for d in _data() if d["atom_sym"] == "H"]
-        with patch.object(N, "nmrsim", object()):
-            self.dlg.recalc()
-            self.assertTrue(self.dlg.chk_real_spectrum.isEnabled())
-            for checked in (True, False, True):
-                self.dlg.chk_real_spectrum.setChecked(checked)
-                self.dlg.toggle_simulation_controls()
-                self.assertEqual(self.dlg.spin_real_width.isEnabled(), checked)
-                self.assertEqual(self.dlg.spin_mhz.isEnabled(), checked)
-            self.dlg.current_nucleus = "All"
-            self.dlg.recalc()
+        self.dlg.recalc()
+        self.assertTrue(self.dlg.chk_real_spectrum.isEnabled())
+        for checked in (True, False, True):
+            self.dlg.chk_real_spectrum.setChecked(checked)
+            self.dlg.toggle_simulation_controls()
+            self.assertEqual(self.dlg.spin_real_width.isEnabled(), checked)
+            self.assertEqual(self.dlg.spin_mhz.isEnabled(), checked)
+        self.dlg.current_nucleus = "All"
+        self.dlg.recalc()
         self.assertFalse(self.dlg.chk_real_spectrum.isEnabled())
         self.assertFalse(self.dlg.chk_real_spectrum.isChecked())
         self.assertFalse(self.dlg.spin_real_width.isEnabled())
@@ -779,14 +792,12 @@ class TestNucleusSimulationFrequency(_DialogBase):
     def _simulated_center_frequency(self, symbol):
         import numpy as np
 
-        plot_module = sys.modules[N.__package__ + ".nmr_plot"]
         self.dlg.current_nucleus = symbol
         self.dlg.data = [{"atom_idx": 0, "atom_sym": symbol, "shielding": 0}]
         self.dlg.displayed_data = self.dlg.data
         self.dlg.spin_mhz.setValue(400)
         self.dlg._get_current_peaks = lambda: [(1.0, 1.0, False, [0])]
         with (
-            patch.object(plot_module, "first_order_multiplet", object()),
             patch.object(
                 self.dlg, "_run_coupling_simulation", return_value=np.ones(8192)
             ) as simulate,

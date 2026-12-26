@@ -21,15 +21,16 @@ class SecondOrder:
 
     def __init__(self, peaks, links, width_hz):
         self.links = links
+        # The reference moves the drawn peaks, not those of the other elements.
         self.origin = peaks[0][0]
-        self.peaks = [(f - self.origin, i, n, c) for f, i, n, c in peaks]
+        self.peaks = [(f - self.origin if i else f, i, n, e) for f, i, n, e in peaks]
         # In decades, so that most changes of the line width keep the lines.
         self.tolerance = 10.0 ** math.floor(math.log10(width_hz / 100))
         # Text, so that a key read from a file equals the one it was made from.
         self.key = json.dumps(
             [
                 self.tolerance,
-                [(round(f, 4), i, n, c) for f, i, n, c in self.peaks],
+                [(round(f, 4), i, n, e) for f, i, n, e in self.peaks],
                 sorted(links.items()),
             ],
             default=float,
@@ -93,11 +94,12 @@ def load_spectrum(path):
             return str(data["key"]), list(multiplets), conditions
     except (
         OSError,
+        TypeError,
         ValueError,
         KeyError,
         IndexError,
         EOFError,
         zipfile.BadZipFile,
     ) as e:
-        logging.warning("NMR: %s cannot be used: %s", os.path.basename(path), e)
+        logging.warning("NMR: reading the spectrum kept in %s failed: %s", path, e)
         return None

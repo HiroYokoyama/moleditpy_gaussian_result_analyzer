@@ -44,7 +44,9 @@ as a zip of that directory.
   self-contained `QDialog`. `NMRDialog` is split the same way `GaussianParser` is:
   `nmr_analysis.py` holds the dialog and its UI, with `nmr_merge.py` (peak
   merging and its persistence), `nmr_plot.py` (stick and simulated spectra,
-  highlighting, 3D labels) and `nmr_export.py` as mixins.
+  highlighting, 3D labels) and `nmr_export.py` as mixins. `nmr_multiplets.py`
+  (first and second order, drawing of the lines) and `nmr_second_order.py` (kept
+  spectra) have no Qt; `tests/test_nmr_multiplets.py` compares them with nmrsim.
 - `mo_engine.py` — basis-set evaluation for MO cubes. Read
   `docs/MO_CALCULATION.md` before changing it: a mis-normalized basis function
   still renders as a plausible orbital, so changes there must be verified

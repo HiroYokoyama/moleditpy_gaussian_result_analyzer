@@ -5,9 +5,13 @@ import math
 
 import numpy as np
 
-# Spin states solved at once. A larger coupled system is solved around each of
-# its peaks: up to 2 % of the largest height off when the peaks are crowded.
-MAX_STATES = 2**10
+# Spin states of a system that is solved as a whole
+MAX_STATES = 2**12
+# A larger one is solved around each of its peaks, with this many states: up to
+# about 10 % of the largest height off when the peaks are crowded.
+PART_STATES = 2**10
+# Distance in Hz put between nuclei of different elements, which do not mix
+_FAR = 1e7
 # Below this ratio of J to the distance of the peaks a coupling is first order.
 _WEAK = 1e-5
 _NEGLIGIBLE = 1e-9
@@ -66,11 +70,14 @@ def lorentzians(lines, heights, x_grid, width, cancelled=None):
     half = width / 2
     y = np.zeros_like(x_grid)
     step = x_grid[1] - x_grid[0]
-    refine = max(1, math.ceil(step / (width / 20)))
-    fine = step / refine
-    before = max(0, math.ceil((x_grid[0] - lines.min()) / fine)) + 2
-    after = max(0, math.ceil((lines.max() - x_grid[-1]) / fine)) + 3
-    size = before + (len(x_grid) - 1) * refine + 1 + after
+    for points in (20, 8):  # per line width; 8 for very wide ranges
+        refine = max(1, math.ceil(step / (width / points)))
+        fine = step / refine
+        before = max(0, math.ceil((x_grid[0] - lines.min()) / fine)) + 2
+        after = max(0, math.ceil((lines.max() - x_grid[-1]) / fine)) + 3
+        size = before + (len(x_grid) - 1) * refine + 1 + after
+        if size <= _MAX_FINE_POINTS:
+            break
     if len(lines) * len(x_grid) <= _DIRECT_SUM or size > _MAX_FINE_POINTS:
         chunk = max(1, _DIRECT_SUM // len(x_grid))
         for i in range(0, len(lines), chunk):
@@ -104,12 +111,13 @@ def lorentzians(lines, heights, x_grid, width, cancelled=None):
 
 
 def second_order_multiplets(peaks, links, tolerance, cancelled=None, report=None):
-    """Lines of every peak from the spin Hamiltonian; None if cancelled.
+    """Lines of the peaks from the spin Hamiltonian; None if cancelled.
 
-    peaks is [(centre_hz, intensity, n_nuclei, couplings), ...] where couplings
-    holds the first-order splittings by other nuclei, as (J, n_nuclei). links is
-    {(a, b): J} between the peaks, with the sign of J. The nuclei of one peak are
-    magnetically equivalent. *cancelled* is polled, *report* gets (done, total).
+    peaks is [(centre_hz, intensity, n_nuclei, element), ...] and links {(a, b): J}
+    between them, with the sign of J. The nuclei of one peak are magnetically
+    equivalent. Peaks of intensity 0 (19F beside 1H, for example) only act on the
+    others and are not in the result. *cancelled* is polled, *report* gets
+    (done, total).
 
     The intensity of a line is divided among the peaks by the part each has in
     the transition, so a part can be negative; the sum over the peaks is the
@@ -119,8 +127,9 @@ def second_order_multiplets(peaks, links, tolerance, cancelled=None, report=None
     for (a, b), j in links.items():
         j_of[a][b] = j_of[b][a] = j
     sizes = [n for _, _, n, _ in peaks]
+    elements = list(dict.fromkeys(element for *_, element in peaks))
     systems = {}
-    for target in range(len(peaks)):
+    for target in (k for k, peak in enumerate(peaks) if peak[1]):
         if cancelled is not None and cancelled():
             return None
         systems.setdefault(_system_around(target, peaks, j_of), []).append(target)
@@ -129,9 +138,9 @@ def second_order_multiplets(peaks, links, tolerance, cancelled=None, report=None
     for done, (system, targets) in enumerate(systems.items()):
         if report is not None:
             report(done, len(systems))
-        origin = sum(peaks[k][0] for k in system) / len(system)
+        origin = peaks[targets[0]][0]
         solved = _solve(
-            [peaks[k][0] - origin for k in system],
+            [peaks[k][0] - origin + _FAR * elements.index(peaks[k][3]) for k in system],
             [sizes[k] for k in system],
             {
                 (a, b): j_of[k][m]
@@ -146,19 +155,35 @@ def second_order_multiplets(peaks, links, tolerance, cancelled=None, report=None
         if solved is None:
             return None
         for k, (lines, heights) in zip(targets, solved):
-            _, intensity, size, couplings = peaks[k]
+            _, intensity, size, element = peaks[k]
             weak = [(j, sizes[m]) for m, j in j_of[k].items() if m not in system]
-            lines, heights = split(lines, heights, [*weak, *couplings], tolerance)
-            result[k] = (origin + lines, heights * intensity / size)
-    return result
+            lines, heights = split(lines, heights, weak, tolerance)
+            place = origin - _FAR * elements.index(element)
+            result[k] = (place + lines, heights * intensity / size)
+    return [lines for lines in result if lines is not None]
 
 
 def _system_around(target, peaks, j_of):
     """The peaks to solve together with *target*, as a sorted tuple.
 
     All that are coupled to it, directly or not, if they fit; otherwise those
-    that change its lines most, by J over the distance along the best path.
+    that change its lines most, by J over the distance along the best path. The
+    spin of another element shifts a peak by its J: that counts against the
+    distance to the peaks this one mixes with.
     """
+
+    def distance(k, other):
+        if peaks[k][3] == peaks[other][3]:
+            return abs(peaks[k][0] - peaks[other][0])
+        return min(
+            (
+                abs(peaks[k][0] - peaks[m][0])
+                for m in j_of[k]
+                if peaks[k][3] == peaks[m][3]
+            ),
+            default=math.inf,
+        )
+
     coupled, queue = {target}, [target]
     while queue:
         for other in j_of[queue.pop()]:
@@ -173,9 +198,9 @@ def _system_around(target, peaks, j_of):
     while mixings:
         new = max(mixings, key=mixings.get)
         mixing = mixings.pop(new)
-        if mixing <= _WEAK or states * 2 > MAX_STATES:
+        if mixing <= _WEAK or states * 2 > PART_STATES:
             break
-        if system and states * (peaks[new][2] + 1) > MAX_STATES:
+        if system and states * (peaks[new][2] + 1) > PART_STATES:
             coupled.discard(new)
             continue
         states *= peaks[new][2] + 1
@@ -183,8 +208,7 @@ def _system_around(target, peaks, j_of):
         coupled.discard(new)
         for other, j in j_of[new].items():
             if other in coupled:  # neither taken nor too large
-                distance = abs(peaks[new][0] - peaks[other][0])
-                value = mixing * abs(j) / math.hypot(j, distance)
+                value = mixing * abs(j) / math.hypot(j, distance(new, other))
                 mixings[other] = max(value, mixings.get(other, 0.0))
     return tuple(sorted(system))
 

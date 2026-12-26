@@ -81,6 +81,7 @@ class _NMRPlotMixin:
 
     def plot_spectrum(self):
         """Draw the NMR stick spectrum"""
+        self._second_order_drawn = None
         self.figure.clear()
         ax = self.figure.add_subplot(111)
 
@@ -523,13 +524,13 @@ class _NMRPlotMixin:
         return {
             "nucleus": self.current_nucleus,
             "reference": self.combo_ref.currentText(),
+            "delta_ref": self.delta_ref,
+            "sigma_ref": self.sigma_ref,
             "auto_range": self.chk_auto_x.isChecked(),
             "x_max": self.spin_x_max.value(),
             "x_min": self.spin_x_min.value(),
             "mhz": self.spin_mhz.value(),
             "width": self.spin_real_width.value(),
-            "shown": self.chk_real_spectrum.isChecked()
-            and self.chk_second_order.isChecked(),
         }
 
     def save_second_order(self):
@@ -539,14 +540,18 @@ class _NMRPlotMixin:
         lines = self._second_order_cache().get(key)
         if not path or lines is None:
             return
-        state = (key, self._second_order_conditions())
+        # Another field or nucleus may be on screen by now: keep those of the lines.
+        if self.__dict__.get("_second_order_drawn") == key:
+            self._second_order_kept = self._second_order_conditions()
+        shown = self.chk_real_spectrum.isChecked() and self.chk_second_order.isChecked()
+        state = (key, dict(self._second_order_kept, shown=shown))
         if state == self.__dict__.get("_second_order_saved"):
             return
         try:
             save_spectrum(path, key, lines, state[1])
             self._second_order_saved = state
         except (OSError, TypeError, ValueError) as e:
-            logging.warning("NMR: could not keep the second-order spectrum: %s", e)
+            logging.warning("NMR: keeping the spectrum in %s failed: %s", path, e)
 
     def restore_second_order(self):
         """Show the spectrum kept by save_second_order again, without calculating."""
@@ -560,12 +565,21 @@ class _NMRPlotMixin:
         self._second_order_cache()[key] = lines
         self._second_order_latest = key
         self._second_order_saved = (key, conditions)
+        self._second_order_kept = conditions
         self._restoring = True
         try:
             button.setChecked(True)
             index = self.combo_ref.findText(str(conditions.get("reference")))
             if index >= 0:
                 self.combo_ref.setCurrentIndex(index)
+            reference = [
+                float(conditions.get(name, getattr(self, name)))
+                for name in ("delta_ref", "sigma_ref")
+            ]
+            if reference != [self.delta_ref, self.sigma_ref]:
+                self.combo_ref.setCurrentIndex(self.combo_ref.findText("Custom"))
+                self.spin_delta_ref.setValue(reference[0])
+                self.spin_sigma_ref.setValue(reference[1])
             for name, spin in (
                 ("x_max", self.spin_x_max),
                 ("x_min", self.spin_x_min),
@@ -574,12 +588,14 @@ class _NMRPlotMixin:
             ):
                 spin.setValue(float(conditions.get(name, spin.value())))
             self.chk_auto_x.setChecked(bool(conditions.get("auto_range")))
-            if conditions.get("shown"):
+            if conditions.get("shown") and self.chk_real_spectrum.isEnabled():
                 # The spectrum is drawn once, by the second of the two.
                 self.chk_second_order.setChecked(True)
                 self.chk_real_spectrum.setChecked(True)
         except (TypeError, ValueError) as e:
-            logging.warning("NMR: conditions of the kept spectrum are damaged: %s", e)
+            logging.warning(
+                "NMR: restoring the conditions %s failed: %s", conditions, e
+            )
         finally:
             self._restoring = False
 
@@ -651,9 +667,12 @@ class _NMRPlotMixin:
         if cancel.is_set():
             return None
         if second_order is not None and second_order.key in cache:
+            self._second_order_drawn = second_order.key
             if self.__dict__.get("_second_order_latest") != second_order.key:
                 self._second_order_latest = second_order.key
                 self.save_second_order()
+        if "y" not in result:
+            notify(self, "The coupling simulation failed. See the log.", 5000)
         return result.get("y", np.zeros_like(x_grid))
 
     def _cancel_coupling_simulation(self, second_order=False):
@@ -769,6 +788,7 @@ class _NMRPlotMixin:
         }
         peak_of = {idx: k for k, p in enumerate(peaks_to_simulate) for idx in p[3]}
         all_multiplets, second_order_peaks, links = [], [], {}
+        others = {}  # {first atom: its couplings} of the 19F and 31P partners
         for k, (shift, intensity, _is_merged, atoms) in enumerate(peaks_to_simulate):
             found = {
                 partner: (j, count)
@@ -781,13 +801,29 @@ class _NMRPlotMixin:
             all_multiplets.append(
                 (centre, intensity, [(abs(j), count) for j, count in found.values()])
             )
-            others = []
-            for partner, (j, count) in found.items():
-                if partner in peak_of:
-                    links[tuple(sorted((k, peak_of[partner])))] = j
-                else:
-                    others.append((abs(j), count))
-            second_order_peaks.append((centre, intensity, len(atoms), others))
+            for partner, (j, _count) in found.items():
+                if partner not in peak_of:
+                    others.setdefault(partner, {})[k] = j
+                    continue
+                links[tuple(sorted((k, peak_of[partner])))] = j
+            second_order_peaks.append(
+                (centre, intensity, len(atoms), symbols.get(atoms[0]))
+            )
+        # They mix the drawn peaks too, so they are spins of the system as well.
+        sigma = {d["atom_idx"]: d.get("shielding", 0.0) for d in self.data}
+        place = {atom: len(peaks_to_simulate) + n for n, atom in enumerate(others)}
+        for atom, own in others.items():
+            atoms = group_of.get(atom, [atom])
+            element = symbols[atom]
+            field = base_freq_mhz * abs(self.GAMMA[element]) / self.GAMMA["H"]
+            centre = -field * sum(sigma[a] for a in atoms) / len(atoms)
+            second_order_peaks.append((centre, 0.0, len(atoms), element))
+            links.update({(k, place[atom]): j for k, j in own.items()})
+            for partner, (j, _count) in self._peak_couplings(
+                atoms, by_atom, symbols, group_of
+            ).items():
+                if partner in place:
+                    links[tuple(sorted((place[atom], place[partner])))] = j
 
         second_order, waiting = None, False
         second_order_box = getattr(self, "chk_second_order", None)

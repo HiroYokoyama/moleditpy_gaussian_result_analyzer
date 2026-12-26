@@ -7,7 +7,7 @@
 - **NMR > Second Order**: draws the spectrum from the spin Hamiltonian, with the roof effect and the extra lines of peaks that are close to each other. It is off by default and works together with **Simulate Coupling**. Merged atoms count as magnetically equivalent.
 - The calculation can be cancelled. Above 100 coupled pairs of peaks it starts only when **Calculate** is pressed; the first-order spectrum is shown until then.
 - Spectra that were calculated before are not calculated again. The latest one is kept beside the output, in `<name>-nmr_second_order.npz`, and comes back with its nucleus, field, line width and range when the window is opened again. The file can be deleted at any time.
-- Up to ten coupled nuclei are solved exactly. In larger systems each peak is solved with the nuclei that matter most to it; where many peaks are crowded, heights can be off by about 2 %.
+- Up to twelve coupled nuclei, 19F and 31P included, are solved exactly. In larger systems each peak is solved with the nuclei that matter most to it: heights are mostly within 2 %, and up to about 10 % off where many peaks are crowded.
 
 ### Changed
 

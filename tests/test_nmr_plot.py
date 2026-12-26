@@ -14,6 +14,7 @@ highlight_selected_peaks) are exercised at the matplotlib-object level only;
 the canvas/renderer is not involved.
 """
 
+import io
 import os
 import sys
 import tempfile
@@ -751,7 +752,7 @@ class TestSecondOrderDialog(_DialogBase):
         peaks, links = self.solve.call_args.args[:2]
         # Peaks go from high to low shift, here in the order of the atoms.
         self.assertEqual(links, {(0, 1): 8.0, (1, 2): -11.0})
-        self.assertEqual([size for _, _, size, _ in peaks], [1, 1, 1])
+        self.assertEqual([p[1:] for p in peaks], [(1.0, 1, "H")] * 3)
         self.dlg.chk_second_order.setChecked(False)
         first = self._curve()
         self.assertEqual(self.solve.call_count, 1)
@@ -847,6 +848,51 @@ class TestSecondOrderDialog(_DialogBase):
         self._curve()
         self.assertEqual(self.solve.call_count, 1)
 
+    def test_fluorine_is_a_spin_of_the_system(self):
+        self.dlg.data = self.dlg.data + [
+            {"atom_idx": k, "atom_sym": "F", "shielding": 200.0 + k} for k in (3, 4)
+        ]
+        self.dlg.couplings += [
+            {"atom_idx1": 0, "atom_idx2": 3, "coupling": -20.0},
+            {"atom_idx1": 1, "atom_idx2": 4, "coupling": 5.0},
+            {"atom_idx1": 3, "atom_idx2": 4, "coupling": 36.0},
+        ]
+        self._curve()
+        peaks, links = self.solve.call_args.args[:2]
+        self.assertEqual([p[1:] for p in peaks[3:]], [(0.0, 1, "F")] * 2)
+        self.assertAlmostEqual(peaks[3][0] - peaks[4][0], 400 * 251.662 / 267.522)
+        self.assertEqual(
+            links,
+            {(0, 1): 8.0, (1, 2): -11.0, (0, 3): -20.0, (1, 4): 5.0, (3, 4): 36.0},
+        )
+
+    def test_the_file_keeps_the_conditions_of_its_lines(self):
+        self.dlg.spin_mhz.setValue(400.0)
+        with tempfile.TemporaryDirectory() as folder:
+            self.dlg.second_order_file = os.path.join(folder, "a.npz")
+            self.dlg.combo_ref = MagicMock()
+            self.dlg.combo_ref.currentText.return_value = "TMS"
+            self.dlg.plot_spectrum()
+            with patch.object(self.NP, "MAX_PAIRS_UNASKED", 0):
+                self.dlg.spin_mhz.setValue(500.0)  # waits for Calculate
+                self.dlg.plot_spectrum()
+            self.dlg.save_second_order()
+            conditions = self.SO.load_spectrum(self.dlg.second_order_file)[2]
+        self.assertEqual((conditions["mhz"], conditions["shown"]), (400.0, True))
+
+    def test_the_values_of_a_custom_reference_come_back(self):
+        self.dlg.sigma_ref = 31.5
+        with tempfile.TemporaryDirectory() as folder:
+            self.dlg.second_order_file = os.path.join(folder, "a.npz")
+            self.dlg.combo_ref = MagicMock()
+            self.dlg.combo_ref.currentText.return_value = "Custom"
+            self.dlg.plot_spectrum()
+            self.dlg.sigma_ref = 0.0
+            self.dlg.nucleus_buttons = {"H": MagicMock()}
+            self.dlg.combo_ref.findText.return_value = 2
+            self.dlg.restore_second_order()
+        self.assertEqual(self.dlg.spin_sigma_ref.value(), 31.5)
+
     def test_a_spectrum_left_off_stays_off(self):
         with tempfile.TemporaryDirectory() as folder:
             self._reopened(folder, chk_second_order=False)
@@ -865,7 +911,11 @@ class TestSecondOrderDialog(_DialogBase):
     def test_a_damaged_file_is_ignored(self):
         with tempfile.TemporaryDirectory() as folder:
             self.dlg.second_order_file = os.path.join(folder, "a.npz")
-            for content in (b"", b"PK broken", b"[]"):
+            import numpy as np
+
+            array = io.BytesIO()
+            np.save(array, np.zeros(3))
+            for content in (b"", b"PK broken", b"[]", array.getvalue()):
                 with open(self.dlg.second_order_file, "wb") as f:
                     f.write(content)
                 with self.assertLogs(level="WARNING"):

@@ -578,6 +578,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.spin_real_width.setValue(1.0)
         self.spin_real_width.setSingleStep(0.5)
         self.spin_real_width.setFixedWidth(100)
+        self.spin_real_width.setKeyboardTracking(False)  # one plot per entry
         self.spin_real_width.valueChanged.connect(lambda val: self.plot_spectrum())
         real_spec_layout.addWidget(self.spin_real_width)
 
@@ -587,6 +588,7 @@ class NMRDialog(QDialog, _NMRMergeMixin, _NMRPlotMixin, _NMRExportMixin):
         self.spin_mhz.setValue(400.0)
         self.spin_mhz.setSingleStep(10.0)
         self.spin_mhz.setFixedWidth(100)
+        self.spin_mhz.setKeyboardTracking(False)  # one plot per entry
         self.spin_mhz.setToolTip("1H frequency of the spectrometer")
         self.spin_mhz.valueChanged.connect(lambda val: self.plot_spectrum())
         real_spec_layout.addWidget(self.spin_mhz)

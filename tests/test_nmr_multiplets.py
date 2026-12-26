@@ -39,7 +39,7 @@ _NMRSIM = """
 
 
 def _peaks(shifts):
-    return [(shift, 1.0, 1, []) for shift in shifts]
+    return [(shift, 1.0, 1, "H") for shift in shifts]
 
 
 def _all_lines(multiplets):
@@ -118,7 +118,7 @@ class TestSecondOrder(unittest.TestCase):
 
     def test_equivalent_nuclei_equal_their_single_spins(self):
         merged = NM.second_order_multiplets(
-            [(5000.0, 3.0, 3, []), (5030.0, 2.0, 2, []), (5055.0, 1.0, 1, [])],
+            [(5000.0, 3.0, 3, "H"), (5030.0, 2.0, 2, "H"), (5055.0, 1.0, 1, "H")],
             {(0, 1): 7.1, (0, 2): -1.0, (1, 2): 6.0},
             1e-6,
         )
@@ -135,27 +135,57 @@ class TestSecondOrder(unittest.TestCase):
         self._assert_same_spectrum(_all_lines(merged), _direct(shifts, links), 1e-6)
 
     def test_distant_peaks_are_first_order(self):
-        peaks = [(5000.0, 2.0, 2, []), (90000.0, 3.0, 3, [])]
+        peaks = [(5000.0, 2.0, 2, "H"), (90000.0, 3.0, 3, "H")]
         (lines, heights), _ = NM.second_order_multiplets(peaks, {(0, 1): 7.0}, 1e-3)
         first, sizes = NM.first_order_multiplet((5000.0, 2.0), [(7.0, 3)], 1e-3)
         self._assert_same_spectrum((lines, heights), (first, sizes), 2e-3)
 
-    def test_other_nuclei_split_the_lines(self):
-        plain = _all_lines(
-            NM.second_order_multiplets(_peaks([5000.0, 5012.0]), {(0, 1): 9.0}, 1e-6)
+    def _beside_fluorine(self, shifts, fluorines, links, tolerance=1e-6):
+        """The 1H lines, and those of the complete matrices with 19F far away."""
+        peaks = _peaks(shifts) + [(f, 0.0, 1, "F") for f in fluorines]
+        got = NM.second_order_multiplets(peaks, links, 1e-6)
+        self.assertEqual(len(got), len(shifts))
+        far = [5000.0 + 1e7 + f for f in fluorines]
+        lines, heights = _direct([*shifts, *far], links)
+        near = lines < 5e4
+        self._assert_same_spectrum(
+            _all_lines(got), (lines[near], heights[near]), tolerance
         )
-        fluorine = [(5000.0, 1.0, 1, [(20.0, 1)]), (5012.0, 1.0, 1, [(20.0, 1)])]
-        split = _all_lines(NM.second_order_multiplets(fluorine, {(0, 1): 9.0}, 1e-6))
-        self._assert_same_spectrum(split, NM.split(*plain, [(20.0, 1)], 1e-6), 1e-9)
+
+    def test_fluorine_mixes_strongly_coupled_protons(self):
+        for j in (20.0, -20.0):
+            self._beside_fluorine(
+                [5000.0, 5010.0], [0.0], {(0, 1): 12.0, (0, 2): j, (1, 2): 5.0}, 1e-4
+            )
+
+    def test_coupled_equivalent_fluorines(self):
+        cis, trans = 0.7, 33.9  # CH2=CF2
+        links = {(0, 1): 4.8, (2, 3): 36.0}
+        links.update({(0, 2): cis, (1, 3): cis, (0, 3): trans, (1, 2): trans})
+        self._beside_fluorine([5000.0, 5000.0], [0.0, 0.0], links, 1e-4)
+
+    def test_fluorine_is_kept_in_a_part_of_a_large_system(self):
+        for name in ("MAX_STATES", "PART_STATES"):
+            self.addCleanup(setattr, NM, name, getattr(NM, name))
+        NM.MAX_STATES = NM.PART_STATES = 2**3
+        peaks = _peaks([5000.0, 5010.0, 5900.0]) + [(0.0, 0.0, 1, "F")]
+        j_of = [
+            {1: 12.0, 2: 7.0, 3: 20.0},
+            {0: 12.0, 3: 5.0},
+            {0: 7.0},
+            {0: 20.0, 1: 5.0},
+        ]
+        self.assertEqual(NM._system_around(0, peaks, j_of), (0, 1, 3))
+        self.assertEqual(NM._system_around(1, peaks, j_of), (0, 1, 3))
 
     def test_a_system_solved_in_parts_stays_close_to_the_complete_one(self):
         rng = np.random.default_rng(3)
         shifts = 4980 + np.sort(rng.uniform(0, 100, 8))
         links = {(a, a + 1): float(rng.uniform(2, 9)) for a in range(7)}
         whole = _all_lines(NM.second_order_multiplets(_peaks(shifts), links, 1e-3))
-        limit = NM.MAX_STATES
-        self.addCleanup(setattr, NM, "MAX_STATES", limit)
-        NM.MAX_STATES = 2**7
+        for name in ("MAX_STATES", "PART_STATES"):
+            self.addCleanup(setattr, NM, name, getattr(NM, name))
+        NM.MAX_STATES = NM.PART_STATES = 2**7
         parts = NM.second_order_multiplets(_peaks(shifts), links, 1e-3)
         self._assert_same_spectrum(_all_lines(parts), whole, 0.02)
         for _, heights in parts:

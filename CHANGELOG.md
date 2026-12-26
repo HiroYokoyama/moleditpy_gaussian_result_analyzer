@@ -1,5 +1,19 @@
 # Changelog
 
+## 2.6.1 — 2026-12-26
+
+### Fixed
+
+- NMR peak merges are saved for each job of an output with several. They were shared by all of its jobs, so atoms of a different molecule could be averaged. Merges saved for such a file have to be made again.
+- **Reload** in the **Forces** window also refreshes the status and the buttons of the main window.
+- **Excited states**: for the optimization of a TD or CIS state, the **Dipole Moment** window showed the dipole of the excited state as "same as the forces". It now shows the ground state first and lists the other as `excited state 1`.
+- The tables of a natural transition orbital job (`Density=Transition`) are of a transition density. They were shown as the charges and the dipole of the molecule, with a sum of charges of 16 for neutral formaldehyde.
+- The **Atomic Charges** window names the electron density of the charges, and a checkpoint opened alone names that of its dipole.
+- **TD-DFT** window: a zoom or pan of the spectrum turns the **Auto** ranges off and shows the limits in the boxes. The limits stayed fixed while Auto was still ticked, also after a change from absorption to CD.
+- **Convergence** (Shift+click on **Forces**) is disabled, and **Analysis > Convergence Thresholds** says why, when no step has convergence data. An empty graph opened.
+- **Compare MOs**: a cube file that cannot be read counts as missing and can be calculated again. The button said "All Cubes Ready" while the orbital was not drawn.
+- **NMR**: with "Show all atom labels" ticked, the labels are drawn again after a change of the nucleus.
+
 ## 2.6.0 — 2026-12-26
 
 ### Added

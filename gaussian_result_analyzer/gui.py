@@ -43,6 +43,7 @@ from .utils import (
     job_views,
     shown_view,
     clear_atom_color_overrides,
+    job_suffix,
     sync_main_window_file,
     notify,
 )
@@ -1151,6 +1152,11 @@ class GaussianResultAnalyzerDialog(QDialog):
         if self.parser.data is not shown:
             self.show_mo_analyzer()
 
+    def refresh_loaded_data(self):
+        """Show the state of the parsed data after a dialog read the file again."""
+        self.update_file_info_labels()
+        self.update_button_states()
+
     def update_file_info_labels(self):
         """Update the file info labels (Path, Time, Versions)"""
         if getattr(self, "lbl_file_path", None) is None:
@@ -1324,15 +1330,19 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.btn_therm.setToolTip("Shift+Click: Post-HF energy components")
         self.btn_nmr.setToolTip("Shift+Click: EPR parameters")
 
-        self._update_shift_faces(has_forces and bool(scan_steps))
+        self._update_shift_faces()
 
-    def _update_shift_faces(self, has_steps):
+    def _update_shift_faces(self):
         """Set which windows Shift+click can open for the loaded file."""
         data = self.parser.data
         set_other = self.shift_buttons.set_other
         set_other(self.btn_open_large, True)
         set_other(self.btn_mo, data.get("mo_coeffs"), "Needs the orbital coefficients")
-        set_other(self.btn_forces, has_steps, "Needs optimization steps")
+        set_other(
+            self.btn_forces,
+            any(s.get("convergence") for s in data.get("scan_steps") or []),
+            "Needs optimization steps with convergence data",
+        )
         set_other(self.btn_charge, self._has_bond_data(), "Needs NBO results")
         set_other(self.btn_dipole, data.get("atoms"), "Needs a loaded file")
         set_other(self.btn_therm, data.get("energy_components"), "Needs a post-HF job")
@@ -1540,6 +1550,11 @@ class GaussianResultAnalyzerDialog(QDialog):
             return
         # Find the current step index based on which step has data
         has_conv = [bool(s.get("convergence")) for s in scan_steps]
+        if not any(has_conv):
+            QMessageBox.warning(
+                self, "No Convergence Data", "No step has convergence data."
+            )
+            return
         current_idx = next(
             (len(scan_steps) - 1 - i for i, v in enumerate(reversed(has_conv)) if v),
             0,
@@ -1617,7 +1632,9 @@ class GaussianResultAnalyzerDialog(QDialog):
             and self.dipole_dlg is not None
         ):
             self.dipole_dlg.close()
-        self.dipole_dlg = DipoleDialog(self, d)
+        self.dipole_dlg = DipoleDialog(
+            self, d, self.parser.data.get("dipole_densities")
+        )
         self.dipole_dlg.show()
 
     def show_charges(self):
@@ -1632,7 +1649,9 @@ class GaussianResultAnalyzerDialog(QDialog):
             and self.charges_dlg is not None
         ):
             self.charges_dlg.close()
-        self.charges_dlg = ChargeDialog(self, charges)
+        self.charges_dlg = ChargeDialog(
+            self, charges, self.parser.data.get("charge_densities")
+        )
         self.charges_dlg.show()
 
     def show_nmr(self):
@@ -1651,7 +1670,11 @@ class GaussianResultAnalyzerDialog(QDialog):
             if self.nmr_dlg.close() is False:
                 return
         self.nmr_dlg = NMRDialog(
-            self, data, couplings=couplings, file_path=self.file_path
+            self,
+            data,
+            couplings=couplings,
+            file_path=self.file_path,
+            job=job_suffix(self.parser),
         )
         self.nmr_dlg.show()
 

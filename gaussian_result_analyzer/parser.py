@@ -64,6 +64,8 @@ class GaussianParser(
             "excitation_energies": [],  # TDDFT
             "dipole": None,
             "dipoles": None,
+            "dipole_densities": [],
+            "charge_densities": {},
             "atom_ghost": [],  # Parallel to atoms: True for ghost centres (Bq)
             "nmr_shielding": [],
             "nics": [],  # Ghost-centre NMR points: {atom_idx, nics, coords}
@@ -293,6 +295,8 @@ class GaussianParser(
         data["termination_status"] = "Formatted checkpoint"
         data["charges"] = fchk.atomic_charges(sections, atoms)
         data["dipole"] = data["dipoles"] = fchk.dipole(sections)
+        if data["dipole"] and "density" in data["dipole"]:
+            data["dipole_densities"] = [(data["dipole"]["density"], data["dipole"])]
         data["gradients"] = fchk.gradients(sections, atoms)
         data["frequencies"] = fchk.normal_modes(sections, len(atoms))
         data["scan_steps"], data["is_scan"] = fchk.optimization_steps(sections, atoms)

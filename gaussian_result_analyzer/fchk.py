@@ -71,6 +71,11 @@ _WANTED = {
     "ETran state values",
     "Gaussian Version",
 }
+_DENSITIES = {
+    "Total CI Density": "excited state (TD / CIS)",
+    "Total CC Density": "CC",
+    "Total MP2 Density": "MP2",
+}
 _OPT_POINT = re.compile(r"^Opt point\s+(\d+) (Results|Geometries|Gradient)")
 
 _SYMBOLS = [
@@ -227,6 +232,9 @@ def read_sections(text):
         elif is_array:
             while i < len(lines) and lines[i][:1] == " ":
                 i += 1
+        if name in _DENSITIES:
+            sections[name] = True  # its presence names the density of the dipole
+            continue
         if name not in _WANTED and not _OPT_POINT.match(name):
             continue
         convert = {"I": int, "R": float}.get(kind, str)
@@ -456,7 +464,10 @@ def dipole(sections):
         return None
     magnitude = sum(v * v for v in vector) ** 0.5
     debye = [v * AU_TO_DEBYE for v in vector]
-    return {
+    density = next(
+        (label for key, label in _DENSITIES.items() if key in sections), None
+    )
+    found = {
         "vector_au": vector,
         "vector_debye": debye,
         "magnitude_au": magnitude,
@@ -464,6 +475,9 @@ def dipole(sections):
         "vector": debye,
         "magnitude": magnitude * AU_TO_DEBYE,
     }
+    if density:
+        found["density"] = density
+    return found
 
 
 def _esp_label(route):

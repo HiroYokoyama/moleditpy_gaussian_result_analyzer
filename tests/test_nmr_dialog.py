@@ -572,5 +572,37 @@ class TestFilterAndExport(_NMRCase):
         closer.assert_called_once()
 
 
+class TestWhatSplitsAPeak(unittest.TestCase):
+    def test_same_element_and_the_abundant_spin_half_nuclei(self):
+        for peak, partner, expected in (
+            ("H", "H", True),
+            ("H", "F", True),
+            ("C", "P", True),
+            ("H", "C", False),
+            ("C", "H", False),
+            ("H", None, False),
+            (None, None, False),
+        ):
+            with self.subTest(peak=peak, partner=partner):
+                self.assertIs(N.splits(peak, partner), expected)
+
+    def test_each_job_of_a_file_keeps_its_own_merges(self):
+        path = N.NMRDialog._merged_peaks_path
+        self.assertNotEqual(
+            path("/r/a.out", _data(), "_job2"), path("/r/a.out", _data(), "_job3")
+        )
+        self.assertEqual(path("/r/a.out", _data()), path("/r/a.out", _data(), ""))
+
+
+class TestLabelsOfAnotherNucleus(unittest.TestCase):
+    def test_ticked_labels_are_drawn_for_the_new_nucleus(self):
+        for ticked in (True, False):
+            with self.subTest(ticked=ticked):
+                dlg = MagicMock()
+                dlg.chk_show_all_labels.isChecked.return_value = ticked
+                N.NMRDialog.on_nucleus_changed(dlg, "C")
+                self.assertEqual(dlg.toggle_all_labels.call_count, int(ticked))
+
+
 if __name__ == "__main__":
     unittest.main()

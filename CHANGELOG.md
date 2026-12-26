@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.8.0 — 2026-12-26
+
+### Added
+
+- **NMR > Auto Merge** merges all atoms that are equivalent by symmetry or by fast rotation, such as the hydrogens of a methyl group. Atoms that differ stay apart: diastereotopic CH2 hydrogens, or the two methyl groups of an amide. The merges are saved at once. Those made by hand are kept, and **Unmerge** separates a peak again. With **Simulate Coupling**, one merged peak has one set of couplings: unmerge the hydrogens of a substituted benzene ring to see their own splitting.
+
+### Fixed
+
+- **NMR**: with "Atom labels" ticked, the labels come back after merging and unmerging peaks.
+
 ## 2.7.0 — 2026-12-26
 
 ### Added

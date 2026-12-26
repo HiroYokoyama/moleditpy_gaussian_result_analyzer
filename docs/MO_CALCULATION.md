@@ -95,7 +95,7 @@ where `A = a_x + b_x` (zero if any of `A, B, C` is odd). Only the integer polyno
 Changes to basis functions must be verified numerically, never by eye:
 
 1. **Angular shape (`tests/test_mo_engine.py`)**: Every spherical component (`d` through `i`) is compared against `scipy.special.sph_harm_y` on random unit vectors (cosine similarity = `1.000000`).
-2. **Exact normalization (`tests/test_mo_engine.py`, `tests/test_bugfix_gaussian_mo.py`)**: Quadrature check plus closed-form `_angular_overlap` check to `1e-12`, and positive-sign check against standard real solid harmonics in Gaussian order (`0, +1, −1, …`).
+2. **Exact normalization (`tests/test_mo_engine.py`, `tests/test_regression_mo.py`)**: Quadrature check plus closed-form `_angular_overlap` check to `1e-12`, and positive-sign check against standard real solid harmonics in Gaussian order (`0, +1, −1, …`).
 3. **Closed-form nodal cones (`tests/test_mo_engine.py`)**: `f(z^3)` at `39.23°` (`5 cos^2 theta = 3`) and `g(z^4)` at `30.56°` and `70.12°` (`cos^2 theta = (3 ± 2 sqrt(6/5)) / 7`).
 4. **Analytic `C^T S C = I` and `cubegen` grid comparison (`tests/test_mo_reference_gaussian*.py`)**: Direct comparison against Gaussian 16 `cubegen` (80³ grids, fixed phase, no sign flip):
 

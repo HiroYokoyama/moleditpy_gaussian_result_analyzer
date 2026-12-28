@@ -1,5 +1,12 @@
 # Changelog
 
+## 2.9.0 — 2026-12-28
+
+### Added
+
+- **File > Export Wavefunction (WFN/WFX)...**: export the parsed basis set and occupied molecular orbitals (s through g shells, closed-shell and open-shell) to AIMPAC `.wfn` or AIMAll `.wfx` files, defaulting to the open file's directory and base name. Verified on a 1,000-point 3D grid against official Gaussian 16 `Output=WFX`/`Output=WFN` files (electron density, gradient, Laplacian, and kinetic energy density agree to the `.fchk` printed MO precision, $< 10^{-7}$ for `.wfx` and $< 10^{-5}$ for `.wfn`; $< 10^{-13}$ against the internal `DensityEngine`).
+- **CLI `wfn` subcommand**: convert `.fchk` or output files to `.wfx` or `.wfn` from the command line (`wfn <file> [-f wfx|wfn] [-o PATH]`).
+
 ## 2.8.1 — 2026-12-26
 
 ### Fixed

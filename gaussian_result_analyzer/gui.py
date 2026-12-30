@@ -36,6 +36,12 @@ from .result_tables import (
 )
 from .settings import load_section, save_section
 from .shift_buttons import ShiftButtons
+from .document import (
+    clear_document,
+    confirm_new_document,
+    is_same_file,
+    start_history,
+)
 from .utils import (
     normalize_atom_symbol,
     determine_bonds_without_dummies,
@@ -289,6 +295,7 @@ class GaussianResultAnalyzerDialog(QDialog):
         self.mw = parent
         self.parser = parser
         self.file_path = file_path
+        self.opening = False  # while the document is cleared for a file
         self.context = context
         self.settings_file = os.path.join(os.path.dirname(__file__), "settings.json")
         self.attach_cell = bool(
@@ -1060,8 +1067,20 @@ class GaussianResultAnalyzerDialog(QDialog):
 
         self.load_file(path)
 
+    def _clear_document(self):
+        """Empty MoleditPy's document, which closes every analyzer but this one."""
+        self.opening = True
+        try:
+            clear_document(self.mw)
+        finally:
+            self.opening = False
+
     def load_file(self, path):
         """Load a file and update UI"""
+        new_document = not is_same_file(path, self.file_path)
+        if new_document and not confirm_new_document(self.mw):
+            return
+
         # Close existing dialogs to prevent confusion
         if not self.close_all_sub_dialogs():
             return
@@ -1077,6 +1096,9 @@ class GaussianResultAnalyzerDialog(QDialog):
                 notify(self, "Loading cancelled", 3000)
                 return
 
+            if new_document:
+                self._clear_document()
+
             self.parser = new_parser
             self.file_path = path
             self._refresh_job_selector()
@@ -1090,6 +1112,8 @@ class GaussianResultAnalyzerDialog(QDialog):
             # Auto-load 3D structure. This is a fresh file load, so frame the
             # molecule once (fit_camera=True); later analysis popups won't refit.
             self.load_structure_3d(fit_camera=True)
+            if new_document:
+                start_history(self.mw)
             self.update_button_states()
 
             note = self.parser.data.get("fchk_note", "")

@@ -257,7 +257,8 @@ class _ElectronicParsingMixin:
         Guess=(Save,Only,NaturalOrbitals) stores occupations as orbital energies:
         they never increase and add up to the number of electrons. The orbitals of
         the total density then stand in both the alpha and the beta table, so they
-        are kept once, as "restricted".
+        are kept once, as "restricted". Relaxed MP2 and CI densities have some slightly
+        below zero, which belong to the density all the same.
         """
         spins = {}
         for spin, _index, energy, occ in sorted(entries, key=lambda e: (e[0], e[1])):
@@ -284,12 +285,12 @@ class _ElectronicParsingMixin:
         for mo in self.data["mo_coeffs"].values():
             if once and mo["spin"] == "beta":
                 continue
-            mo["occ"], mo["energy"] = max(mo["energy"], 0.0), None
+            mo["occ"], mo["energy"] = mo["energy"], None
             mo["spin"] = "restricted" if once else mo["spin"]
             orbitals[f"{mo['id']}_{mo['spin']}"] = mo
         self.data["mo_coeffs"] = orbitals
         return [
-            ("restricted" if once else spin, index, None, max(energy, 0.0))
+            ("restricted" if once else spin, index, None, energy)
             for spin, index, energy, _occ in entries
             if not (once and spin == "beta")
         ]

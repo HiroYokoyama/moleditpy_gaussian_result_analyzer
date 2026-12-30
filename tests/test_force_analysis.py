@@ -479,6 +479,7 @@ class TestForceAnalysis(unittest.TestCase):
             data=dict(mock_parser.data),
             lines=[],
             raw_content="",
+            source_mtimes={"job.out": 1.0},
         )
         original_loader = fa.load_gaussian_parser
         fa.load_gaussian_parser = MagicMock(return_value=fresh)
@@ -503,6 +504,7 @@ class TestForceAnalysis(unittest.TestCase):
             self.assertEqual(dlg.current_step_idx, 0)
             mock_slider.setValue.assert_called_with(0)
             mock_parent.refresh_loaded_data.assert_called_once_with()
+            self.assertEqual(mock_parser.source_mtimes, {"job.out": 1.0})
 
         finally:
             fa.load_gaussian_parser = original_loader

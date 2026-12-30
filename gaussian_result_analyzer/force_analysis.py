@@ -870,6 +870,7 @@ class ForceViewerDialog(QDialog):
             self.parser.data.update(fresh_data)
             self.parser.lines = fresh.lines
             self.parser.raw_content = fresh.raw_content
+            self.parser.source_mtimes = getattr(fresh, "source_mtimes", None)
 
             # Update local state
             self.gradients = self.parser.data.get("gradients", [])

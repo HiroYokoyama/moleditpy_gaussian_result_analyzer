@@ -16,6 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 import gui_harness
+from _parser_loader import load_standalone_parser
 
 try:
     import numpy as np
@@ -216,6 +217,19 @@ class TestNaturalOrbitals(unittest.TestCase):
         self.assertAlmostEqual(sum(o["occ"] for o in orbitals), 9.0, places=5)
         self.assertAlmostEqual(orbitals[4]["occ"], 1.0, places=6)
         self.assertEqual(len(data["mo_coeffs"]), 19)
+
+    def test_occupations_below_zero_are_kept(self):
+        """Relaxed MP2 and CI densities have them, and they add up only with them."""
+        parser = load_standalone_parser("natural_orbitals").GaussianParser()
+        values = [2.0, 1.99, 0.02, -0.01]
+        rows = [("alpha", i, v, 2.0 * (i < 2)) for i, v in enumerate(values)]
+        parser.data["mo_coeffs"] = {
+            str(i): {"id": i, "spin": "alpha", "energy": v, "occ": 0.0}
+            for i, v in enumerate(values)
+        }
+        found = parser._natural_occupations(rows)
+        self.assertEqual([occ for *_rest, occ in found], values)
+        self.assertEqual([o["occ"] for o in parser.data["mo_coeffs"].values()], values)
 
     @unittest.skipIf(np is None, "numpy is not installed")
     def test_their_density_holds_every_electron(self):

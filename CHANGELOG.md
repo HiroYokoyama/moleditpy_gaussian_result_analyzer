@@ -1,5 +1,15 @@
 # Changelog
 
+## 2.10.0 — 2027-01-01
+
+### Added
+
+- **Analysis > EPR Spectrum**, also from the EPR tables: the lines of the isotropic (solution) spectrum from the calculated A(iso) and, where the output has one, the g tensor.
+  - With a g tensor the axis is the magnetic field in mT or G at a microwave frequency of your choice, or the offset from the centre in MHz. Without one there is only the offset.
+  - **Broadened curve** adds a first derivative or an absorption with a line width and shape of your choice. The picture and the CSV files say what is calculated and what was chosen.
+  - Nuclei can be left out or averaged. Those of elements whose magnetic isotopes are rare, such as 13C and 17O, are left out at first. Nuclei without a calculated coupling are named.
+  - No spectrum is drawn, and the reason is given, for a state that is not a doublet, an ROHF calculation, an excited-state density, ONIOM, or couplings of an earlier structure.
+
 ## 2.9.2 — 2026-12-30
 
 ### Fixed

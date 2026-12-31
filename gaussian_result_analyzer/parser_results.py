@@ -3,7 +3,7 @@
 import re
 
 from .fchk import _SYMBOLS, multiconfigurational
-from .parser_structure import _route_text
+from .parser_structure import _GEOMETRY_HEADER, _route_text
 
 _NUMBER = r"-?\d*\.\d+(?:[DdEe][-+]?\d+)?"
 _NUMBERS = re.compile(_NUMBER)
@@ -30,6 +30,10 @@ _FERMI_ROW = re.compile(
 _DIPOLAR_ROW = re.compile(
     rf"^\s*(?:(\d+)\s+([A-Z][a-z]?)\((\d+)\)\s+)?(Baa|Bbb|Bcc)\s+"
     rf"((?:(?:{_NUMBER}|\*+)\s*){{7}})$"
+)
+_SCF_REFERENCE = re.compile(r"^\s*SCF Done:\s+E\((RO|U|R)?")
+_DENSITY_NAME = re.compile(
+    r"Population analysis using the (.+?) density", re.IGNORECASE
 )
 _G_ROW = re.compile(rf"(XX|YX|ZX|XY|YY|ZY|XZ|YZ|ZZ)=\s*({_NUMBER})")
 _COUNTERPOISE = (
@@ -241,6 +245,7 @@ class _ResultsParsingMixin:
         """g tensor and hyperfine couplings."""
         self.data["g_tensor"] = None
         self.data["hyperfine"] = []
+        self.data["hyperfine_source"] = None
         start = self._last_line("g tensor [g = g_e")
         if start is not None:
             g = {}
@@ -254,10 +259,12 @@ class _ResultsParsingMixin:
                 self.data["g_tensor"] = {
                     "tensor": [[g[a + b] for b in "XYZ"] for a in "XYZ"],
                     "shifts_ppm": shifts,
+                    "outdated": self._geometry_after(start),
                 }
         start = self._last_line("Isotropic Fermi Contact Couplings")
         if start is None:
             return
+        self.data["hyperfine_source"] = self._hyperfine_source(start)
         nuclei = {}
         for line in self.lines[start + 2 :]:
             match = _FERMI_ROW.match(line)
@@ -299,6 +306,28 @@ class _ResultsParsingMixin:
                         for _atom, label, v in rows
                     ]
         self.data["hyperfine"] = list(nuclei.values())
+
+    def _geometry_after(self, index):
+        """Whether a structure was printed after the line at *index*."""
+        return any(_GEOMETRY_HEADER.match(line) for line in self.lines[index:])
+
+    def _hyperfine_source(self, index):
+        """Density and wavefunction of the couplings printed at *index*."""
+        start, end = next(r for r in self._job_ranges() if r[0] <= index < r[1])
+        density = restricted = None
+        for line in self.lines[start:index]:
+            match = _DENSITY_NAME.search(line)
+            if match:
+                density = match.group(1)
+            match = _SCF_REFERENCE.match(line)
+            if match:
+                restricted = match.group(1) in ("RO", "R")
+        return {
+            "density": density or "SCF",
+            "restricted": bool(restricted),
+            "oniom": self._is_oniom(self.lines[start:end]),
+            "outdated": self._geometry_after(index),
+        }
 
     # -- environment and fragments -----------------------------------------------
 

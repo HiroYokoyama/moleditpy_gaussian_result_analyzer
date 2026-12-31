@@ -400,6 +400,7 @@ class _StructureParsingMixin:
             "dispersion": None,
             "multipoles": [],
             "hyperfine": [],
+            "hyperfine_source": None,
         }
         for key in self.data:
             if key.startswith("nbo_"):
@@ -487,6 +488,7 @@ class _StructureParsingMixin:
         self.data["mos"] = []
         self.data["multipoles"] = []
         self.data["hyperfine"] = []
+        self.data["hyperfine_source"] = None
         for key in (
             "nbo_orbitals",
             "nbo_perturbation",

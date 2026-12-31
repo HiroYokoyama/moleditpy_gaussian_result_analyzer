@@ -232,6 +232,12 @@
    "sum": 65.1204,
    "text": 61007266
   },
+  "hyperfine_source": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 4177356810
+  },
   "jobs": {
    "abs_sum": 80.437479,
    "entries": 1,
@@ -437,6 +443,12 @@
    "entries": 3,
    "sum": -339.7459,
    "text": 4269862847
+  },
+  "hyperfine_source": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 4177356810
   },
   "jobs": {
    "abs_sum": 156.113974,
@@ -849,6 +861,12 @@
    "entries": 4,
    "sum": -113.28216,
    "text": 1650182572
+  },
+  "hyperfine_source": {
+   "abs_sum": 0.0,
+   "entries": 4,
+   "sum": 0.0,
+   "text": 4177356810
   },
   "jobs": {
    "abs_sum": 41.591963,

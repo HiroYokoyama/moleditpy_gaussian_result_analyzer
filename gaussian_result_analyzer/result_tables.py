@@ -201,9 +201,12 @@ def vibronic_tabs(vibronic):
 
 
 class ResultTableDialog(QDialog):
-    """A window of tables that can be copied, or exported one tab at a time."""
+    """A window of tables that can be copied, or exported one tab at a time.
 
-    def __init__(self, parent, title, tabs, source=None):
+    *action* is the (label, slot) of one more button.
+    """
+
+    def __init__(self, parent, title, tabs, source=None, action=None):
         super().__init__(parent)
         self.setWindowTitle(title)
         self.resize(860, 520)
@@ -221,6 +224,10 @@ class ResultTableDialog(QDialog):
         btn_csv = QPushButton("Export Tab (CSV)")
         btn_csv.clicked.connect(self.save_csv)
         buttons.addWidget(btn_csv)
+        if action:
+            btn_action = QPushButton(action[0])
+            btn_action.clicked.connect(action[1])
+            buttons.addWidget(btn_action)
         buttons.addStretch()
         btn_close = QPushButton("Close")
         btn_close.clicked.connect(self.close)

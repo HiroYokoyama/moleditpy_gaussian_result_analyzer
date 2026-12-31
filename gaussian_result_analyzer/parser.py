@@ -85,6 +85,7 @@ class GaussianParser(
             "optical_rotation": [],
             "g_tensor": None,
             "hyperfine": [],
+            "hyperfine_source": None,
             "solvation": None,
             "counterpoise": [],
             "vibronic": None,
